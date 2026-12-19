@@ -1,11 +1,13 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, View, useColorScheme } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View, useColorScheme } from 'react-native';
 
+import { linkErrorFromUrl, tokensFromUrl } from '@/lib/auth-links';
 import { parseInviteCode } from '@/lib/invites';
 import { savePendingInvite, takePendingInvite } from '@/lib/pending-invite';
 import { SessionProvider, useSession } from '@/lib/session';
+import { supabase } from '@/lib/supabase';
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -25,6 +27,7 @@ export default function RootLayout() {
 function RootNavigator() {
   const { ready, session, profile, group } = useSession();
   usePendingInvite(ready, !!session && !!profile);
+  useSignInLink();
 
   if (!ready) {
     return (
@@ -78,6 +81,25 @@ function usePendingInvite(ready: boolean, onboarded: boolean) {
       })
       .catch(() => {});
   }, [onboarded]);
+}
+
+/**
+ * On Android, the sign-in link in the email opens `huddle://#access_token=...`. Start the
+ * session from it. (On the web, supabase-js reads the link itself: detectSessionInUrl.)
+ */
+function useSignInLink() {
+  const url = Linking.useLinkingURL();
+
+  useEffect(() => {
+    if (Platform.OS === 'web' || !url) return;
+    const tokens = tokensFromUrl(url);
+    if (tokens) {
+      supabase.auth.setSession(tokens).catch((error) => console.warn('Sign-in link failed', error));
+      return;
+    }
+    const linkError = linkErrorFromUrl(url);
+    if (linkError) console.warn('Sign-in link failed:', linkError);
+  }, [url]);
 }
 
 const styles = StyleSheet.create({

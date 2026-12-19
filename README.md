@@ -63,14 +63,12 @@ every push to `main`. One-time setup: in the repo's **Settings → Pages**, set 
 1. Apply the migrations in `supabase/migrations/` in order (Supabase dashboard → SQL Editor, or
    `supabase link` then `supabase db push`).
 2. Authentication → URL Configuration: set the Site URL to the web app
-   (`https://ashiii27.github.io/huddle/`) and add it to the redirect URLs.
-3. Authentication → Email Templates → **Magic Link**: add `{{ .Token }}` to the body so the
-   email carries a code the Android app can use, for example
-   `<p>Your Huddle code is <strong>{{ .Token }}</strong></p>`. Do the same in **Confirm signup**.
-
-The free plan's built-in email sender allows only a few emails an hour. That is enough to get a
-small group signed in; if it becomes a problem, plug in a free SMTP provider under
-Authentication → Emails → SMTP Settings.
+   (`https://ashiii27.github.io/huddle/`), and add it and `huddle://**` to the redirect URLs.
+   The second one lets the sign-in link in the email open the Android app.
+3. Optional, recommended: Authentication → Emails → SMTP Settings, plug in a free SMTP provider.
+   The built-in sender allows only a few emails an hour and its templates can't be edited. With
+   your own SMTP, add `{{ .Token }}` to the **Magic link or OTP** template so the email also
+   carries a code people can type in.
 
 ## Project layout
 

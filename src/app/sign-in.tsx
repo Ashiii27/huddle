@@ -1,4 +1,6 @@
+import * as Linking from 'expo-linking';
 import { useState } from 'react';
+import { Platform } from 'react-native';
 
 import { Button, ErrorText, TextField } from '@/components/form';
 import { Card, Screen } from '@/components/screen';
@@ -22,7 +24,11 @@ export default function SignInScreen() {
     setBusy(true);
     setError(null);
     const address = email.trim().toLowerCase();
-    const { error: sendError } = await supabase.auth.signInWithOtp({ email: address });
+    const { error: sendError } = await supabase.auth.signInWithOtp({
+      email: address,
+      // On Android the email's link comes back into the app (useSignInLink in _layout).
+      options: Platform.OS === 'web' ? undefined : { emailRedirectTo: Linking.createURL('/') },
+    });
     setBusy(false);
     if (sendError) {
       setError(friendlyAuthError(sendError.message));
@@ -76,7 +82,7 @@ export default function SignInScreen() {
       ) : (
         <Card title="Check your email">
           <ThemedText type="small" themeColor="textSecondary">
-            We sent a code to {sentTo}. Type it below, or open the link in the email on this device.
+            We sent an email to {sentTo}. Tap the sign-in link in it on this device, or type the code if it has one.
           </ThemedText>
           <TextField
             label="Code"
