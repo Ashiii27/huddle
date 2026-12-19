@@ -69,6 +69,10 @@ every push to `main`. One-time setup: in the repo's **Settings → Pages**, set 
    The built-in sender allows only a few emails an hour and its templates can't be edited. With
    your own SMTP, add `{{ .Token }}` to the **Magic link or OTP** template so the email also
    carries a code people can type in.
+4. Google sign-in (optional, free): in Google Cloud Console create an OAuth client of type
+   **Web application** with the authorized redirect URI
+   `https://<project-ref>.supabase.co/auth/v1/callback`, then paste its client ID and secret
+   into Authentication → Sign In / Providers → Google.
 
 ## Project layout
 

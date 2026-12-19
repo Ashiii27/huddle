@@ -1,15 +1,18 @@
+import { Link } from 'expo-router';
 import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Platform } from 'react-native';
 
 import { Button, ErrorText, TextField } from '@/components/form';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { tokensFromUrl } from '@/lib/auth-links';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 /**
- * Email sign-in with a one-time code. No passwords to forget or leak. On the web the
- * email's link also works; on the phone, typing the code keeps you inside the app.
+ * Passwordless sign-in: a one-time email link (or code), or Google. No passwords to forget
+ * or leak. Both end with the same Supabase session.
  */
 export default function SignInScreen() {
   const [email, setEmail] = useState('');
@@ -35,6 +38,34 @@ export default function SignInScreen() {
     }
     setSentTo(address);
     setCode('');
+  }
+
+  async function signInWithGoogle() {
+    setBusy(true);
+    setError(null);
+    const redirectTo = signInRedirectUrl();
+    const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      // On the web the browser leaves for Google and comes back to the app.
+      // On Android we open Google in an in-app browser and read the tokens it returns.
+      options: { redirectTo, skipBrowserRedirect: Platform.OS !== 'web' },
+    });
+    if (oauthError || !data.url) {
+      setBusy(false);
+      setError(oauthError?.message ?? 'Could not start Google sign-in.');
+      return;
+    }
+    if (Platform.OS === 'web') return;
+
+    const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+    const tokens = result.type === 'success' ? tokensFromUrl(result.url) : null;
+    if (tokens) {
+      const { error: sessionError } = await supabase.auth.setSession(tokens);
+      if (sessionError) setError(sessionError.message);
+    } else if (result.type === 'success') {
+      setError('Google sign-in did not finish. Try again.');
+    }
+    setBusy(false);
   }
 
   async function verifyCode() {
@@ -76,7 +107,11 @@ export default function SignInScreen() {
             onSubmitEditing={() => emailLooksValid && sendCode()}
           />
           <ErrorText>{error}</ErrorText>
-          <Button title="Email me a code" onPress={sendCode} busy={busy} disabled={!emailLooksValid} />
+          <Button title="Email me a sign-in link" onPress={sendCode} busy={busy} disabled={!emailLooksValid} />
+          <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+            or
+          </ThemedText>
+          <Button title="Continue with Google" variant="secondary" onPress={signInWithGoogle} busy={busy} />
         </Card>
       ) : (
         <Card title="Check your email">
@@ -108,6 +143,11 @@ export default function SignInScreen() {
           />
         </Card>
       )}
+      <Link href="/privacy">
+        <ThemedText type="small" themeColor="textSecondary">
+          Privacy
+        </ThemedText>
+      </Link>
     </Screen>
   );
 }
