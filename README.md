@@ -11,22 +11,46 @@ request, with cross-group tests in CI to prove it.
 
 **Live web demo:** https://ashiii27.github.io/huddle/ (deployed from `main`)
 
+## Status
+
+Phase 1a (setup) is done. Today you can:
+
+- sign in with an **email link** or **Continue with Google** (no passwords),
+- pick a name, then **start a group** (name, emoji, colour) or **join one** from an invite link,
+- as the owner, **create, share and revoke invite links** (7 days, up to 10 people each),
+- see the member list, leave a group, and sign out.
+
+Group isolation and the invite rules are enforced by Postgres RLS and database functions, with
+29 pgTAP checks in CI. Money, plans, notifications and the demo mode come next. Details in
+[docs/STATUS.md](docs/STATUS.md).
+
+## Documentation
+
+| Doc | What's in it |
+| --- | --- |
+| [docs/STATUS.md](docs/STATUS.md) | What works, open items, next steps |
+| [docs/SETUP.md](docs/SETUP.md) | Full setup from scratch: local app, Supabase, GitHub Pages, Google sign-in, SMTP, troubleshooting |
+| [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | What each live dashboard is set to (no secrets) |
+| [docs/BUILD_LOG.md](docs/BUILD_LOG.md) | How it was built: stages, decisions and why, issues and fixes |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagram, sign-in flows, onboarding, data model, layout |
+| [docs/SECURITY.md](docs/SECURITY.md) | Threat model, RLS, invites, auth, secrets, tests |
+| [docs/adr/](docs/adr/) | Decision records |
+
 ## Stack
 
 - **App:** React Native + Expo (TypeScript, Expo Router), one codebase for Android and web
-- **Backend:** Supabase free tier: Auth, Postgres with RLS, Realtime, Storage, Edge Functions
+- **Backend:** Supabase free tier (Mumbai): Auth (email + Google), Postgres with RLS; Realtime,
+  Storage and Edge Functions as features need them
+- **Auth:** passwordless email magic link and Google OAuth through Supabase
 - **Android:** APK from EAS Build, sideloaded; native widgets in Kotlin (Jetpack Glance)
 - **Web:** static Expo web export on GitHub Pages
 - **Cost:** zero, free tiers only
-
-More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SECURITY.md](docs/SECURITY.md)
-and the [decision records](docs/adr/).
 
 ## Roadmap
 
 | Phase | Scope |
 | --- | --- |
-| 1. MVP | Auth, groups, invites, Hangout Planner, Shared Money, notifications, demo mode |
+| 1. MVP | ✅ Auth, groups, invites · ⏳ Hangout Planner, Shared Money, notifications, demo mode |
 | 2. Social | Decide-For-Us lists, presence, mood status, first widgets, native extras |
 | 3. Memories | Memory Wall, Music tab (now playing + "Listen too" in YT Music), more widgets |
 | 4. Optional | Multiple groups, export, offline, iOS |
@@ -51,37 +75,22 @@ npm test
 supabase db start && supabase test db   # RLS tests, needs Docker
 ```
 
-## Deploying the web demo
+## Deploying and backend setup
 
-`.github/workflows/deploy-web.yml` exports the web build and publishes it to GitHub Pages on
-every push to `main`. One-time setup: in the repo's **Settings → Pages**, set **Source** to
-**GitHub Actions**. To point the demo at a real backend, add `EXPO_PUBLIC_SUPABASE_URL` and
-`EXPO_PUBLIC_SUPABASE_ANON_KEY` under **Settings → Secrets and variables → Actions → Variables**.
-
-## Supabase setup
-
-1. Apply the migrations in `supabase/migrations/` in order (Supabase dashboard → SQL Editor, or
-   `supabase link` then `supabase db push`).
-2. Authentication → URL Configuration: set the Site URL to the web app
-   (`https://ashiii27.github.io/huddle/`), and add it and `huddle://**` to the redirect URLs.
-   The second one lets the sign-in link in the email open the Android app.
-3. Optional, recommended: Authentication → Emails → SMTP Settings, plug in a free SMTP provider.
-   The built-in sender allows only a few emails an hour and its templates can't be edited. With
-   your own SMTP, add `{{ .Token }}` to the **Magic link or OTP** template so the email also
-   carries a code people can type in.
-4. Google sign-in (optional, free): in Google Cloud Console create an OAuth client of type
-   **Web application** with the authorized redirect URI
-   `https://<project-ref>.supabase.co/auth/v1/callback`, then paste its client ID and secret
-   into Authentication → Sign In / Providers → Google.
+Every push to `main` deploys the web demo to GitHub Pages through
+`.github/workflows/deploy-web.yml`. The one-time setup (Pages source, the two public
+`EXPO_PUBLIC_*` repo variables, Supabase migrations, Auth redirect URLs, Google sign-in and
+optional SMTP) is written out step by step in [docs/SETUP.md](docs/SETUP.md), and the values the
+live project uses are in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 
 ## Project layout
 
 ```
-src/app/              screens (Expo Router)
+src/app/              screens (Expo Router): sign-in, setup, welcome, join, privacy, (tabs)/
 src/components/       shared UI
-src/lib/              Supabase client, money helpers
-supabase/migrations/  schema + RLS policies
-supabase/tests/       pgTAP tests (cross-group RLS)
-docs/                 architecture, security, ADRs
+src/lib/              Supabase client, session, auth and invite links, money helpers
+supabase/migrations/  schema, RLS policies, invite functions
+supabase/tests/       pgTAP tests (cross-group RLS, invites)
+docs/                 status, setup, configuration, build log, architecture, security, ADRs
 .github/workflows/    CI, web deploy, Supabase keep-alive
 ```
