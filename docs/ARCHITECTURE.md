@@ -1,49 +1,163 @@
 # Architecture
 
+Huddle is one Expo (React Native + TypeScript) codebase that ships as an Android app and as a
+static web build, talking directly to a Supabase project. There is no custom backend server:
+Postgres Row Level Security decides every read and write, and anything that needs more rights
+than the caller runs as a `security definer` database function (today) or an Edge Function
+(planned, for things that need a third-party secret).
+
+Pieces marked _planned_ are in the build plan but not built yet. See [STATUS.md](STATUS.md).
+
+## System diagram
+
 ```mermaid
 flowchart LR
   subgraph Clients
     A[Android app<br/>React Native + Expo]
     W[Web demo<br/>Expo web on GitHub Pages]
-    G[Home-screen widgets<br/>Kotlin + Jetpack Glance]
+    G[Home-screen widgets<br/>Kotlin + Jetpack Glance<br/><i>planned</i>]
   end
-  subgraph Supabase["Supabase (free tier)"]
-    AUTH[Auth<br/>email OTP / magic link]
-    DB[(Postgres<br/>RLS on every table)]
-    RT[Realtime]
-    ST[Storage<br/>private buckets]
-    FN[Edge Functions<br/>invites, push, track matching]
-    CRON[pg_cron jobs<br/>nudges, demo reset]
+  subgraph Supabase["Supabase (free tier, Mumbai)"]
+    AUTH[Auth<br/>email magic link / OTP<br/>Google OAuth]
+    DB[(Postgres<br/>RLS on every table<br/>invite functions)]
+    RT[Realtime <i>planned</i>]
+    ST[Storage, private buckets <i>planned</i>]
+    FN[Edge Functions <i>planned</i><br/>push, track matching, demo login]
+    CRON[pg_cron <i>planned</i><br/>nudges, demo reset]
   end
-  YT[YouTube Data API v3]
-  PUSH[Expo push / FCM]
+  GOOG[Google OAuth]
+  YT[YouTube Data API v3 <i>planned</i>]
+  PUSH[Expo push / FCM <i>planned</i>]
+  GH[GitHub Actions<br/>CI, Pages deploy, keep-alive]
 
   A -- anon key + user JWT --> AUTH & DB & RT & ST
   W -- anon key + user JWT --> AUTH & DB
+  AUTH <--> GOOG
   A -- writes snapshot --> G
   A & W --> FN
   FN -- service role, server only --> DB
   FN -- API key, server only --> YT
   FN --> PUSH --> A
   CRON --> DB
+  GH -- deploys --> W
+  GH -- daily ping --> DB
 ```
+
+## Hosting and environments
+
+| Piece | Where it runs | Notes |
+| --- | --- | --- |
+| Web demo | GitHub Pages, `https://ashiii27.github.io/huddle/` | Static `expo export`, built with `experiments.baseUrl = "/huddle"` |
+| Android app | Sideloaded APK from EAS Build (_planned_); Expo Go for development | URL scheme `huddle://`, package `app.huddle.android` |
+| Backend | Supabase project `jjvlckpylymleqbdfuvq`, Free plan, Mumbai | One environment (production). A staging project is optional later. |
+| CI/CD | GitHub Actions | `ci.yml`, `deploy-web.yml`, `supabase-keepalive.yml` |
+
+Configuration values for each are in [CONFIGURATION.md](CONFIGURATION.md).
+
+## Sign-in flows
+
+All methods are passwordless and end in the same Supabase session. The web build keeps the
+session in `localStorage`; Android keeps it in the Keystore via `expo-secure-store`. Why it's
+built this way: [ADR 0003](adr/0003-sign-in-methods.md).
+
+### Email (magic link)
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant App
+  participant SB as Supabase Auth
+  participant M as Inbox
+  U->>App: enters email
+  App->>SB: signInWithOtp(email, emailRedirectTo)
+  Note right of App: web: origin + /huddle/<br/>Android: huddle://
+  SB->>M: email with link (and code, once custom SMTP is on)
+  U->>M: taps link
+  M->>SB: /auth/v1/verify
+  SB-->>App: redirect to emailRedirectTo #access_token=...&refresh_token=...
+  Note over App: web: supabase-js reads the URL (detectSessionInUrl)<br/>Android: useSignInLink → tokensFromUrl → setSession
+```
+
+If the email has a code, the user can type it instead; the app calls `verifyOtp`.
+
+### Google
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant App
+  participant SB as Supabase Auth
+  participant G as Google
+  U->>App: Continue with Google
+  App->>SB: signInWithOAuth(google, redirectTo)
+  Note right of App: web: full-page redirect<br/>Android: openAuthSessionAsync (in-app browser)
+  SB->>G: OAuth consent (openid, email, profile)
+  G-->>SB: /auth/v1/callback
+  SB-->>App: redirect to redirectTo #access_token=...
+  Note over App: web: supabase-js picks up the session<br/>Android: tokensFromUrl → setSession
+```
+
+The Google client secret lives only in Supabase. Google sees one Web OAuth client whose
+redirect URI is Supabase's callback.
+
+## Onboarding and navigation
+
+`src/app/_layout.tsx` wraps the app in a `SessionProvider` (`src/lib/session.tsx`) that loads
+the session, the profile and the most recently joined group. Each onboarding step is an Expo
+Router `Stack.Protected` group that only exists while its guard holds:
+
+```mermaid
+flowchart LR
+  S[sign-in] -->|session| P[setup<br/>pick a name]
+  P -->|profile| W[welcome<br/>start or join a group]
+  W -->|group| T["(tabs)<br/>Home, Plans, Money, Group"]
+  J[join?code=...] -->|redeem| T
+  PR[privacy<br/>public]
+```
+
+- A blocked route redirects to the current step (`redirectTo={home}`), so nobody can deep-link
+  past a step and the public `/privacy` page never becomes the fallback.
+- An invite link opened before sign-in is saved (`src/lib/pending-invite.ts`) and reopened
+  once the person has a profile.
+- The database enforces the real rules either way; the guards are UX.
+
+## Data model (built)
+
+Defined in `supabase/migrations/`. Every table has RLS on.
+
+| Table | Key columns | Access rules |
+| --- | --- | --- |
+| `profiles` | `id` (= auth user), `name`, `avatar_url`, `upi_id`, `push_token` | You manage your own; you can read people who share an active group with you |
+| `groups` | `id`, `name`, `emoji`, `color`, `created_by` | Members read; anyone signed in can create (and becomes owner via trigger); owners update |
+| `memberships` | `group_id`, `user_id`, `role` (owner/member), `joined_at`, `left_at` | Members read the roster; only `left_at` is writable (owners remove, members leave); inserts only via `redeem_invite` or the owner trigger |
+| `invites` | `group_id`, `code_hash`, `expires_at`, `max_uses`, `uses`, `revoked_at` | Owners read and may set `revoked_at` only; created via `create_invite` |
+| `invite_attempts` | `user_id`, `attempted_at` | No client access; used for rate limiting |
+
+Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_uses, valid_days)`,
+`preview_invite(code)`, `redeem_invite(code)`, plus internal helpers
+(`invite_code_hash`, `base32_encode`, `lookup_invite`, `invite_rate_limited`). The full planned
+model (plans, expenses, settlements, moods, memories, now playing, ...) is in the project
+context doc.
 
 ## Repository layout
 
 | Path | What lives there |
 | --- | --- |
-| `src/app/` | Expo Router screens (each file is a route) |
-| `src/components/` | Shared UI components |
-| `src/lib/` | Supabase client, money helpers (paise, debt simplification, UPI links) |
-| `supabase/migrations/` | SQL migrations: schema, RLS policies, helper functions |
-| `supabase/tests/` | pgTAP tests, including the cross-group RLS tests run in CI |
-| `supabase/functions/` | Edge Functions (Deno) |
-| `docs/` | Architecture, security write-up, ADRs |
+| `src/app/` | Expo Router screens: `sign-in`, `setup`, `welcome`, `join`, `privacy`, `(tabs)/` (Home, Plans, Money, Group) |
+| `src/components/` | Shared UI: `Screen`, `Card`, form controls, emoji and colour pickers, themed text |
+| `src/lib/` | Supabase client, session provider, auth-link parsing, invite-link parsing, pending invite, money helpers |
+| `src/lib/__tests__/` | Jest tests for the helpers |
+| `supabase/migrations/` | SQL migrations: schema, RLS policies, invite functions |
+| `supabase/tests/` | pgTAP tests (cross-group RLS, invite lifecycle) run in CI |
+| `supabase/config.jsonc` | Local Supabase CLI configuration |
+| `docs/` | This file, setup, configuration, status, build log, security, ADRs |
 | `.github/workflows/` | CI, web deploy, Supabase keep-alive |
 
 ## Key rules
 
 - Every row belongs to a group, and RLS checks `is_member(group_id)` on every read and write.
-- Money is integer paise (`bigint`), never floats. Balances are a view over the ledger.
+- Multi-row or privileged writes go through database functions with an empty `search_path`.
+- Money is integer paise (`bigint`), never floats. Balances will be a view over the ledger.
 - Only the anon key ships in clients. Service role and third-party API keys live in
   Edge Function secrets and GitHub Actions secrets.
+- Every redirect back into the app is explicit (`/huddle/` on the web, `huddle://` on Android).

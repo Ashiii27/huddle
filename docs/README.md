@@ -1,0 +1,17 @@
+# Huddle documentation
+
+| Document | Read it when you want to know... |
+| --- | --- |
+| [STATUS.md](STATUS.md) | What works today, what's left open, and what's next |
+| [SETUP.md](SETUP.md) | How to set the whole stack up from scratch: local app, Supabase, GitHub Pages, Google sign-in, SMTP, plus troubleshooting |
+| [CONFIGURATION.md](CONFIGURATION.md) | What every live dashboard (GitHub, Supabase, Google Cloud, Brevo) is set to right now, without secrets |
+| [BUILD_LOG.md](BUILD_LOG.md) | The history: each stage of work, the decisions and why, every issue hit and how it was fixed |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How the pieces fit: diagram, sign-in flows, data model, repo layout |
+| [SECURITY.md](SECURITY.md) | The threat model, RLS, invite design, auth, secrets, and the tests that prove it |
+| [adr/](adr/) | Decision records for choices that are expensive to reverse |
+
+Decision records so far:
+
+- [ADR 0001](adr/0001-expo-over-pwa.md): React Native + Expo instead of a PWA
+- [ADR 0002](adr/0002-invites-as-database-functions.md): invites as database functions, not an Edge Function
+- [ADR 0003](adr/0003-sign-in-methods.md): passwordless email plus Google sign-in, with explicit redirects
