@@ -37,23 +37,27 @@ function RootNavigator() {
     );
   }
 
+  // Where a blocked deep link (for example /join before sign-in) falls back to.
+  const home = !session ? 'sign-in' : !profile ? 'setup' : !group ? 'welcome' : '(tabs)';
+
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!session}>
+      <Stack.Protected redirectTo={home} guard={!session}>
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
-      <Stack.Protected guard={!!session && !profile}>
+      <Stack.Protected redirectTo={home} guard={!!session && !profile}>
         <Stack.Screen name="setup" />
       </Stack.Protected>
-      <Stack.Protected guard={!!session && !!profile && !group}>
+      <Stack.Protected redirectTo={home} guard={!!session && !!profile && !group}>
         <Stack.Screen name="welcome" />
       </Stack.Protected>
-      <Stack.Protected guard={!!session && !!profile && !!group}>
+      <Stack.Protected redirectTo={home} guard={!!session && !!profile && !!group}>
         <Stack.Screen name="(tabs)" />
       </Stack.Protected>
-      <Stack.Protected guard={!!session && !!profile}>
+      <Stack.Protected redirectTo={home} guard={!!session && !!profile}>
         <Stack.Screen name="join" />
       </Stack.Protected>
+      <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy' }} />
     </Stack>
   );
 }
