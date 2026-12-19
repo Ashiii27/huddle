@@ -26,6 +26,11 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>Money</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="indianrupeesign" md="currency_rupee" />
       </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="group">
+        <NativeTabs.Trigger.Label>Group</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="person.3" md="group" />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

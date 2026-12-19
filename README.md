@@ -58,6 +58,20 @@ every push to `main`. One-time setup: in the repo's **Settings → Pages**, set 
 **GitHub Actions**. To point the demo at a real backend, add `EXPO_PUBLIC_SUPABASE_URL` and
 `EXPO_PUBLIC_SUPABASE_ANON_KEY` under **Settings → Secrets and variables → Actions → Variables**.
 
+## Supabase setup
+
+1. Apply the migrations in `supabase/migrations/` in order (Supabase dashboard → SQL Editor, or
+   `supabase link` then `supabase db push`).
+2. Authentication → URL Configuration: set the Site URL to the web app
+   (`https://ashiii27.github.io/huddle/`) and add it to the redirect URLs.
+3. Authentication → Email Templates → **Magic Link**: add `{{ .Token }}` to the body so the
+   email carries a code the Android app can use, for example
+   `<p>Your Huddle code is <strong>{{ .Token }}</strong></p>`. Do the same in **Confirm signup**.
+
+The free plan's built-in email sender allows only a few emails an hour. That is enough to get a
+small group signed in; if it becomes a problem, plug in a free SMTP provider under
+Authentication → Emails → SMTP Settings.
+
 ## Project layout
 
 ```

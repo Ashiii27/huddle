@@ -17,7 +17,7 @@ export function Screen({ title, subtitle, children }: ScreenProps) {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <ThemedText type="subtitle">{title}</ThemedText>
           {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
           {children}
@@ -27,7 +27,7 @@ export function Screen({ title, subtitle, children }: ScreenProps) {
   );
 }
 
-/** A rounded card used for placeholder sections until each module lands. */
+/** A rounded card that groups one section of a screen. */
 export function Card({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <ThemedView type="backgroundElement" style={styles.card}>
