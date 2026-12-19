@@ -1,0 +1,50 @@
+import type { ReactNode } from 'react';
+import { ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+
+type ScreenProps = {
+  title: string;
+  subtitle?: string;
+  children?: ReactNode;
+};
+
+/** Shared page shell: safe area, max width on web, title and subtitle. */
+export function Screen({ title, subtitle, children }: ScreenProps) {
+  return (
+    <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <ThemedText type="subtitle">{title}</ThemedText>
+          {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
+          {children}
+        </ScrollView>
+      </SafeAreaView>
+    </ThemedView>
+  );
+}
+
+/** A rounded card used for placeholder sections until each module lands. */
+export function Card({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <ThemedView type="backgroundElement" style={styles.card}>
+      <ThemedText type="smallBold">{title}</ThemedText>
+      {children}
+    </ThemedView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
+  safeArea: { flex: 1, maxWidth: MaxContentWidth },
+  content: {
+    gap: Spacing.three,
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.six,
+    paddingBottom: BottomTabInset + Spacing.four,
+  },
+  card: { gap: Spacing.two, padding: Spacing.four, borderRadius: Spacing.four },
+});

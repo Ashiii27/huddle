@@ -1,0 +1,81 @@
+/**
+ * Money helpers. Amounts are always integer paise (1 INR = 100 paise), never floats,
+ * matching the `amount_paise bigint` columns in the database.
+ */
+
+export type Balance = { userId: string; netPaise: number };
+export type Payment = { from: string; to: string; amountPaise: number };
+
+/** Format paise as an INR string, for example 124050 -> "₹1,240.50". */
+export function formatInr(paise: number): string {
+  const rupees = paise / 100;
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: paise % 100 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(rupees);
+}
+
+/**
+ * Split an amount equally. The remainder paise go to the first participants,
+ * so the shares always sum exactly to the total.
+ */
+export function splitEqually(totalPaise: number, userIds: string[]): Map<string, number> {
+  if (!Number.isInteger(totalPaise) || totalPaise < 0) throw new Error('totalPaise must be a non-negative integer');
+  if (userIds.length === 0) throw new Error('at least one participant is required');
+  const base = Math.floor(totalPaise / userIds.length);
+  let remainder = totalPaise - base * userIds.length;
+  const shares = new Map<string, number>();
+  for (const id of userIds) {
+    shares.set(id, base + (remainder > 0 ? 1 : 0));
+    if (remainder > 0) remainder -= 1;
+  }
+  return shares;
+}
+
+/**
+ * Debt simplification (minimum cash flow, greedy): repeatedly settle the
+ * largest debtor against the largest creditor. Produces at most n-1 payments.
+ * Positive netPaise means the user is owed money; negative means they owe.
+ */
+export function simplifyDebts(balances: Balance[]): Payment[] {
+  const total = balances.reduce((sum, b) => sum + b.netPaise, 0);
+  if (total !== 0) throw new Error(`balances must sum to zero, got ${total}`);
+
+  const creditors = balances.filter((b) => b.netPaise > 0).map((b) => ({ ...b }));
+  const debtors = balances.filter((b) => b.netPaise < 0).map((b) => ({ ...b }));
+  const payments: Payment[] = [];
+
+  while (creditors.length > 0 && debtors.length > 0) {
+    creditors.sort((a, b) => b.netPaise - a.netPaise);
+    debtors.sort((a, b) => a.netPaise - b.netPaise);
+    const creditor = creditors[0];
+    const debtor = debtors[0];
+    const amount = Math.min(creditor.netPaise, -debtor.netPaise);
+
+    payments.push({ from: debtor.userId, to: creditor.userId, amountPaise: amount });
+    creditor.netPaise -= amount;
+    debtor.netPaise += amount;
+    if (creditor.netPaise === 0) creditors.shift();
+    if (debtor.netPaise === 0) debtors.shift();
+  }
+  return payments;
+}
+
+/**
+ * Build a UPI deep link that opens GPay, PhonePe or Paytm with the amount filled in.
+ * See the NPCI UPI linking spec: upi://pay?pa=<vpa>&pn=<name>&am=<amount>&cu=INR&tn=<note>
+ */
+export function buildUpiLink(params: { vpa: string; name: string; amountPaise: number; note?: string }): string {
+  if (!/^[\w.\-]{2,256}@[a-zA-Z][a-zA-Z0-9.\-]{1,64}$/.test(params.vpa)) throw new Error('invalid UPI id');
+  if (!Number.isInteger(params.amountPaise) || params.amountPaise <= 0) throw new Error('amount must be positive paise');
+  const query = new URLSearchParams({
+    pa: params.vpa,
+    pn: params.name,
+    am: (params.amountPaise / 100).toFixed(2),
+    cu: 'INR',
+  });
+  if (params.note) query.set('tn', params.note);
+  return `upi://pay?${query.toString()}`;
+}
