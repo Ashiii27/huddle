@@ -13,7 +13,7 @@ database enforces this, not the client.
 | --- | --- | --- |
 | IDOR / BOLA across groups | Changing a `group_id` in a request to read another group's expenses | Postgres RLS on every table via `is_member()`; cross-group tests in CI |
 | Privilege escalation inside a group | A member promotes themselves to owner | Column-level grants: the API can only set `memberships.left_at` |
-| Invite guessing or abuse | Brute-forcing invite codes | 128-bit random codes, stored hashed, expiry, max uses, revocation, rate-limited redemption (_planned_) |
+| Invite guessing or abuse | Brute-forcing invite codes | 128-bit random codes, stored hashed, expiry, max uses, revocation, 10 failed lookups an hour per user |
 | Leaked secrets | Service role key shipped in the APK | Only the anon key ships; privileged keys live in Edge Function and Actions secrets |
 | Device theft or shoulder surfing | Reading amounts from a lock-screen notification | Tokens in Android Keystore (`expo-secure-store`), biometric lock on money (_planned_), lock-screen-safe push text |
 | Media leaks | Guessable receipt photo URLs, GPS in EXIF | Private buckets, group-prefixed paths, storage RLS, short-lived signed URLs, EXIF stripping (_planned_) |
@@ -25,8 +25,34 @@ database enforces this, not the client.
   without being hijacked by objects in other schemas.
 - Membership ends with `left_at`; `is_member()` ignores ended memberships, so removing someone
   cuts access on their very next request.
-- Joining a group is not possible through the table API at all. It will only happen through the
-  redeem-invite Edge Function, which validates the code server-side.
+- Joining a group is not possible through the table API at all. It only happens through the
+  `redeem_invite` database function, which validates the code server-side (see below).
+
+## Invites
+
+Design record: [ADR 0002](adr/0002-invites-as-database-functions.md).
+
+- **Entropy:** 16 random bytes from `gen_random_bytes` (pgcrypto), base32 encoded to 26
+  characters. Guessing one is not a realistic attack.
+- **Stored hashed:** only `sha256(code)` is kept in `invites.code_hash`. The plain code is
+  returned once, to the owner who minted it, and a database leak does not leak working links.
+- **Limits:** each link expires after 7 days (configurable, 1 to 30) and works for up to 10
+  people. Owners can revoke a link at any time; the table API lets them change nothing else.
+- **Rate limiting:** every lookup of a code that doesn't exist is logged per user in
+  `invite_attempts`, which clients cannot read or write. After 10 in an hour, preview and
+  redeem refuse that user until the hour passes, even for a valid code.
+- **Least privilege:** a joiner always becomes a plain `member`. Redeeming while already a member
+  is a no-op that does not use up the link. Preview reveals only the group's name, emoji, colour
+  and size, and only for a valid code.
+
+## Authentication
+
+- Email one-time codes through Supabase Auth: no passwords to reuse, phish or leak. On the web
+  the email's magic link also works.
+- Session tokens are kept in the Android Keystore through `expo-secure-store`; on the web,
+  supabase-js keeps them in `localStorage`.
+- Onboarding steps are enforced by navigation guards (`Stack.Protected`): screens for later steps
+  don't exist until the earlier steps are done. The database enforces the real rules either way.
 
 See `supabase/migrations/` for the policies.
 
@@ -36,6 +62,11 @@ See `supabase/migrations/` for the policies.
 two users in two groups and checks that one cannot read, update, join or mint invites for the
 other's group, and that a plain member cannot promote themselves to owner. More tables get the
 same treatment as they are added.
+
+`supabase/tests/invites.test.sql` covers the invite lifecycle: codes are 26 base32 characters and
+never stored in plain text, owners can't rewrite counters or choose a hash, non-owners can't mint
+or list invites, joining reveals the group only after redemption, repeat redemption doesn't use
+a seat, full, revoked and expired links are refused, and 10 wrong guesses lock a user out.
 
 ## Secrets handling
 

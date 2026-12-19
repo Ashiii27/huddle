@@ -1,14 +1,7 @@
-import {
-  Tabs,
-  TabList,
-  TabTrigger,
-  TabSlot,
-  TabTriggerSlotProps,
-  TabListProps,
-} from 'expo-router/ui';
+import { Tabs, TabList, TabTrigger, TabSlot, TabTriggerSlotProps, TabListProps } from 'expo-router/ui';
 import { SymbolView } from 'expo-symbols';
 import type { ComponentProps } from 'react';
-import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
+import { Pressable, useColorScheme, useWindowDimensions, View, StyleSheet } from 'react-native';
 
 import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
 
@@ -31,6 +24,9 @@ export default function AppTabs() {
           <TabTrigger name="money" href="/money" asChild>
             <TabButton>Money</TabButton>
           </TabTrigger>
+          <TabTrigger name="group" href="/group" asChild>
+            <TabButton>Group</TabButton>
+          </TabTrigger>
         </CustomTabList>
       </TabList>
     </Tabs>
@@ -42,9 +38,7 @@ type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typ
 export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
   return (
     <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-        style={styles.tabButtonView}>
+      <ThemedView type={isFocused ? 'backgroundSelected' : 'backgroundElement'} style={styles.tabButtonView}>
         <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
           {children}
         </ThemedText>
@@ -56,26 +50,28 @@ export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
 export function CustomTabList(props: TabListProps) {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  // On a phone-sized window the four tabs need the whole bar.
+  const roomy = useWindowDimensions().width >= 600;
 
   return (
     <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Huddle
-        </ThemedText>
+      <ThemedView type="backgroundElement" style={[styles.innerContainer, !roomy && styles.compact]}>
+        {roomy ? (
+          <ThemedText type="smallBold" style={styles.brandText}>
+            Huddle
+          </ThemedText>
+        ) : null}
 
         {props.children}
 
-        <ExternalLink href="https://github.com/Ashiii27/huddle" asChild>
-          <Pressable style={styles.externalPressable}>
-            <ThemedText type="link">Source</ThemedText>
-            <SymbolView
-              tintColor={colors.text}
-              name={{ ios: 'arrow.up.right.square', web: 'link' }}
-              size={12}
-            />
-          </Pressable>
-        </ExternalLink>
+        {roomy ? (
+          <ExternalLink href="https://github.com/Ashiii27/huddle" asChild>
+            <Pressable style={styles.externalPressable}>
+              <ThemedText type="link">Source</ThemedText>
+              <SymbolView tintColor={colors.text} name={{ ios: 'arrow.up.right.square', web: 'link' }} size={12} />
+            </Pressable>
+          </ExternalLink>
+        ) : null}
       </ThemedView>
     </View>
   );
@@ -99,6 +95,10 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     gap: Spacing.two,
     maxWidth: MaxContentWidth,
+  },
+  compact: {
+    paddingHorizontal: Spacing.two,
+    justifyContent: 'space-around',
   },
   brandText: {
     marginRight: 'auto',
