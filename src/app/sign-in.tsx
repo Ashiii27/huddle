@@ -26,8 +26,7 @@ export default function SignInScreen() {
     const address = email.trim().toLowerCase();
     const { error: sendError } = await supabase.auth.signInWithOtp({
       email: address,
-      // On Android the email's link comes back into the app (useSignInLink in _layout).
-      options: Platform.OS === 'web' ? undefined : { emailRedirectTo: Linking.createURL('/') },
+      options: { emailRedirectTo: signInRedirectUrl() },
     });
     setBusy(false);
     if (sendError) {
@@ -111,6 +110,19 @@ export default function SignInScreen() {
       )}
     </Screen>
   );
+}
+
+/**
+ * Where the email's sign-in link should land. Without this, Supabase falls back to the
+ * page's Referer, which browsers trim to the bare origin (https://ashiii27.github.io/), and
+ * the web app lives under /huddle/, so the link ended on a GitHub Pages 404.
+ * On Android the link comes back into the app instead (useSignInLink in _layout).
+ */
+function signInRedirectUrl(): string {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    return `${window.location.origin}${process.env.EXPO_BASE_URL ?? ''}/`;
+  }
+  return Linking.createURL('/');
 }
 
 function friendlyAuthError(message: string): string {
