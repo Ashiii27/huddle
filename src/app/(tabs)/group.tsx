@@ -5,6 +5,7 @@ import { Button, ErrorText } from '@/components/form';
 import { GroupBadge } from '@/components/group-identity';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { UpiIdCard } from '@/components/upi-id-card';
 import { Spacing } from '@/constants/theme';
 import { inviteUrl } from '@/lib/invites';
 import { useSession } from '@/lib/session';
@@ -161,6 +162,8 @@ export default function GroupScreen() {
       )}
 
       <ErrorText>{error}</ErrorText>
+
+      <UpiIdCard />
 
       <Card title="You">
         <ThemedText type="small" themeColor="textSecondary">

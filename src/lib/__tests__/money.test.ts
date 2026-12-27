@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { buildUpiLink, parseRupees, simplifyDebts, splitEqually } from '../money';
+import { buildUpiLink, isUpiId, parseRupees, simplifyDebts, splitEqually } from '../money';
 
 describe('parseRupees', () => {
   it.each([
@@ -51,6 +51,16 @@ describe('simplifyDebts', () => {
     expect(net.get('meera')).toBe(30000);
   });
 
+  it('suggests the same payments whatever order the balances arrive in', () => {
+    const balances = [
+      { userId: 'a', netPaise: 500 },
+      { userId: 'b', netPaise: 500 },
+      { userId: 'c', netPaise: -500 },
+      { userId: 'd', netPaise: -500 },
+    ];
+    expect(simplifyDebts([...balances].reverse())).toEqual(simplifyDebts(balances));
+  });
+
   it('refuses balances that do not sum to zero', () => {
     expect(() => simplifyDebts([{ userId: 'a', netPaise: 1 }])).toThrow();
   });
@@ -58,11 +68,21 @@ describe('simplifyDebts', () => {
 
 describe('buildUpiLink', () => {
   it('builds a UPI deep link in rupees', () => {
-    const link = buildUpiLink({ vpa: 'asha@okhdfc', name: 'Asha', amountPaise: 124050, note: 'Bar tab' });
-    expect(link).toBe('upi://pay?pa=asha%40okhdfc&pn=Asha&am=1240.50&cu=INR&tn=Bar+tab');
+    const link = buildUpiLink({ vpa: 'asha@okhdfc', name: 'Asha & Co', amountPaise: 124050, note: 'Bar tab' });
+    expect(link).toBe('upi://pay?pa=asha@okhdfc&pn=Asha%20%26%20Co&am=1240.50&cu=INR&tn=Bar%20tab');
   });
 
   it('rejects an invalid UPI id', () => {
     expect(() => buildUpiLink({ vpa: 'not a vpa', name: 'x', amountPaise: 100 })).toThrow();
+  });
+});
+
+describe('isUpiId', () => {
+  it.each(['asha@okhdfc', '9876543210@ybl', 'a.b-c_d@paytm'])('accepts %s', (id) => {
+    expect(isUpiId(id)).toBe(true);
+  });
+
+  it.each(['', 'asha', '@okhdfc', 'asha@', 'asha @okhdfc', 'asha@okhdfc&am=1'])('rejects "%s"', (id) => {
+    expect(isUpiId(id)).toBe(false);
   });
 });

@@ -49,14 +49,17 @@ Design record: [ADR 0002](adr/0002-invites-as-database-functions.md).
 
 ## Money
 
-Design record: [ADR 0004](adr/0004-expense-ledger.md).
+Design records: [ADR 0004](adr/0004-expense-ledger.md), [ADR 0005](adr/0005-settlements.md).
 
 - Members can read their group's expenses, shares and balances. Nobody can write those tables
   through the API; `create_expense` and `delete_expense` check membership and totals first.
 - Shares must add up to the expense, in whole paise, and everyone on it must be a current member.
 - Deleting keeps the record and who deleted it. Only the person who added the expense or the
   group owner can delete it.
+- Only the two people in a payment can record or undo it, through `create_settlement` and
+  `undo_settlement`. A payment can't be more than is owed, and undoing keeps the record.
 - `group_balances` is a `security_invoker` view, so it obeys the caller's RLS.
+- A UPI ID is optional and visible only to people who share a group with you.
 
 ## Authentication
 
@@ -102,6 +105,10 @@ a seat, full, revoked and expired links are refused, and 10 wrong guesses lock a
 `supabase/tests/expenses.test.sql` covers shared money: wrong totals, negative or fractional paise,
 outsiders and former members on an expense, direct writes, who may delete, balances summing to
 zero, and one group being unable to read, add to or delete another's expenses.
+
+`supabase/tests/settlements.test.sql` covers payments: overpaying, recording twice, recording or
+undoing someone else's, direct writes, former members, and one group being unable to read or
+change another's payments.
 
 ## Secrets handling
 

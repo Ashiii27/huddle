@@ -106,6 +106,8 @@ Migrations live in `supabase/migrations/` and must be applied **in filename orde
 | `20261219010000_invite_redemption.sql` | `invite_attempts` (rate limiting); `create_invite`, `preview_invite`, `redeem_invite` and their helpers; narrows the `invites` table API to `revoked_at` only |
 | `20261226000000_membership_end_is_final.sql` | Tightens `memberships_update`, so an ended membership can't be reopened without an invite |
 | `20261226010000_expenses.sql` | `expenses`, `expense_shares`, the `group_balances` view, `create_expense` and `delete_expense` |
+| `20261227000000_settlements.sql` | `settlements`, `create_settlement` and `undo_settlement`; `group_balances` now counts payments |
+| `20261227010000_fix_upi_id_check.sql` | Corrects the `profiles.upi_id` check, which refused every UPI ID |
 
 Either way works:
 
@@ -117,8 +119,8 @@ Either way works:
   them as applied with `supabase migration repair --remote --status applied <version>`.
 
 Check that it worked: **Database → Functions** should list `create_invite`, `preview_invite`,
-`redeem_invite`, `create_expense` and `delete_expense`, and **Table Editor** should show RLS
-**enabled** on all seven tables.
+`redeem_invite`, `create_expense`, `delete_expense`, `create_settlement` and `undo_settlement`,
+and **Table Editor** should show RLS **enabled** on all eight tables.
 
 ## 5. Configure Supabase Auth URLs
 
@@ -293,7 +295,7 @@ npm test                                  # Jest: money, invite-link and auth-li
 supabase db start && supabase test db     # pgTAP: RLS and invite tests (needs Docker)
 ```
 
-Expected: lint and typecheck clean, all Jest suites pass, and all 64 pgTAP checks pass.
+Expected: lint and typecheck clean, all Jest suites pass, and all 98 pgTAP checks pass.
 
 ## 10. Verify everything end to end
 

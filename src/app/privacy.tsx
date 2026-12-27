@@ -7,7 +7,7 @@ export default function PrivacyScreen() {
     <Screen title="Privacy" subtitle="Huddle is a private app for small friend groups.">
       <Section
         title="What we collect"
-        text={`Your email address, the name you choose, and, if you sign in with Google, your Google account's name and email. Inside a group: the groups you create or join and what you add to them (plans, expenses and similar).`}
+        text={`Your email address, the name you choose, and, if you sign in with Google, your Google account's name and email. Your UPI ID, if you add one, so people in your groups can pay you. Inside a group: the groups you create or join and what you add to them (plans, expenses, payments and similar).`}
       />
       <Section
         title="Who can see it"

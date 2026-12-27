@@ -1,4 +1,5 @@
 import { splitEqually, type Balance } from '@/lib/money';
+import { loadSettlements, type Settlement } from '@/lib/settlements';
 import { supabase } from '@/lib/supabase';
 
 export type Share = { userId: string; sharePaise: number };
@@ -12,8 +13,8 @@ export type Expense = {
   shares: Share[];
 };
 /** Everyone who is or was in the group, so old expenses still show a name. */
-export type Person = { userId: string; name: string; active: boolean };
-export type GroupMoney = { people: Person[]; balances: Balance[]; expenses: Expense[] };
+export type Person = { userId: string; name: string; upiId: string | null; active: boolean };
+export type GroupMoney = { people: Person[]; balances: Balance[]; expenses: Expense[]; settlements: Settlement[] };
 
 /** How many recent expenses the Money tab lists. Balances always cover all of them. */
 export const RECENT_EXPENSES = 50;
@@ -27,19 +28,20 @@ export async function loadPeople(groupId: string): Promise<Person[]> {
   if (error) throw error;
 
   const ids = rows.map((row) => row.user_id as string);
-  const { data: profiles, error: profilesError } = await supabase.from('profiles').select('id, name').in('id', ids);
+  const { data: profiles, error: profilesError } = await supabase.from('profiles').select('id, name, upi_id').in('id', ids);
   if (profilesError) throw profilesError;
 
-  const names = new Map(profiles.map((profile) => [profile.id as string, profile.name as string]));
+  const byId = new Map(profiles.map((profile) => [profile.id as string, profile]));
   return rows.map((row) => ({
     userId: row.user_id,
-    name: names.get(row.user_id) ?? 'New member',
+    name: byId.get(row.user_id)?.name ?? 'New member',
+    upiId: byId.get(row.user_id)?.upi_id ?? null,
     active: row.left_at === null,
   }));
 }
 
 export async function loadGroupMoney(groupId: string): Promise<GroupMoney> {
-  const [people, balances, expenses] = await Promise.all([
+  const [people, balances, expenses, settlements] = await Promise.all([
     loadPeople(groupId),
     supabase.from('group_balances').select('user_id, net_paise').eq('group_id', groupId),
     supabase
@@ -49,12 +51,14 @@ export async function loadGroupMoney(groupId: string): Promise<GroupMoney> {
       .is('deleted_at', null)
       .order('created_at', { ascending: false })
       .limit(RECENT_EXPENSES),
+    loadSettlements(groupId),
   ]);
   if (balances.error) throw balances.error;
   if (expenses.error) throw expenses.error;
 
   return {
     people,
+    settlements,
     balances: balances.data.map((row) => ({ userId: row.user_id, netPaise: row.net_paise })),
     expenses: expenses.data.map((row) => ({
       id: row.id,
