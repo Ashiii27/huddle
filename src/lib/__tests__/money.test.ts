@@ -1,6 +1,25 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { buildUpiLink, simplifyDebts, splitEqually } from '../money';
+import { buildUpiLink, parseRupees, simplifyDebts, splitEqually } from '../money';
+
+describe('parseRupees', () => {
+  it.each([
+    ['1240', 124000],
+    ['1,240.5', 124050],
+    ['₹ 99.99', 9999],
+    ['.5', 50],
+    ['12.', 1200],
+    ['0', 0],
+    // 1.15 * 100 is 114.99999999999999 in floats.
+    ['1.15', 115],
+  ])('reads %s', (input, paise) => {
+    expect(parseRupees(input)).toBe(paise);
+  });
+
+  it.each(['', '.', 'abc', '-5', '1.234', '1.2.3', '1e5'])('rejects "%s"', (input) => {
+    expect(parseRupees(input)).toBeNull();
+  });
+});
 
 describe('splitEqually', () => {
   it('splits so shares sum exactly to the total', () => {

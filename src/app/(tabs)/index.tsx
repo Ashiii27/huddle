@@ -5,11 +5,15 @@ import { GroupBadge } from '@/components/group-identity';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useMoney } from '@/hooks/use-money';
+import { formatInr } from '@/lib/money';
 import { useSession } from '@/lib/session';
 
 /** Home is "what needs me now": pending votes, what I owe, the next plan, friends' moods. */
 export default function HomeScreen() {
-  const { profile, group } = useSession();
+  const { session, profile, group } = useSession();
+  const { money, error } = useMoney(group?.id);
+  const net = money?.balances.find((balance) => balance.userId === session?.user.id)?.netPaise ?? 0;
 
   return (
     <Screen title={`Hi, ${profile?.name ?? 'there'}`} subtitle="Here's what needs you today.">
@@ -29,7 +33,21 @@ export default function HomeScreen() {
         </Link>
       ) : null}
       <Card title="Needs you">
-        <ThemedText type="small" themeColor="textSecondary">Pending votes and money you owe will show here.</ThemedText>
+        {error ? (
+          <ThemedText type="small" themeColor="danger">{error}</ThemedText>
+        ) : !money ? (
+          <ThemedText type="small" themeColor="textSecondary">Loading…</ThemedText>
+        ) : net === 0 ? (
+          <ThemedText type="small" themeColor="textSecondary">Nothing right now. You&apos;re all settled up.</ThemedText>
+        ) : (
+          <Link href="/money" asChild>
+            <Pressable accessibilityRole="link" style={({ pressed }) => pressed && styles.pressed}>
+              <ThemedText>
+                {net < 0 ? `You owe ${formatInr(-net)}` : `You're owed ${formatInr(net)}`} ›
+              </ThemedText>
+            </Pressable>
+          </Link>
+        )}
       </Card>
       <Card title="Next plan">
         <ThemedText type="small" themeColor="textSecondary">Nothing planned yet.</ThemedText>

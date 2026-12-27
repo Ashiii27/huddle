@@ -1,6 +1,6 @@
 # Status and next steps
 
-Where Huddle stands as of **19 December 2026**, measured against the 16-week build plan, and
+Where Huddle stands as of **27 December 2026**, measured against the 16-week build plan, and
 what comes next. Update this file whenever a slice lands.
 
 ## Summary
@@ -9,8 +9,8 @@ Phase 1a (setup: weeks 1 and 2 of the plan) is essentially done, a little ahead 
 People can sign in with an email link or with Google, pick a name, start a group, invite
 friends with a link, and join. The database enforces group isolation and the invite rules, and
 CI proves it on every pull request. The web demo is live. No Android APK has been built yet,
-and none of the Phase 1b features (money, plans, notifications, demo mode) exist yet beyond
-the tested money helpers.
+and of the Phase 1b features only shared expenses and balances exist so far; settling up, plans,
+notifications and demo mode don't.
 
 ## What works today
 
@@ -25,11 +25,12 @@ the tested money helpers.
 | Invite links: create, share, list, revoke | Working (owner only) | `(tabs)/group.tsx`, invite migration |
 | Join by link with preview | Working, including links opened before sign-up | `join.tsx`, `pending-invite.ts` |
 | Leave group, sign out | Working | `(tabs)/group.tsx` |
-| Home tab | Shows group identity; "Needs you" and "Next plan" are placeholders | `(tabs)/index.tsx` |
-| Plans and Money tabs | Placeholders | `(tabs)/plans.tsx`, `(tabs)/money.tsx` |
-| Money helpers | Built and unit-tested (paise, equal split, debt simplification, UPI links), not wired to UI | `src/lib/money.ts` |
+| Home tab | Shows group identity and what you owe or are owed; "Next plan" is a placeholder | `(tabs)/index.tsx` |
+| Money tab | Add an expense (equal or custom split), see balances, delete an expense. No settling up yet. | `(tabs)/money.tsx`, `add-expense.tsx`, `expenses.ts` |
+| Plans tab | Placeholder | `(tabs)/plans.tsx` |
+| Money helpers | Built and unit-tested (paise, rupee input, equal split, debt simplification, UPI links). Debt simplification and UPI links are not wired to UI. | `src/lib/money.ts` |
 | Privacy page | Live at `/huddle/privacy` | `privacy.tsx` |
-| RLS, invite and membership tests | 7 + 22 + 6 pgTAP checks, green in CI | `supabase/tests/` |
+| Database tests | 64 pgTAP checks: cross-group, invites, ending a membership, expenses | `supabase/tests/` |
 | CI, web deploy, keep-alive | All running | `.github/workflows/` |
 
 ## Against the build plan
@@ -38,8 +39,8 @@ the tested money helpers.
 | --- | --- | --- |
 | **Week 1: Skeleton** | Done | Repo, Expo Router + TS, ESLint, tabs, first migration with RLS + pgTAP, CI green. Not done: a dev build on a phone (no EAS setup yet), Prettier, design tokens beyond the template theme. |
 | **Week 2: Auth and groups** | Mostly done | Email sign-in, name setup, create group, invite links, join via deep link, cloud Supabase, keep-alive, Pages deploy. **Changed:** invites are database functions, not a `redeem-invite` Edge Function (ADR 0002). **Added:** Google sign-in and privacy page. **Not done:** avatar and UPI ID in profile setup (columns exist), the `db-deploy` workflow (migrations are applied by hand in SQL Editor for now). |
-| Week 3: Money core | Not started | Next up |
-| Week 4: Settle up + first APK | Not started | |
+| Week 3: Money core | Mostly done | Expenses, balances and the Home card. Not done: receipt photos. |
+| Week 4: Settle up + first APK | Not started | Next up |
 | Weeks 5 to 16 | Not started | |
 
 ## Open items and known limitations
@@ -52,7 +53,8 @@ the tested money helpers.
    ([SETUP.md §8](SETUP.md#8-set-up-custom-smtp-optional-recommended)).
 2. **Android hasn't run on a real device yet.** The `huddle://` return for email links and
    Google sign-in is built and unit-tested but needs a dev build or APK to verify.
-3. **Migrations are applied by hand.** Fine while there are two; a `db-deploy` workflow
+3. **Migrations are applied by hand.** Apply each one before merging
+   the screens that need it, because merging deploys the web app. A `db-deploy` workflow
    (`supabase db push` with an access token secret) is planned.
 4. **No license.** Expo's template license was removed; the owner should pick one (MIT is
    common for portfolio projects).
@@ -75,10 +77,8 @@ In order:
 2. **EAS and a development build:** add `eas.json` with `development`, `preview` (APK) and
    `production` profiles, set the Supabase variables in EAS, build a dev client, and test
    email-link and Google sign-in on a real Android phone.
-3. **Week 3, Money core:** `expenses` and `expense_shares` tables (paise, shares must sum to
-   the amount, written atomically through a database function), the `group_balances` view,
-   the home "you owe / you're owed" card, receipt photos in a private `receipts` bucket with
-   `{group_id}/` paths, and RLS + cross-group tests for every new table and the bucket.
+3. **Finish week 3:** receipt photos in a private `receipts` bucket with `{group_id}/` paths,
+   with cross-group tests for the bucket.
 4. **Week 4, Settle up:** debt simplification on the balances view, UPI deep-link settle
    (test GPay, PhonePe, Paytm), `settlements` with a "paid in cash" option, money audit log
    trigger, haptics and confetti. **First APK to friends.**

@@ -18,10 +18,11 @@ Phase 1a (setup) is done. Today you can:
 - sign in with an **email link** or **Continue with Google** (no passwords),
 - pick a name, then **start a group** (name, emoji, colour) or **join one** from an invite link,
 - as the owner, **create, share and revoke invite links** (7 days, up to 10 people each),
+- **add shared expenses** with equal or custom splits and see who owes what,
 - see the member list, leave a group, and sign out.
 
 Group isolation and the invite rules are enforced by Postgres RLS and database functions, with
-35 pgTAP checks in CI. Money, plans, notifications and the demo mode come next. Details in
+64 pgTAP checks in CI. Settling up, plans, notifications and the demo mode come next. Details in
 [docs/STATUS.md](docs/STATUS.md).
 
 ## Documentation
