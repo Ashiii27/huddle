@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorText } from '@/components/form';
 import { Card, Screen } from '@/components/screen';
+import { PaymentsCard, SettleUpCard } from '@/components/settle-up';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useMoney } from '@/hooks/use-money';
@@ -11,7 +12,7 @@ import { deleteExpense, RECENT_EXPENSES, type Expense } from '@/lib/expenses';
 import { formatInr } from '@/lib/money';
 import { useSession } from '@/lib/session';
 
-/** Shared Money: balances and expenses. Settling up over UPI comes next. */
+/** Shared Money: balances, who should pay whom, expenses and past payments. */
 export default function MoneyScreen() {
   const { session, group, role } = useSession();
   const { money, error, reload } = useMoney(group?.id);
@@ -36,6 +37,8 @@ export default function MoneyScreen() {
           </Card>
 
           <Button title="Add expense" onPress={() => router.push('/add-expense')} color={group?.color} />
+
+          {me ? <SettleUpCard money={money} me={me} nameOf={nameOf} onChanged={reload} /> : null}
 
           {others.length > 0 ? (
             <Card title="Everyone else">
@@ -68,6 +71,8 @@ export default function MoneyScreen() {
               />
             ))}
           </Card>
+
+          {me ? <PaymentsCard settlements={money.settlements} me={me} nameOf={nameOf} onChanged={reload} /> : null}
         </>
       ) : error ? (
         <Button title="Try again" variant="secondary" onPress={reload} />

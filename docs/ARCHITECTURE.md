@@ -134,13 +134,15 @@ Defined in `supabase/migrations/`. Every table has RLS on.
 | `invite_attempts` | `user_id`, `attempted_at` | No client access; used for rate limiting |
 | `expenses` | `group_id`, `description`, `amount_paise`, `paid_by`, `created_by`, `deleted_at` | Members read; written only through `create_expense` and `delete_expense` |
 | `expense_shares` | `expense_id`, `group_id`, `user_id`, `share_paise` | Members read; written only through `create_expense` |
+| `settlements` | `group_id`, `paid_by`, `paid_to`, `amount_paise`, `method`, `deleted_at` | Members read; written only through `create_settlement` and `undo_settlement` |
 | `group_balances` (view) | `group_id`, `user_id`, `net_paise` | Runs with the caller's RLS (`security_invoker`); positive means owed money |
 
 Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_uses, valid_days)`,
 `preview_invite(code)`, `redeem_invite(code)`,
-`create_expense(gid, what, total_paise, payer, shares)`, `delete_expense(eid)`, plus internal helpers
+`create_expense(gid, what, total_paise, payer, shares)`, `delete_expense(eid)`,
+`create_settlement(gid, payer, payee, total_paise, how)`, `undo_settlement(sid)`, plus internal helpers
 (`invite_code_hash`, `base32_encode`, `lookup_invite`, `invite_rate_limited`). The full planned
-model (plans, settlements, moods, memories, now playing, ...) is in the project
+model (plans, moods, memories, now playing, ...) is in the project
 context doc.
 
 ## Repository layout
@@ -152,7 +154,7 @@ context doc.
 | `src/lib/` | Supabase client, session provider, auth-link parsing, invite-link parsing, pending invite, money helpers |
 | `src/lib/__tests__/` | Jest tests for the helpers |
 | `supabase/migrations/` | SQL migrations: schema, RLS policies, invite functions |
-| `supabase/tests/` | pgTAP tests (cross-group RLS, invite lifecycle, expenses) run in CI |
+| `supabase/tests/` | pgTAP tests (cross-group RLS, invite lifecycle, expenses, settlements) run in CI |
 | `supabase/config.jsonc` | Local Supabase CLI configuration |
 | `docs/` | This file, setup, configuration, status, build log, security, ADRs |
 | `.github/workflows/` | CI, web deploy, Supabase keep-alive |
@@ -162,7 +164,7 @@ context doc.
 - Every row belongs to a group, and RLS checks `is_member(group_id)` on every read and write.
 - Multi-row or privileged writes go through database functions with an empty `search_path`.
 - Money is integer paise (`bigint`), never floats. Balances are a view over the ledger
-  ([ADR 0004](adr/0004-expense-ledger.md)).
+  ([ADR 0004](adr/0004-expense-ledger.md), [ADR 0005](adr/0005-settlements.md)).
 - Only the anon key ships in clients. Service role and third-party API keys live in
   Edge Function secrets and GitHub Actions secrets.
 - Every redirect back into the app is explicit (`/huddle/` on the web, `huddle://` on Android).
