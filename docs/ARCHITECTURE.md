@@ -48,7 +48,7 @@ flowchart LR
 | Piece | Where it runs | Notes |
 | --- | --- | --- |
 | Web demo | GitHub Pages, `https://ashiii27.github.io/huddle/` | Static `expo export`, built with `experiments.baseUrl = "/huddle"` |
-| Android app | Sideloaded APK from EAS Build (_planned_); Expo Go for development | URL scheme `huddle://`, package `app.huddle.android` |
+| Android app | Sideloaded APK from EAS Build; Expo Go for development | URL scheme `huddle://`, package `app.huddle.android` |
 | Backend | Supabase project `jjvlckpylymleqbdfuvq`, Free plan, Mumbai | One environment (production). A staging project is optional later. |
 | CI/CD | GitHub Actions | `ci.yml`, `deploy-web.yml`, `supabase-keepalive.yml` |
 

@@ -25,6 +25,7 @@ For the values the live services are configured with right now, see
 9. [Run the checks](#9-run-the-checks)
 10. [Verify everything end to end](#10-verify-everything-end-to-end)
 11. [Troubleshooting](#11-troubleshooting)
+12. [Build the Android APK](#12-build-the-android-apk)
 
 ## 1. What you need
 
@@ -36,6 +37,7 @@ For the values the live services are configured with right now, see
 | Google account with Google Cloud Console access | "Continue with Google" | Free |
 | Docker and the [Supabase CLI](https://supabase.com/docs/guides/local-development) | Only for running the database tests locally | Free |
 | Android phone or emulator, Expo Go | Trying the app on Android during development | Free |
+| Expo account | Building the Android APK in the cloud | Free plan |
 | An SMTP provider (Brevo, Gmail, ...) | Optional: more than ~2 sign-in emails an hour, and codes in the email | Free tiers |
 
 ## 2. Run the app locally
@@ -71,8 +73,8 @@ crashing.
 
 > Expo Go note: Expo Go only contains Expo's bundled native modules. Everything used so far
 > (`expo-secure-store`, `expo-web-browser`, `expo-linking`) is included. Once native modules
-> such as widgets are added, you'll need a development build (`npx eas-cli@latest build
-> --profile development`).
+> such as widgets are added, you'll need a development build, which means adding
+> `expo-dev-client` and a `development` profile to `eas.json`.
 
 ## 3. Create the Supabase project
 
@@ -102,15 +104,21 @@ Migrations live in `supabase/migrations/` and must be applied **in filename orde
 | --- | --- |
 | `20261219000000_init_groups.sql` | `profiles`, `groups`, `memberships`, `invites`; the `is_member()` and `is_owner()` helpers; the owner-on-create trigger; RLS policies on every table; column-level grants |
 | `20261219010000_invite_redemption.sql` | `invite_attempts` (rate limiting); `create_invite`, `preview_invite`, `redeem_invite` and their helpers; narrows the `invites` table API to `revoked_at` only |
+| `20261226000000_membership_end_is_final.sql` | Tightens `memberships_update`, so an ended membership can't be reopened without an invite |
+| `20261226010000_expenses.sql` | `expenses`, `expense_shares`, the `group_balances` view, `create_expense` and `delete_expense` |
 
 Either way works:
 
+- **CLI (recommended):** `supabase login`, `supabase link --project-ref <project-ref>`, then
+  `supabase db push --remote --dry-run` to see what would run, and `supabase db push --remote` to
+  apply it. Supabase records each migration, so only new ones run next time.
 - **Dashboard:** open **SQL Editor → New query**, paste the first file, **Run**, then do the
-  same with the second. Save each query so there is a record of what ran.
-- **CLI:** `supabase link --project-ref <project-ref>` then `supabase db push`.
+  same with the others in order. Supabase doesn't record these, so before using the CLI later, mark
+  them as applied with `supabase migration repair --remote --status applied <version>`.
 
-Check that it worked: **Database → Functions** should list `create_invite`, `preview_invite`
-and `redeem_invite`, and **Table Editor** should show RLS **enabled** on all five tables.
+Check that it worked: **Database → Functions** should list `create_invite`, `preview_invite`,
+`redeem_invite`, `create_expense` and `delete_expense`, and **Table Editor** should show RLS
+**enabled** on all seven tables.
 
 ## 5. Configure Supabase Auth URLs
 
@@ -285,8 +293,7 @@ npm test                                  # Jest: money, invite-link and auth-li
 supabase db start && supabase test db     # pgTAP: RLS and invite tests (needs Docker)
 ```
 
-Expected: lint and typecheck clean, all Jest suites pass, and pgTAP reports 7/7 for
-`rls_cross_group.test.sql` and 22/22 for `invites.test.sql`.
+Expected: lint and typecheck clean, all Jest suites pass, and all 64 pgTAP checks pass.
 
 ## 10. Verify everything end to end
 
@@ -317,3 +324,32 @@ Expected: lint and typecheck clean, all Jest suites pass, and pgTAP reports 7/7 
 | The web demo still shows old behaviour after a merge | GitHub Pages lets browsers cache pages for up to 10 minutes. | Wait for the deploy to finish, then hard-refresh. |
 | Deploy web demo fails at the Pages step | Pages source isn't "GitHub Actions". | Step 6. |
 | Supabase project paused | No activity for a week. | Restore it in the dashboard; make sure the keep-alive workflow has the two variables. |
+
+## 12. Build the Android APK
+
+EAS builds and signs the app on Expo's servers, so no Android Studio is needed. `eas.json` has
+two profiles: `preview` makes an APK you can install directly, and `production` makes an app
+bundle for the Play Store.
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build --platform android --profile preview
+```
+
+The first build took about 20 minutes. When it finishes, open the link it prints on an Android
+phone, allow installs from the browser, and install.
+
+- **New version, new build.** Merging to `main` updates the web app only.
+- **Signing key.** Expo created it on the first build and stores it. Installed apps only accept
+  updates signed with the same key, so don't delete it.
+- **Supabase values.** The build reads `EXPO_PUBLIC_SUPABASE_URL` and
+  `EXPO_PUBLIC_SUPABASE_ANON_KEY` from the project's `preview` and `production` environments on
+  Expo, not from `.env`.
+
+Setting this up under a different Expo account: remove `owner` and `extra.eas.projectId` from
+`app.json`, run `npx eas-cli@latest init`, then add both values for each environment:
+
+```bash
+npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_URL --value <url> \
+  --environment preview --environment production --visibility plaintext
+```
