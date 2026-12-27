@@ -54,6 +54,8 @@ function RootNavigator() {
       <Stack.Protected redirectTo={home} guard={!!session && !!profile && !!group}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="add-expense" options={{ presentation: 'modal', headerShown: true, title: 'Add expense' }} />
+        <Stack.Screen name="new-plan" options={{ presentation: 'modal', headerShown: true, title: 'New plan' }} />
+        <Stack.Screen name="plan" options={{ headerShown: true, title: 'Plan' }} />
       </Stack.Protected>
       <Stack.Protected redirectTo={home} guard={!!session && !!profile}>
         <Stack.Screen name="join" />

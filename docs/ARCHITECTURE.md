@@ -135,26 +135,31 @@ Defined in `supabase/migrations/`. Every table has RLS on.
 | `expenses` | `group_id`, `description`, `amount_paise`, `paid_by`, `created_by`, `deleted_at` | Members read; written only through `create_expense` and `delete_expense` |
 | `expense_shares` | `expense_id`, `group_id`, `user_id`, `share_paise` | Members read; written only through `create_expense` |
 | `settlements` | `group_id`, `paid_by`, `paid_to`, `amount_paise`, `method`, `deleted_at` | Members read; written only through `create_settlement` and `undo_settlement` |
+| `plans` | `group_id`, `title`, `created_by`, `votes_close_at`, `confirmed_time`, `confirmed_place`, `cancelled_at` | Members read; written only through the plan functions |
+| `plan_options` | `plan_id`, `group_id`, `starts_at` or `place` | Members read; written only through `create_plan` |
+| `plan_answers`, `plan_votes` | Who has answered, and which options they ticked | Members read; written only through `answer_plan` |
 | `group_balances` (view) | `group_id`, `user_id`, `net_paise` | Runs with the caller's RLS (`security_invoker`); positive means owed money |
 
 Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_uses, valid_days)`,
 `preview_invite(code)`, `redeem_invite(code)`,
 `create_expense(gid, what, total_paise, payer, shares)`, `delete_expense(eid)`,
-`create_settlement(gid, payer, payee, total_paise, how)`, `undo_settlement(sid)`, plus internal helpers
+`create_settlement(gid, payer, payee, total_paise, how)`, `undo_settlement(sid)`,
+`create_plan(gid, what, times, places, closes_at)`, `answer_plan(pid, option_ids)`,
+`confirm_plan(pid, time_option, place_option)`, `cancel_plan(pid)`, plus internal helpers
 (`invite_code_hash`, `base32_encode`, `lookup_invite`, `invite_rate_limited`). The full planned
-model (plans, moods, memories, now playing, ...) is in the project
+model (moods, memories, now playing, ...) is in the project
 context doc.
 
 ## Repository layout
 
 | Path | What lives there |
 | --- | --- |
-| `src/app/` | Expo Router screens: `sign-in`, `setup`, `welcome`, `join`, `add-expense`, `privacy`, `(tabs)/` (Home, Plans, Money, Group) |
+| `src/app/` | Expo Router screens: `sign-in`, `setup`, `welcome`, `join`, `add-expense`, `new-plan`, `plan`, `privacy`, `(tabs)/` (Home, Plans, Money, Group) |
 | `src/components/` | Shared UI: `Screen`, `Card`, form controls, emoji and colour pickers, themed text |
 | `src/lib/` | Supabase client, session provider, auth-link parsing, invite-link parsing, pending invite, money helpers |
 | `src/lib/__tests__/` | Jest tests for the helpers |
 | `supabase/migrations/` | SQL migrations: schema, RLS policies, invite functions |
-| `supabase/tests/` | pgTAP tests (cross-group RLS, invite lifecycle, expenses, settlements) run in CI |
+| `supabase/tests/` | pgTAP tests (cross-group RLS, invite lifecycle, expenses, settlements, plans) run in CI |
 | `supabase/config.jsonc` | Local Supabase CLI configuration |
 | `docs/` | This file, setup, configuration, status, build log, security, ADRs |
 | `.github/workflows/` | CI, web deploy, Supabase keep-alive |

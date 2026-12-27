@@ -19,11 +19,12 @@ Phase 1a (setup) is done. Today you can:
 - pick a name, then **start a group** (name, emoji, colour) or **join one** from an invite link,
 - as the owner, **create, share and revoke invite links** (7 days, up to 10 people each),
 - **add shared expenses** with equal or custom splits and see who owes what,
+- **plan a hangout**: offer times and places, let everyone tick what works, then confirm one,
 - **settle up** over UPI or in cash with the fewest payments, and undo a payment that never arrived,
 - see the member list, leave a group, and sign out.
 
 Group isolation and the invite rules are enforced by Postgres RLS and database functions, with
-98 pgTAP checks in CI. Plans, notifications and the demo mode come next. Details in
+136 pgTAP checks in CI. Notifications and the demo mode come next. Details in
 [docs/STATUS.md](docs/STATUS.md).
 
 ## Documentation
@@ -52,7 +53,7 @@ Group isolation and the invite rules are enforced by Postgres RLS and database f
 
 | Phase | Scope |
 | --- | --- |
-| 1. MVP | ✅ Auth, groups, invites · ⏳ Hangout Planner, Shared Money, notifications, demo mode |
+| 1. MVP | ✅ Auth, groups, invites · ✅ Hangout Planner, Shared Money · ⏳ notifications, demo mode |
 | 2. Social | Decide-For-Us lists, presence, mood status, first widgets, native extras |
 | 3. Memories | Memory Wall, Music tab (now playing + "Listen too" in YT Music), more widgets |
 | 4. Optional | Multiple groups, export, offline, iOS |

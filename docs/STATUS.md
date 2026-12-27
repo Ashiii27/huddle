@@ -9,8 +9,8 @@ Phase 1a (setup: weeks 1 and 2 of the plan) is essentially done, a little ahead 
 People can sign in with an email link or with Google, pick a name, start a group, invite
 friends with a link, and join. The database enforces group isolation and the invite rules, and
 CI proves it on every pull request. The web demo is live, and the first Android APK is built and
-working on the owner's phone. Of the Phase 1b features only shared money (expenses,
-balances and settling up) exists so far; plans, notifications and demo mode don't.
+working on the owner's phone. Of the Phase 1b features shared money (expenses,
+balances and settling up) and the Hangout Planner exist; notifications and demo mode don't.
 
 ## What works today
 
@@ -25,14 +25,14 @@ balances and settling up) exists so far; plans, notifications and demo mode don'
 | Invite links: create, share, list, revoke | Working (owner only) | `(tabs)/group.tsx`, invite migration |
 | Join by link with preview | Working, including links opened before sign-up | `join.tsx`, `pending-invite.ts` |
 | Leave group, sign out | Working | `(tabs)/group.tsx` |
-| Home tab | Shows group identity and what you owe or are owed; "Next plan" is a placeholder | `(tabs)/index.tsx` |
+| Home tab | Shows group identity and plans waiting for your answer, what you owe or are owed, and the next plan | `(tabs)/index.tsx` |
 | Money tab | Add an expense (equal or custom split), see balances, delete an expense. | `(tabs)/money.tsx`, `add-expense.tsx`, `expenses.ts` |
 | Settling up | Fewest payments, UPI link with the amount filled in, record as UPI or cash, undo. Not yet tried with real UPI apps. | `settle-up.tsx`, `settlements.ts` |
 | UPI ID | Add, change or remove it in the Group tab | `upi-id-card.tsx` |
-| Plans tab | Placeholder | `(tabs)/plans.tsx` |
+| Hangout Planner | Offer times and places, tick what works, optional deadline, confirm or cancel. No notifications yet, so new plans only show on Home. | `(tabs)/plans.tsx`, `new-plan.tsx`, `plan.tsx`, `plans.ts` |
 | Money helpers | Built and unit-tested (paise, rupee input, equal split, debt simplification, UPI links) | `src/lib/money.ts` |
 | Privacy page | Live at `/huddle/privacy` | `privacy.tsx` |
-| Database tests | 98 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs | `supabase/tests/` |
+| Database tests | 136 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans | `supabase/tests/` |
 | Android APK | Built with EAS and confirmed working on a phone by the owner | `eas.json` |
 | CI, web deploy, keep-alive | All running | `.github/workflows/` |
 
@@ -44,7 +44,8 @@ balances and settling up) exists so far; plans, notifications and demo mode don'
 | **Week 2: Auth and groups** | Mostly done | Email sign-in, name setup, create group, invite links, join via deep link, cloud Supabase, keep-alive, Pages deploy. **Changed:** invites are database functions, not a `redeem-invite` Edge Function (ADR 0002). **Added:** Google sign-in and privacy page. **Not done:** avatar (the column exists), the `db-deploy` workflow (migrations are applied by hand with `supabase db push` for now). |
 | Week 3: Money core | Mostly done | Expenses, balances and the Home card. Not done: receipt photos. |
 | Week 4: Settle up + first APK | Mostly done | Settling up and the first APK are built. Not done: trying GPay, PhonePe and Paytm on a phone, money audit log, confetti. |
-| Weeks 5 to 16 | Not started | |
+| Week 5: Hangout Planner | Mostly done | Times, places, votes, deadlines and confirming. Not done: picking a custom start time. |
+| Weeks 6 to 16 | Not started | |
 
 ## Open items and known limitations
 
@@ -85,6 +86,5 @@ In order:
 5. `db-deploy` workflow so merged migrations reach Supabase automatically.
 6. Add a license.
 
-After that the plan continues with the Hangout Planner (week 5) and notifications plus the
-"Try demo" mode (week 6), ending Phase 1 with the MVP gate: one real hangout planned and one
+After that the plan continues with notifications plus the "Try demo" mode (week 6), ending Phase 1 with the MVP gate: one real hangout planned and one
 real bill settled in the app.

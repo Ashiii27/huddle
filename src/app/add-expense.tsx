@@ -1,12 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, ErrorText, TextField } from '@/components/form';
+import { Button, Choice, ErrorText, TextField } from '@/components/form';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { createExpense, equalShares, loadPeople, type Person, type Share } from '@/lib/expenses';
 import { formatInr, MAX_EXPENSE_PAISE, parseRupees } from '@/lib/money';
 import { useSession } from '@/lib/session';
@@ -149,35 +148,7 @@ export default function AddExpenseScreen() {
   );
 }
 
-type ChoiceProps = { label: string; selected: boolean; role: 'radio' | 'checkbox'; onPress: () => void };
-
-function Choice({ label, selected, role, onPress }: ChoiceProps) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole={role}
-      accessibilityState={{ checked: selected }}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.choice,
-        { borderColor: selected ? theme.accent : theme.backgroundSelected, opacity: pressed ? 0.7 : 1 },
-      ]}>
-      <ThemedText type="small" themeColor={selected ? 'text' : 'textSecondary'}>
-        {selected ? '✓ ' : ''}
-        {label}
-      </ThemedText>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  choice: {
-    minHeight: 44,
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderRadius: Spacing.three,
-    paddingHorizontal: Spacing.three,
-  },
 });
