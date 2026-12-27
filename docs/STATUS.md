@@ -29,7 +29,7 @@ the tested money helpers.
 | Plans and Money tabs | Placeholders | `(tabs)/plans.tsx`, `(tabs)/money.tsx` |
 | Money helpers | Built and unit-tested (paise, equal split, debt simplification, UPI links), not wired to UI | `src/lib/money.ts` |
 | Privacy page | Live at `/huddle/privacy` | `privacy.tsx` |
-| RLS and invite tests | 7 + 22 pgTAP checks, green in CI | `supabase/tests/` |
+| RLS, invite and membership tests | 7 + 22 + 6 pgTAP checks, green in CI | `supabase/tests/` |
 | CI, web deploy, keep-alive | All running | `.github/workflows/` |
 
 ## Against the build plan

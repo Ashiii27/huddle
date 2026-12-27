@@ -25,6 +25,8 @@ database enforces this, not the client.
   without being hijacked by objects in other schemas.
 - Membership ends with `left_at`; `is_member()` ignores ended memberships, so removing someone
   cuts access on their very next request.
+- Ending a membership is one-way through the API: an ended row can't be reopened by the person or
+  the owner. Coming back takes a new invite (`supabase/tests/membership_end.test.sql`).
 - Joining a group is not possible through the table API at all. It only happens through the
   `redeem_invite` database function, which validates the code server-side (see below).
 

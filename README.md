@@ -21,7 +21,7 @@ Phase 1a (setup) is done. Today you can:
 - see the member list, leave a group, and sign out.
 
 Group isolation and the invite rules are enforced by Postgres RLS and database functions, with
-29 pgTAP checks in CI. Money, plans, notifications and the demo mode come next. Details in
+35 pgTAP checks in CI. Money, plans, notifications and the demo mode come next. Details in
 [docs/STATUS.md](docs/STATUS.md).
 
 ## Documentation
