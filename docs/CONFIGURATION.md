@@ -152,6 +152,7 @@ app that only sends sign-in emails. If that doesn't clear, use Gmail SMTP instea
 | --- | --- | --- |
 | `expo.scheme` | `huddle` | Deep links: `huddle://` sign-in returns, invite links on Android |
 | `expo.android.package` | `app.huddle.android` | Android application ID |
+| `expo.owner`, `expo.extra.eas.projectId` | `ashiii27`, the `huddle` project | Links the repo to its Expo project for EAS builds |
 | `expo.experiments.baseUrl` | `/huddle` | The web build is served from the `/huddle/` sub-path on GitHub Pages |
 | `expo.web.output` | `static` | Static export for Pages |
 | `expo.plugins` | `expo-router`, `expo-splash-screen`, `expo-secure-store` | Routing, splash, Keystore-backed token storage |

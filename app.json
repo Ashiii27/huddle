@@ -40,6 +40,12 @@
       "typedRoutes": true,
       "reactCompiler": true,
       "baseUrl": "/huddle"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "93cb15a3-a983-4155-a06a-4a402d727401"
+      }
+    },
+    "owner": "ashiii27"
   }
 }
