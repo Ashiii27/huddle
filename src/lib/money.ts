@@ -17,6 +17,19 @@ export function formatInr(paise: number): string {
   }).format(rupees);
 }
 
+/** The most one expense can be: 1 crore rupees, the same cap the database enforces. */
+export const MAX_EXPENSE_PAISE = 1_000_000_000;
+
+/**
+ * Read a typed rupee amount as paise, for example "1,240.5" -> 124050. Works on the digits
+ * themselves, so there is no float rounding. Returns null for anything that isn't an amount.
+ */
+export function parseRupees(input: string): number | null {
+  const match = /^(\d{1,10})?(?:\.(\d{0,2}))?$/.exec(input.replace(/[₹,\s]/g, ''));
+  if (!match || (!match[1] && !match[2])) return null;
+  return Number(match[1] ?? '0') * 100 + Number((match[2] ?? '').padEnd(2, '0'));
+}
+
 /**
  * Split an amount equally. The remainder paise go to the first participants,
  * so the shares always sum exactly to the total.

@@ -25,6 +25,8 @@ database enforces this, not the client.
   without being hijacked by objects in other schemas.
 - Membership ends with `left_at`; `is_member()` ignores ended memberships, so removing someone
   cuts access on their very next request.
+- Ending a membership is one-way through the API: an ended row can't be reopened by the person or
+  the owner. Coming back takes a new invite (`supabase/tests/membership_end.test.sql`).
 - Joining a group is not possible through the table API at all. It only happens through the
   `redeem_invite` database function, which validates the code server-side (see below).
 
@@ -44,6 +46,17 @@ Design record: [ADR 0002](adr/0002-invites-as-database-functions.md).
 - **Least privilege:** a joiner always becomes a plain `member`. Redeeming while already a member
   is a no-op that does not use up the link. Preview reveals only the group's name, emoji, colour
   and size, and only for a valid code.
+
+## Money
+
+Design record: [ADR 0004](adr/0004-expense-ledger.md).
+
+- Members can read their group's expenses, shares and balances. Nobody can write those tables
+  through the API; `create_expense` and `delete_expense` check membership and totals first.
+- Shares must add up to the expense, in whole paise, and everyone on it must be a current member.
+- Deleting keeps the record and who deleted it. Only the person who added the expense or the
+  group owner can delete it.
+- `group_balances` is a `security_invoker` view, so it obeys the caller's RLS.
 
 ## Authentication
 
@@ -85,6 +98,10 @@ same treatment as they are added.
 never stored in plain text, owners can't rewrite counters or choose a hash, non-owners can't mint
 or list invites, joining reveals the group only after redemption, repeat redemption doesn't use
 a seat, full, revoked and expired links are refused, and 10 wrong guesses lock a user out.
+
+`supabase/tests/expenses.test.sql` covers shared money: wrong totals, negative or fractional paise,
+outsiders and former members on an expense, direct writes, who may delete, balances summing to
+zero, and one group being unable to read, add to or delete another's expenses.
 
 ## Secrets handling
 
