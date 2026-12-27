@@ -61,6 +61,15 @@ Design records: [ADR 0004](adr/0004-expense-ledger.md), [ADR 0005](adr/0005-sett
 - `group_balances` is a `security_invoker` view, so it obeys the caller's RLS.
 - A UPI ID is optional and visible only to people who share a group with you.
 
+## Plans
+
+Design record: [ADR 0006](adr/0006-hangout-plans.md).
+
+- Members can read their group's plans and see who voted for what. Every write goes through
+  `create_plan`, `answer_plan`, `confirm_plan` or `cancel_plan`; nobody can vote as someone else.
+- Only the person who made a plan or the group owner can confirm or cancel it, and answers are
+  refused once voting has closed.
+
 ## Authentication
 
 Design record: [ADR 0003](adr/0003-sign-in-methods.md).
@@ -109,6 +118,10 @@ zero, and one group being unable to read, add to or delete another's expenses.
 `supabase/tests/settlements.test.sql` covers payments: overpaying, recording twice, recording or
 undoing someone else's, direct writes, former members, and one group being unable to read or
 change another's payments.
+
+`supabase/tests/plans.test.sql` covers plans: bad times and places, answering and changing an answer,
+late answers, who may confirm or cancel, direct writes, former members, and one group being unable
+to read or change another's plans.
 
 ## Secrets handling
 

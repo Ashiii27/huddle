@@ -54,6 +54,28 @@ export function Button({ title, onPress, variant = 'primary', busy, disabled, co
   );
 }
 
+type ChoiceProps = { label: string; selected: boolean; role: 'radio' | 'checkbox'; onPress: () => void };
+
+/** A pill that can be picked: one of several (radio) or any number (checkbox). */
+export function Choice({ label, selected, role, onPress }: ChoiceProps) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole={role}
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.choice,
+        { borderColor: selected ? theme.accent : theme.backgroundSelected, opacity: pressed ? 0.7 : 1 },
+      ]}>
+      <ThemedText type="small" themeColor={selected ? 'text' : 'textSecondary'}>
+        {selected ? '✓ ' : ''}
+        {label}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
 export function ErrorText({ children }: { children?: string | null }) {
   if (!children) return null;
   return (
@@ -79,4 +101,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonText: { fontWeight: 600 },
+  choice: {
+    minHeight: 44,
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderRadius: Spacing.three,
+    paddingHorizontal: Spacing.three,
+  },
 });
