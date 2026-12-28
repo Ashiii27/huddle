@@ -34,6 +34,7 @@ Group isolation and the invite rules are enforced by Postgres RLS and database f
 | Doc | What's in it |
 | --- | --- |
 | [docs/STATUS.md](docs/STATUS.md) | What works, open items, next steps |
+| [docs/guide/](docs/guide/README.md) | A course: how Huddle was planned and built from scratch, every file explained |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | What gets built next, in what order, and what's left out |
 | [docs/SETUP.md](docs/SETUP.md) | Full setup from scratch: local app, Supabase, GitHub Pages, Google sign-in, SMTP, troubleshooting |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | What each live dashboard is set to (no secrets) |

@@ -3,6 +3,7 @@
 | Document | Read it when you want to know... |
 | --- | --- |
 | [STATUS.md](STATUS.md) | What works today, what's left open, and what's next |
+| [guide/](guide/README.md) | How the app was planned and built from scratch, chapter by chapter, with every file and function explained |
 | [ROADMAP.md](ROADMAP.md) | What gets built next, in what order, and what's left out on purpose |
 | [SETUP.md](SETUP.md) | How to set the whole stack up from scratch: local app, Supabase, GitHub Pages, Google sign-in, SMTP, plus troubleshooting |
 | [CONFIGURATION.md](CONFIGURATION.md) | What every live dashboard (GitHub, Supabase, Google Cloud, Brevo) is set to right now, without secrets |
