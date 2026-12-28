@@ -74,7 +74,6 @@ export default function NewPollScreen() {
         onPress={save}
         busy={busy}
         disabled={question.trim() === '' || typed.length < 2 || repeated}
-        color={group?.color}
       />
     </Screen>
   );

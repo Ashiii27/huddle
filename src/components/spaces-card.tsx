@@ -59,9 +59,9 @@ export function SpacesCard() {
       {data && spaces.length < MAX_SPACES ? (
         <View style={styles.wrap}>
           {unusedIdeas(spaces).map((idea) => (
-            <Choice key={idea.name} role="radio" label={`+ ${idea.emoji} ${idea.name}`} selected={false} onPress={() => open(idea.name, idea.emoji)} />
+            <Choice key={idea.name} plain role="radio" label={`+ ${idea.emoji} ${idea.name}`} selected={false} onPress={() => open(idea.name, idea.emoji)} />
           ))}
-          <Choice role="radio" label="+ Something else" selected={naming} onPress={() => setNaming(!naming)} />
+          <Choice plain role="radio" label="+ Something else" selected={naming} onPress={() => setNaming(!naming)} />
         </View>
       ) : null}
       {naming ? (

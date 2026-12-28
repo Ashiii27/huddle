@@ -1,121 +1,68 @@
-import { Tabs, TabList, TabTrigger, TabSlot, TabTriggerSlotProps, TabListProps } from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
+import { Tabs, TabList, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import type { ComponentProps } from 'react';
-import { Pressable, useColorScheme, useWindowDimensions, View, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Icon } from '@/components/icon';
+import { ThemedText } from '@/components/themed-text';
+import type { IconName } from '@/constants/icons';
+import { Breakpoints, Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
-import { ExternalLink } from './external-link';
-import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
+const TABS = [
+  { name: 'home', href: '/', label: 'Home', icon: 'home' },
+  { name: 'plans', href: '/plans', label: 'Plans', icon: 'event' },
+  { name: 'money', href: '/money', label: 'Money', icon: 'currency_rupee' },
+  { name: 'hangout', href: '/hangout', label: 'Hangout', icon: 'groups' },
+] as const;
 
+/** The tab bar in a browser: under your thumb on a phone, folder tabs along the top on anything wider. */
 export default function AppTabs() {
-  return (
-    <Tabs>
-      <TabSlot style={{ height: '100%' }} />
-      <TabList asChild>
-        <CustomTabList>
-          <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
-          </TabTrigger>
-          <TabTrigger name="plans" href="/plans" asChild>
-            <TabButton>Plans</TabButton>
-          </TabTrigger>
-          <TabTrigger name="money" href="/money" asChild>
-            <TabButton>Money</TabButton>
-          </TabTrigger>
-          <TabTrigger name="hangout" href="/hangout" asChild>
-            <TabButton>Hangout</TabButton>
-          </TabTrigger>
-        </CustomTabList>
-      </TabList>
-    </Tabs>
+  const theme = useTheme();
+  const wide = useWindowDimensions().width >= Breakpoints.tablet;
+
+  const slot = <TabSlot key="page" style={styles.page} />;
+  const bar = (
+    <TabList key="bar" style={StyleSheet.flatten([wide ? styles.folders : styles.thumbBar, { backgroundColor: theme.deskDeep }])}>
+      {TABS.map(({ name, href, label, icon }) => (
+        <TabTrigger key={name} name={name} href={href} asChild>
+          <TabButton label={label} icon={icon} wide={wide} />
+        </TabTrigger>
+      ))}
+    </TabList>
   );
+  return <Tabs style={styles.page}>{wide ? [bar, slot] : [slot, bar]}</Tabs>;
 }
 
-type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typeof Pressable>, 'ref'>;
+type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
+  Pick<ComponentProps<typeof Pressable>, 'ref'> & { label: string; icon: IconName; wide: boolean };
 
-export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
+/** One tab. The current one is marked in the group's colour on a phone, and opens into the page on a big screen. */
+function TabButton({ label, icon, wide, isFocused, ...props }: TabButtonProps) {
+  const theme = useTheme();
+  const writing = isFocused ? 'text' : 'textSecondary';
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView type={isFocused ? 'backgroundSelected' : 'backgroundElement'} style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
-          {children}
+    <Pressable {...props} accessibilityLabel={label} style={wide ? styles.folderSpace : styles.thumbSpace}>
+      <View style={[wide ? styles.folder : styles.thumb, isFocused && wide && { backgroundColor: theme.desk }]}>
+        <View style={wide ? undefined : [styles.marker, isFocused && { backgroundColor: theme.spot }]}>
+          <Icon name={icon} color={isFocused && !wide ? 'onSpot' : writing} filled={isFocused} />
+        </View>
+        <ThemedText type="smallBold" themeColor={writing} style={wide ? undefined : styles.thumbLabel}>
+          {label}
         </ThemedText>
-      </ThemedView>
+      </View>
     </Pressable>
   );
 }
 
-export function CustomTabList(props: TabListProps) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-  // On a phone-sized window the four tabs need the whole bar.
-  const roomy = useWindowDimensions().width >= 600;
-
-  return (
-    <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={[styles.innerContainer, !roomy && styles.compact]}>
-        {roomy ? (
-          <ThemedText type="smallBold" style={styles.brandText}>
-            Huddle
-          </ThemedText>
-        ) : null}
-
-        {props.children}
-
-        {roomy ? (
-          <ExternalLink href="https://github.com/Ashiii27/huddle" asChild>
-            <Pressable style={styles.externalPressable}>
-              <ThemedText type="link">Source</ThemedText>
-              <SymbolView tintColor={colors.text} name={{ ios: 'arrow.up.right.square', web: 'link' }} size={12} />
-            </Pressable>
-          </ExternalLink>
-        ) : null}
-      </ThemedView>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  tabListContainer: {
-    position: 'absolute',
-    width: '100%',
-    padding: Spacing.three,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  innerContainer: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.five,
-    borderRadius: Spacing.five,
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexGrow: 1,
-    gap: Spacing.two,
-    maxWidth: MaxContentWidth,
-  },
-  compact: {
-    paddingHorizontal: Spacing.two,
-    justifyContent: 'space-around',
-  },
-  brandText: {
-    marginRight: 'auto',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  tabButtonView: {
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
-  },
-  externalPressable: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Spacing.one,
-    marginLeft: Spacing.three,
-  },
+  page: { flex: 1 },
+  thumbBar: { flexDirection: 'row', height: 64 },
+  thumbSpace: { flex: 1 },
+  thumb: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  // The same shape and place as Android's own tab bar.
+  marker: { width: 56, height: 30, borderRadius: Radius.control, alignItems: 'center', justifyContent: 'center' },
+  thumbLabel: { fontSize: 13, lineHeight: 18 },
+  folders: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.one, paddingTop: Spacing.two },
+  folderSpace: { width: 124 },
+  folder: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.two, height: 48, borderTopLeftRadius: 6, borderTopRightRadius: 6 },
 });

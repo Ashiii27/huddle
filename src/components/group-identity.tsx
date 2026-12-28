@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 export const GROUP_EMOJIS = ['🫂', '🍕', '🎉', '🏏', '🎮', '🌴', '☕', '🎶'] as const;
 export const GROUP_COLORS = ['#208AEF', '#F2994A', '#27AE60', '#EB5757', '#9B51E0', '#E0A800'] as const;
@@ -9,23 +10,26 @@ export const GROUP_COLORS = ['#208AEF', '#F2994A', '#27AE60', '#EB5757', '#9B51E
 /** The group's emoji on a disc of its colour. */
 export function GroupBadge({ emoji, color, size = 48 }: { emoji: string; color: string; size?: number }) {
   return (
-    <View style={[styles.badge, { width: size, height: size, borderRadius: size / 2, backgroundColor: color + '33' }]}>
-      <ThemedText style={{ fontSize: size * 0.5, lineHeight: size * 0.65 }}>{emoji}</ThemedText>
+    <View style={[styles.badge, { width: size, height: size, borderRadius: size / 2, backgroundColor: color }]} aria-hidden>
+      <ThemedText allowFontScaling={false} style={{ fontSize: size * 0.5, lineHeight: size * 0.68 }}>
+        {emoji}
+      </ThemedText>
     </View>
   );
 }
 
 export function EmojiPicker({ value, onChange }: { value: string; onChange: (emoji: string) => void }) {
+  const theme = useTheme();
   return (
     <View style={styles.row}>
       {GROUP_EMOJIS.map((emoji) => (
         <Pressable
           key={emoji}
           accessibilityRole="radio"
-          accessibilityState={{ selected: value === emoji }}
+          aria-selected={value === emoji}
           accessibilityLabel={`Emoji ${emoji}`}
           onPress={() => onChange(emoji)}
-          style={[styles.choice, value === emoji && styles.selected]}>
+          style={[styles.choice, value === emoji && { borderColor: theme.text }]}>
           <ThemedText style={styles.emoji}>{emoji}</ThemedText>
         </Pressable>
       ))}
@@ -34,16 +38,17 @@ export function EmojiPicker({ value, onChange }: { value: string; onChange: (emo
 }
 
 export function ColorPicker({ value, onChange }: { value: string; onChange: (color: string) => void }) {
+  const theme = useTheme();
   return (
     <View style={styles.row}>
       {GROUP_COLORS.map((color) => (
         <Pressable
           key={color}
           accessibilityRole="radio"
-          accessibilityState={{ selected: value === color }}
+          aria-selected={value === color}
           accessibilityLabel={`Colour ${color}`}
           onPress={() => onChange(color)}
-          style={[styles.choice, value === color && styles.selected]}>
+          style={[styles.choice, value === color && { borderColor: theme.text }]}>
           <View style={[styles.swatch, { backgroundColor: color }]} />
         </Pressable>
       ))}
@@ -63,7 +68,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'transparent',
   },
-  selected: { borderColor: '#888888' },
   emoji: { fontSize: 22, lineHeight: 28 },
   swatch: { width: 28, height: 28, borderRadius: 14 },
 });

@@ -3,6 +3,7 @@
 | Document | Read it when you want to know... |
 | --- | --- |
 | [STATUS.md](STATUS.md) | What works today, what's left open, and what's next |
+| [REDESIGN.md](REDESIGN.md) | How far the redesign has got, what's next, and the rules it follows |
 | [guide/](guide/README.md) | How the app was planned and built from scratch, chapter by chapter, with every file and function explained |
 | [ROADMAP.md](ROADMAP.md) | What gets built next, in what order, and what's left out on purpose |
 | [SETUP.md](SETUP.md) | How to set the whole stack up from scratch: local app, Supabase, GitHub Pages, Google sign-in, SMTP, plus troubleshooting |
@@ -30,3 +31,4 @@ Decision records so far:
 - [ADR 0014](adr/0014-memory-wall.md): you keep your own photos, and plans keep theirs
 - [ADR 0015](adr/0015-demo-in-memory.md): the demo runs on the visitor's device
 - [ADR 0016](adr/0016-files-follow-rows.md): a file is as visible as the row that points to it
+- [ADR 0017](adr/0017-chits.md): paper slips on a desk, in the group's own colour

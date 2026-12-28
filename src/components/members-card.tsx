@@ -31,7 +31,7 @@ export function MembersCard() {
         <View key={person.userId}>
           <Pressable
             accessibilityRole="button"
-            accessibilityState={{ expanded: editing === person.userId }}
+            aria-expanded={editing === person.userId}
             onPress={() => setEditing(editing === person.userId ? null : person.userId)}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
             <Avatar person={person} />

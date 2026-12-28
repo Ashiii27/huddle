@@ -1,18 +1,19 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ErrorText } from '@/components/form';
+import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { MinTap, Radius, Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
 import { useTheme } from '@/hooks/use-theme';
 import { groupReactions, react, REACTIONS, type Reaction, type ReactionTarget } from '@/lib/reactions';
 import { useSession } from '@/lib/session';
 
-type ReactionsProps = ReactionTarget & { reactions: Reaction[]; nameOf: (userId: string) => string; onChanged: () => void };
+type ReactionsProps = ReactionTarget & { reactions: Reaction[]; nameOf: (userId: string) => string; onChanged: () => void; children?: ReactNode };
 
-/** The emoji on something, and a button to add yours. Tap one to join in, tap your own to take it back. */
-export function Reactions({ kind, id, reactions, nameOf, onChanged }: ReactionsProps) {
+/** The emoji on something, and a button to add yours, next to any `children`. Tap one to join in, tap your own to take it back. */
+export function Reactions({ kind, id, reactions, nameOf, onChanged, children }: ReactionsProps) {
   const { session } = useSession();
   const { run, busy, error } = useAction(onChanged);
   const [picking, setPicking] = useState(false);
@@ -29,6 +30,7 @@ export function Reactions({ kind, id, reactions, nameOf, onChanged }: ReactionsP
   return (
     <View>
       <View style={styles.row}>
+        {children}
         {used.map(({ emoji, users }) => (
           <EmojiButton
             key={emoji}
@@ -39,7 +41,15 @@ export function Reactions({ kind, id, reactions, nameOf, onChanged }: ReactionsP
             disabled={busy}
           />
         ))}
-        <EmojiButton text={picking ? '×' : '☺ +'} label={picking ? 'Close reactions' : 'React'} selected={false} onPress={() => setPicking(!picking)} disabled={busy} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={picking ? 'Close reactions' : 'React'}
+          aria-expanded={picking}
+          onPress={() => setPicking(!picking)}
+          disabled={busy}
+          style={({ pressed }) => [styles.add, pressed && styles.pressed]}>
+          <Icon name={picking ? 'close' : 'add_reaction'} size={22} />
+        </Pressable>
       </View>
       {picking ? (
         <View style={styles.row}>
@@ -66,20 +76,26 @@ function EmojiButton({ text, label, selected, onPress, disabled }: EmojiButtonPr
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected, disabled }}
+      aria-selected={selected}
+      aria-disabled={disabled}
       onPress={onPress}
       disabled={disabled}
-      hitSlop={Spacing.one}
-      style={({ pressed }) => [
-        styles.button,
-        { borderColor: selected ? theme.accent : theme.backgroundSelected, opacity: pressed ? 0.7 : 1 },
-      ]}>
-      <ThemedText type="small">{text}</ThemedText>
+      style={({ pressed }) => [styles.tap, pressed && styles.pressed]}>
+      <View style={[styles.chip, selected ? { backgroundColor: theme.spot, borderColor: theme.spot } : { borderColor: theme.box }]}>
+        <ThemedText type="smallBold" themeColor={selected ? 'onSpot' : 'text'}>
+          {text}
+        </ThemedText>
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, paddingVertical: Spacing.one },
-  button: { minHeight: 36, minWidth: 44, borderWidth: 1, borderRadius: 18, paddingHorizontal: Spacing.two, alignItems: 'center', justifyContent: 'center' },
+  // Tight enough for all six on a small phone.
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Spacing.one },
+  // The chip looks slim, but there's room to tap around it.
+  tap: { minHeight: MinTap, minWidth: MinTap, justifyContent: 'center' },
+  chip: { minHeight: 34, borderWidth: 1, borderRadius: Radius.control, paddingHorizontal: Spacing.two, alignItems: 'center', justifyContent: 'center' },
+  add: { width: MinTap, height: MinTap, marginRight: -Spacing.two, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.6 },
 });

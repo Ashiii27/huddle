@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { Button, Choice, ErrorText, TextField } from '@/components/form';
 import { Reactions } from '@/components/reactions';
-import { Card } from '@/components/screen';
+import { Card, Section } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
@@ -41,10 +41,10 @@ export function WhosAround({ withMoods = false }: { withMoods?: boolean }) {
 
   return (
     <>
-      <Card title="Who's around">
+      <Section title="Who's around">
         <ErrorText>{loadError ?? error}</ErrorText>
         {friends.map((status) => (
-          <StatusRow key={status.id} status={status} person={personOf(status.userId)} nameOf={nameOf} joined={joinedText(status.joined, me, nameOf)} onReacted={reload}>
+          <StatusSlip key={status.id} status={status} person={personOf(status.userId)} nameOf={nameOf} joined={joinedText(status.joined, me, nameOf)} onReacted={reload}>
             {status.joinable ? (
               <Choice
                 role="checkbox"
@@ -53,38 +53,30 @@ export function WhosAround({ withMoods = false }: { withMoods?: boolean }) {
                 onPress={() => run(() => joinStatus(status.id, !status.joined.includes(me)))}
               />
             ) : null}
-          </StatusRow>
+          </StatusSlip>
         ))}
-        {data && friends.length === 0 ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            Nobody yet. Go first?
-          </ThemedText>
-        ) : null}
         {mine ? (
-          <StatusRow status={mine} person={personOf(me)} nameOf={nameOf} joined={joinedText(mine.joined, me, nameOf)} onReacted={reload}>
+          <StatusSlip status={mine} person={personOf(me)} nameOf={nameOf} joined={joinedText(mine.joined, me, nameOf)} onReacted={reload}>
             <Button title="Clear" variant="secondary" onPress={() => run(() => clearStatus(group.id))} disabled={busy} />
-          </StatusRow>
+          </StatusSlip>
         ) : null}
+        {data && friends.length === 0 && !mine ? <ThemedText themeColor="textSecondary">Nobody yet. Go first?</ThemedText> : null}
         {data ? (
-          <View style={styles.wrap}>
+          <View style={styles.presets}>
             {INVITES.filter((preset) => mine?.words !== preset.words).map((preset) => (
-              <Choice
-                key={preset.words}
-                role="radio"
-                label={`${preset.emoji} ${preset.words}`}
-                selected={false}
-                onPress={() => run(() => setInvite(group.id, preset))}
-              />
+              <View key={preset.words} style={styles.preset}>
+                <Choice plain role="radio" label={`${preset.emoji} ${preset.words}`} selected={false} onPress={() => run(() => setInvite(group.id, preset))} />
+              </View>
             ))}
           </View>
         ) : null}
-      </Card>
+      </Section>
       {withMoods ? <MoodCard onSet={(emoji, words) => run(() => setMood(group.id, emoji, words))} busy={busy} /> : null}
     </>
   );
 }
 
-type StatusRowProps = {
+type StatusSlipProps = {
   status: Status;
   person: Person | undefined;
   nameOf: (userId: string) => string;
@@ -93,25 +85,30 @@ type StatusRowProps = {
   children?: ReactNode;
 };
 
-function StatusRow({ status, person, nameOf, joined, onReacted, children }: StatusRowProps) {
+/** One friend's status. Green means you can join in. A mood is on plain paper. */
+function StatusSlip({ status, person, nameOf, joined, onReacted, children }: StatusSlipProps) {
   return (
-    <View>
+    <Card paper={status.joinable ? 'green' : 'white'}>
       <View style={styles.row}>
-        <Avatar person={person} />
+        <Avatar person={person} size={44} />
         <View style={styles.grow}>
+          <ThemedText type="strong">{nameOf(status.userId)}</ThemedText>
           <ThemedText>
-            {nameOf(status.userId)} · {status.emoji}
+            {status.emoji}
             {status.words ? ` ${status.words}` : ''}
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {untilText(status.endsAt, new Date())}
-            {joined ? ` · ${joined}` : ''}
           </ThemedText>
         </View>
         {children}
       </View>
-      <Reactions kind="status" id={status.id} reactions={status.reactions} nameOf={nameOf} onChanged={onReacted} />
-    </View>
+      <View style={styles.reactions}>
+        <Reactions kind="status" id={status.id} reactions={status.reactions} nameOf={nameOf} onChanged={onReacted}>
+          <ThemedText type="small" style={styles.grow}>
+            {joined ? `${joined} · ` : ''}
+            {untilText(status.endsAt, new Date())}
+          </ThemedText>
+        </Reactions>
+      </View>
+    </Card>
   );
 }
 
@@ -130,7 +127,7 @@ function MoodCard({ onSet, busy }: { onSet: (emoji: string, words: string) => vo
     <Card title="How are you?">
       <View style={styles.wrap}>
         {MOODS.map((mood) => (
-          <Choice key={mood} role="radio" label={mood} selected={emoji === mood} onPress={() => setEmoji(emoji === mood ? null : mood)} />
+          <Choice key={mood} plain role="radio" label={mood} selected={emoji === mood} onPress={() => setEmoji(emoji === mood ? null : mood)} />
         ))}
       </View>
       {emoji ? (
@@ -149,6 +146,11 @@ function MoodCard({ onSet, busy }: { onSet: (emoji: string, words: string) => vo
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 44 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two + Spacing.half },
   grow: { flex: 1 },
+  // Its buttons need 44 points to tap but not to look at, so the slip closes up around them.
+  reactions: { marginTop: -Spacing.one, marginBottom: -(Spacing.two + Spacing.one) },
+  // Side by side when they fit, however many are left.
+  presets: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  preset: { flexGrow: 1 },
 });

@@ -155,7 +155,7 @@ export default function AddExpenseScreen() {
       {!people && !error ? <ThemedText themeColor="textSecondary">Loading…</ThemedText> : null}
 
       <ErrorText>{problem ?? error}</ErrorText>
-      <Button title="Save expense" onPress={save} busy={busy} disabled={!complete} color={group?.color} />
+      <Button title="Save expense" onPress={save} busy={busy} disabled={!complete} />
     </Screen>
   );
 }

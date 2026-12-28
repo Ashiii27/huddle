@@ -1,17 +1,21 @@
 import { NativeTabs } from 'expo-router/native-tabs';
-import { useColorScheme } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { Fonts } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
+/** Android's own tab bar, in our colours: the current tab is marked in the group's. */
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const theme = useTheme();
+  const label = { fontFamily: Fonts.semiBold, fontSize: 13 };
 
   return (
     <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
+      backgroundColor={theme.deskDeep}
+      indicatorColor={theme.spot}
+      rippleColor={theme.desk}
+      iconColor={{ default: theme.textSecondary, selected: theme.onSpot }}
+      labelVisibilityMode="labeled"
+      labelStyle={{ default: { ...label, color: theme.textSecondary }, selected: { ...label, color: theme.text } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="house" md="home" />

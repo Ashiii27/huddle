@@ -1,29 +1,44 @@
 import { HeaderHeightContext } from 'expo-router/react-navigation';
 import { useContext, type ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, Breakpoints, MaxContentWidth, PaperPadding, Radius, Spacing, type Paper } from '@/constants/theme';
+import { SurfaceProvider, useSurface, useTheme } from '@/hooks/use-theme';
 
 type ScreenProps = {
   title: string;
   subtitle?: string;
+  /** A button in the top corner. */
+  action?: ReactNode;
+  /** How wide the page may grow, for screens that lay themselves out in columns. */
+  maxWidth?: number;
   children?: ReactNode;
 };
 
-/** Shared page shell: safe area, max width on web, title and subtitle. */
-export function Screen({ title, subtitle, children }: ScreenProps) {
+/** Longer names than this are written smaller, or they'd fill the top of a phone. */
+const LONG_TITLE = 22;
+
+/** Shared page shell: the desk, safe area, a sensible width, title and subtitle. */
+export function Screen({ title, subtitle, action, maxWidth = MaxContentWidth, children }: ScreenProps) {
   // Android draws edge to edge, so nothing moves out of the keyboard's way by itself.
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={headerHeight} style={styles.keyboard}>
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <ThemedText type="subtitle">{title}</ThemedText>
-            {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
+      <SafeAreaView style={styles.safeArea} edges={headerHeight > 0 ? ['left', 'right', 'bottom'] : undefined}>
+        <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={headerHeight} style={styles.fill}>
+          <ScrollView contentContainerStyle={[styles.content, { maxWidth }, headerHeight === 0 && styles.top]} keyboardShouldPersistTaps="handled">
+            <View style={styles.header}>
+              <View style={styles.fill}>
+                <ThemedText type={title.length > LONG_TITLE ? 'headline' : 'title'} accessibilityRole="header">
+                  {title}
+                </ThemedText>
+                {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
+              </View>
+              {action}
+            </View>
             {children}
           </ScrollView>
         </KeyboardAvoidingView>
@@ -32,25 +47,112 @@ export function Screen({ title, subtitle, children }: ScreenProps) {
   );
 }
 
-/** A rounded card that groups one section of a screen. */
-export function Card({ title, children }: { title?: string; children?: ReactNode }) {
+type CardProps = {
+  title?: string;
+  /** What kind of thing it is: money is pink, a question is yellow, someone being around is green. */
+  paper?: Paper;
+  children?: ReactNode;
+};
+
+/** A piece of paper on the desk. For things you can act on. Use `Section` for everything else. */
+export function Card({ title, paper = 'white', children }: CardProps) {
+  const theme = useTheme();
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
-      {title ? <ThemedText type="smallBold">{title}</ThemedText> : null}
-      {children}
-    </ThemedView>
+    <SurfaceProvider value={paper}>
+      <View style={[styles.card, { backgroundColor: theme[paper], boxShadow: theme.shadow }]}>
+        {title ? (
+          <ThemedText type="heading" accessibilityRole="header">
+            {title}
+          </ThemedText>
+        ) : null}
+        {children}
+      </View>
+    </SurfaceProvider>
   );
 }
 
+/** A heading written on the desk, and what belongs under it. */
+export function Section({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <ThemedText type="heading" accessibilityRole="header">
+        {title}
+      </ThemedText>
+      {children}
+    </View>
+  );
+}
+
+/** Whether there's room to lay things out in columns. */
+export function useIsDesktop(): boolean {
+  return useWindowDimensions().width >= Breakpoints.desktop;
+}
+
+/** Side by side on a big screen, one after the other on anything smaller. The first column is the important one. */
+export function Columns({ children }: { children: ReactNode[] }) {
+  const desktop = useIsDesktop();
+  return (
+    <View style={desktop ? styles.columns : styles.stacked}>
+      {children.map((child, index) => (
+        <View key={index} style={[styles.stacked, desktop && (index === 0 ? styles.mainColumn : styles.column)]}>
+          {child}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Where a slip tears off: a dashed line with a hole punched at each end. Only inside a `Card`. */
+export function Tear() {
+  const theme = useTheme();
+  // Paper always lies on the desk, so a hole shows the desk.
+  const hole = [styles.hole, { backgroundColor: theme.desk }];
+  return (
+    <View style={styles.tear} aria-hidden>
+      {/* Android only draws dashes on a border with four equal sides, so three of them are clipped off. */}
+      <View style={styles.dashes}>
+        <View style={[styles.dashedBox, { borderColor: theme.inkSoft }]} />
+      </View>
+      <View style={[hole, styles.leftHole]} />
+      <View style={[hole, styles.rightHole]} />
+    </View>
+  );
+}
+
+/** A ruled line between rows, on paper or on the desk. */
+export function Rule() {
+  const theme = useTheme();
+  const surface = useSurface();
+  return <View style={{ height: 1, backgroundColor: surface === 'desk' ? theme.deskDeep : theme.line }} />;
+}
+
+const HOLE = 18;
+
 const styles = StyleSheet.create({
-  container: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
-  keyboard: { flex: 1 },
-  safeArea: { flex: 1, maxWidth: MaxContentWidth },
+  container: { flex: 1 },
+  fill: { flex: 1 },
+  safeArea: { flex: 1 },
   content: {
+    width: '100%',
+    alignSelf: 'center',
     gap: Spacing.three,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.six,
-    paddingBottom: BottomTabInset + Spacing.four,
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.two,
+    paddingBottom: BottomTabInset + Spacing.five,
   },
-  card: { gap: Spacing.two, padding: Spacing.four, borderRadius: Spacing.four },
+  top: { paddingTop: Spacing.three },
+  header: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
+  card: { gap: Spacing.two, padding: PaperPadding, borderRadius: Radius.paper },
+  section: { gap: Spacing.two, paddingTop: Spacing.two },
+  stacked: { gap: Spacing.three },
+  columns: { flexDirection: 'row', gap: Spacing.four, alignItems: 'flex-start' },
+  mainColumn: { width: 464 },
+  // A section pads its top to stand off from what's above. At the top of a column there's nothing above.
+  column: { flex: 1, marginTop: -Spacing.two },
+  tear: { height: HOLE, justifyContent: 'center', marginHorizontal: -PaperPadding },
+  dashes: { height: 2, overflow: 'hidden', marginHorizontal: HOLE / 2 + Spacing.one },
+  dashedBox: { height: 8, borderWidth: 2, borderStyle: 'dashed' },
+  hole: { position: 'absolute', width: HOLE, height: HOLE, borderRadius: HOLE / 2 },
+  leftHole: { left: -HOLE / 2 },
+  rightHole: { right: -HOLE / 2 },
 });

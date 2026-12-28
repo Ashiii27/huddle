@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ErrorText } from '@/components/form';
+import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { MinTap, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { successHaptic } from '@/lib/haptics';
 
@@ -35,14 +36,19 @@ export function NudgeButton({ name, nudged, onNudge, onDone }: NudgeButtonProps)
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={nudged ? `${name} was nudged today` : `Nudge ${name}`}
-        accessibilityState={{ disabled: inactive, busy }}
+        aria-disabled={inactive}
+        aria-busy={busy}
         disabled={inactive}
         onPress={nudge}
         style={({ pressed }) => [
           styles.button,
-          { backgroundColor: theme.backgroundSelected, opacity: inactive ? 0.5 : pressed ? 0.7 : 1 },
+          // Once nudged it's a fact, not a button, so it loses its outline but stays readable.
+          { borderColor: nudged ? 'transparent' : theme.text, opacity: busy ? 0.5 : pressed ? 0.6 : 1 },
         ]}>
-        <ThemedText type="small">{nudged ? 'Nudged today' : 'Nudge'}</ThemedText>
+        <Icon name={nudged ? 'check' : 'waving_hand'} size={18} color={nudged ? 'textSecondary' : 'text'} />
+        <ThemedText type="smallBold" themeColor={nudged ? 'textSecondary' : 'text'}>
+          {nudged ? 'Nudged today' : 'Nudge'}
+        </ThemedText>
       </Pressable>
       <ErrorText>{error}</ErrorText>
     </View>
@@ -51,5 +57,5 @@ export function NudgeButton({ name, nudged, onNudge, onDone }: NudgeButtonProps)
 
 const styles = StyleSheet.create({
   container: { alignItems: 'flex-end', flexShrink: 1 },
-  button: { minHeight: 44, justifyContent: 'center', borderRadius: Spacing.three, paddingHorizontal: Spacing.three },
+  button: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: MinTap, borderWidth: 2, borderRadius: Radius.control, paddingHorizontal: 12 },
 });

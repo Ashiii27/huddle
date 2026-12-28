@@ -7,7 +7,7 @@ import type { Plan } from '@/lib/plans';
 import type { Settlement } from '@/lib/settlements';
 import type { RecentPost } from '@/lib/spaces';
 
-export type Activity = { key: string; at: Date; text: string; target: CommentTarget | null };
+export type Activity = { key: string; at: Date; who: string; text: string; target: CommentTarget | null };
 
 const DAYS_SHOWN = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -31,6 +31,7 @@ export function recentActivity(input: {
       .filter((plan) => plan.createdBy !== me)
       .map((plan) => ({
         key: `plan-${plan.id}`,
+        who: plan.createdBy,
         at: plan.createdAt,
         text: `${nameOf(plan.createdBy)} suggested ${plan.title}`,
         target: { kind: 'plan' as const, id: plan.id },
@@ -39,6 +40,7 @@ export function recentActivity(input: {
       .filter((expense) => expense.createdBy !== me)
       .map((expense) => ({
         key: `expense-${expense.id}`,
+        who: expense.createdBy,
         at: new Date(expense.createdAt),
         text: `${nameOf(expense.createdBy)} added ${expense.description} · ${formatInr(expense.amountPaise)}`,
         target: { kind: 'expense' as const, id: expense.id },
@@ -47,6 +49,7 @@ export function recentActivity(input: {
       .filter((payment) => payment.paidBy !== me && !payment.undoneBy)
       .map((payment) => ({
         key: `payment-${payment.id}`,
+        who: payment.paidBy,
         at: new Date(payment.createdAt),
         text: `${nameOf(payment.paidBy)} paid ${payment.paidTo === me ? 'you' : nameOf(payment.paidTo)} ${formatInr(payment.amountPaise)}`,
         target: null,
@@ -55,6 +58,7 @@ export function recentActivity(input: {
       .filter((comment) => comment.author !== me)
       .map((comment) => ({
         key: `comment-${comment.id}`,
+        who: comment.author,
         at: comment.createdAt,
         text: `${nameOf(comment.author)} on ${comment.about}: ${comment.body}`,
         target: comment.target,
@@ -63,6 +67,7 @@ export function recentActivity(input: {
       .filter((post) => post.author !== me)
       .map((post) => ({
         key: `post-${post.id}`,
+        who: post.author,
         at: post.createdAt,
         text: `${nameOf(post.author)} in ${post.spaceEmoji} ${post.spaceName}: ${shorten(post.body, 80)}`,
         target: { kind: 'post' as const, id: post.id },
@@ -71,6 +76,7 @@ export function recentActivity(input: {
       .filter((photo) => photo.author !== me)
       .map((photo) => ({
         key: `photo-${photo.id}`,
+        who: photo.author,
         at: photo.createdAt,
         text: `${nameOf(photo.author)} shared a photo${photo.caption ? `: ${shorten(photo.caption, 80)}` : ''}`,
         target: { kind: 'photo' as const, id: photo.id },

@@ -30,13 +30,13 @@ export default function MoneyScreen() {
       {money ? (
         <>
           <Card title="Your balance">
-            <ThemedText type="subtitle">{formatInr(Math.abs(myNet))}</ThemedText>
+            <ThemedText type="amount">{formatInr(Math.abs(myNet))}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {myNet === 0 ? "You're all settled up." : myNet < 0 ? 'You owe this in total.' : "You're owed this in total."}
             </ThemedText>
           </Card>
 
-          <Button title="Add expense" onPress={() => router.push('/add-expense')} color={group?.color} />
+          <Button title="Add expense" onPress={() => router.push('/add-expense')} />
 
           {me ? (
             <SettleUpCard money={money} nudges={nudges ?? []} me={me} nameOf={nameOf} onChanged={reload} onNudged={reloadNudges} />

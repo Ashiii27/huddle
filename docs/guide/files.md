@@ -35,14 +35,20 @@ Look up a file, then open its chapter for how it works.
 | --- | --- | --- |
 | [`src/components/app-tabs.tsx`](../../src/components/app-tabs.tsx) | The tab bar on Android | [5](05-app-shell.md) |
 | [`src/components/app-tabs.web.tsx`](../../src/components/app-tabs.web.tsx) | The tab bar in a browser | [5](05-app-shell.md) |
-| [`src/components/screen.tsx`](../../src/components/screen.tsx) | `Screen` and `Card`, the frame of every page | [5](05-app-shell.md) |
-| [`src/components/form.tsx`](../../src/components/form.tsx) | `TextField`, `Button`, `Choice`, `ErrorText` | [5](05-app-shell.md) |
+| [`src/components/screen.tsx`](../../src/components/screen.tsx) | `Screen`, the frame of every page, with paper (`Card`), headings and columns to put in it | [5](05-app-shell.md) |
+| [`src/components/pile.tsx`](../../src/components/pile.tsx) | `Pile`: the slips that need you, one on top | [23](23-design.md) |
+| [`src/components/plan-slip.tsx`](../../src/components/plan-slip.tsx) | `PlanSlip`: a plan you can answer on Home | [10](10-home.md) |
+| [`src/components/vote-row.tsx`](../../src/components/vote-row.tsx) | `VoteRow`: a choice, who picked it, and whether it's winning | [23](23-design.md) |
+| [`src/components/row-link.tsx`](../../src/components/row-link.tsx) | `RowLink`: a row that opens a screen | [23](23-design.md) |
+| [`src/components/loading.tsx`](../../src/components/loading.tsx) | `Loading`: blank slips while the real ones load | [23](23-design.md) |
+| [`src/components/icon.tsx`](../../src/components/icon.tsx) | `Icon`: one icon from our own icon font | [23](23-design.md) |
+| [`src/components/form.tsx`](../../src/components/form.tsx) | `TextField`, `Button`, `IconButton`, `Choice`, `ErrorText` | [5](05-app-shell.md) |
 | [`src/components/themed-text.tsx`](../../src/components/themed-text.tsx) | `ThemedText`: text that follows light and dark mode | [5](05-app-shell.md) |
 | [`src/components/themed-view.tsx`](../../src/components/themed-view.tsx) | `ThemedView`: the same for boxes | [5](05-app-shell.md) |
 | [`src/components/group-identity.tsx`](../../src/components/group-identity.tsx) | The group's emoji and colour, and their pickers | [6](06-groups-and-invites.md) |
 | [`src/components/settle-up.tsx`](../../src/components/settle-up.tsx) | Suggested payments and payment history | [8](08-settling-up.md) |
 | [`src/components/upi-id-card.tsx`](../../src/components/upi-id-card.tsx) | `UpiIdCard`: save your UPI ID | [8](08-settling-up.md) |
-| [`src/components/avatar.tsx`](../../src/components/avatar.tsx) | A person's picture or initial | [21](21-profile-pictures.md) |
+| [`src/components/avatar.tsx`](../../src/components/avatar.tsx) | A person's picture or initial, and a few together | [21](21-profile-pictures.md) |
 | [`src/components/profile-picture.tsx`](../../src/components/profile-picture.tsx) | Choose, change or remove your picture | [21](21-profile-pictures.md) |
 | [`src/components/receipt-card.tsx`](../../src/components/receipt-card.tsx) | The bill on an expense | [22](22-receipts.md) |
 | [`src/components/whole-picture.tsx`](../../src/components/whole-picture.tsx) | A picture at its own shape | [22](22-receipts.md) |
@@ -71,7 +77,8 @@ Look up a file, then open its chapter for how it works.
 | [`src/hooks/use-nudges.ts`](../../src/hooks/use-nudges.ts) | `useNudges`: `useGroupData` for nudges | [11](11-comments-and-nudges.md) |
 | [`src/hooks/use-answer.ts`](../../src/hooks/use-answer.ts) | `useAnswer`: your ticks on a plan, and sending them | [9](09-plans.md) |
 | [`src/hooks/use-action.ts`](../../src/hooks/use-action.ts) | `useAction`: run one change at a time and show its error | [13](13-polls.md) |
-| [`src/hooks/use-theme.ts`](../../src/hooks/use-theme.ts) | `useTheme`: the current colours | [5](05-app-shell.md) |
+| [`src/hooks/use-theme.tsx`](../../src/hooks/use-theme.tsx) | `useTheme`: the current colours, in the group's ink. `useSurface`: which paper you're on | [23](23-design.md) |
+| [`src/hooks/use-motion.ts`](../../src/hooks/use-motion.ts) | `useMotion`: how long things take to move, or no time at all | [23](23-design.md) |
 | [`src/hooks/use-color-scheme.ts`](../../src/hooks/use-color-scheme.ts) | Light or dark, on a phone | [5](05-app-shell.md) |
 | [`src/hooks/use-color-scheme.web.ts`](../../src/hooks/use-color-scheme.web.ts) | Light or dark, in a browser. `useColorScheme` starts as light to match the page that was built in advance, then `subscribe` tells it when the setting changes | [5](05-app-shell.md) |
 
@@ -92,6 +99,8 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/plan-times.ts`](../../src/lib/plan-times.ts) | Dates and picking the favourite option | [9](09-plans.md) |
 | [`src/lib/plan-share.ts`](../../src/lib/plan-share.ts) | Plan links and the WhatsApp message | [10](10-home.md) |
 | [`src/lib/activity.ts`](../../src/lib/activity.ts) | What friends did lately | [10](10-home.md) |
+| [`src/lib/needs-me.ts`](../../src/lib/needs-me.ts) | What's waiting for me, most urgent first | [10](10-home.md) |
+| [`src/lib/ink.ts`](../../src/lib/ink.ts) | Readable colours from any group colour | [23](23-design.md) |
 | [`src/lib/comments.ts`](../../src/lib/comments.ts) | Loading, threading and writing comments | [11](11-comments-and-nudges.md) |
 | [`src/lib/nudges.ts`](../../src/lib/nudges.ts) | Loading and sending nudges | [11](11-comments-and-nudges.md) |
 | [`src/lib/statuses.ts`](../../src/lib/statuses.ts) | Statuses, and the words shown for them | [12](12-statuses.md) |
@@ -119,6 +128,8 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/__tests__/plan-times.test.ts`](../../src/lib/__tests__/plan-times.test.ts) | Days across a year's end, times already past, ties | [9](09-plans.md) |
 | [`src/lib/__tests__/plan-share.test.ts`](../../src/lib/__tests__/plan-share.test.ts) | Links and messages | [10](10-home.md) |
 | [`src/lib/__tests__/activity.test.ts`](../../src/lib/__tests__/activity.test.ts) | Order, limits and what's left out | [10](10-home.md) |
+| [`src/lib/__tests__/needs-me.test.ts`](../../src/lib/__tests__/needs-me.test.ts) | What comes first, and what's left out | [10](10-home.md) |
+| [`src/lib/__tests__/ink.test.ts`](../../src/lib/__tests__/ink.test.ts) | Every group colour stays readable, in light and dark | [23](23-design.md) |
 | [`src/lib/__tests__/comments-nudges.test.ts`](../../src/lib/__tests__/comments-nudges.test.ts) | Threads, daily limits, and nudges that clear | [11](11-comments-and-nudges.md) |
 | [`src/lib/__tests__/statuses.test.ts`](../../src/lib/__tests__/statuses.test.ts) | Sorting, ending and wording | [12](12-statuses.md) |
 | [`src/lib/__tests__/polls.test.ts`](../../src/lib/__tests__/polls.test.ts) | Closing time, your vote, ties | [13](13-polls.md) |
@@ -134,8 +145,9 @@ Look up a file, then open its chapter for how it works.
 
 | File | What it does | Chapter |
 | --- | --- | --- |
-| [`src/constants/theme.ts`](../../src/constants/theme.ts) | Colours, spacing and fonts | [5](05-app-shell.md) |
-| [`src/global.css`](../../src/global.css) | Fonts for the web version | [5](05-app-shell.md) |
+| [`src/constants/theme.ts`](../../src/constants/theme.ts) | Every colour, font, gap and duration, by name | [23](23-design.md) |
+| [`src/constants/icons.ts`](../../src/constants/icons.ts) | The icons we have, and where they sit in the fonts | [23](23-design.md) |
+| [`src/global.css`](../../src/global.css) | The desk behind the web version, and the ring around what the keyboard is on | [5](05-app-shell.md) |
 | [`src/css.d.ts`](../../src/css.d.ts) | Tells TypeScript that importing a `.css` file is fine | [5](05-app-shell.md) |
 
 ## Database migrations

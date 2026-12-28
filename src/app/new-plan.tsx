@@ -172,7 +172,6 @@ export default function NewPlanScreen() {
         onPress={save}
         busy={busy}
         disabled={title.trim() === '' || sorted.length === 0 || sorted.length > MAX_TIMES}
-        color={group?.color}
       />
     </Screen>
   );

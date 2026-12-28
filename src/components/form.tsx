@@ -1,111 +1,217 @@
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, type TextInputProps } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import Animated from 'react-native-reanimated';
 
+import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import type { IconName } from '@/constants/icons';
+import { Fonts, MinTap, Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { useMotion } from '@/hooks/use-motion';
+import { useSurface, useTheme } from '@/hooks/use-theme';
 
-export function TextField({ label, style, ...props }: TextInputProps & { label: string }) {
+export function TextField({ label, style, onFocus, onBlur, ...props }: TextInputProps & { label: string }) {
   const theme = useTheme();
+  const [focused, setFocused] = useState(false);
   return (
-    <>
-      <ThemedText type="small" themeColor="textSecondary">
-        {label}
-      </ThemedText>
+    <View style={styles.field}>
+      <ThemedText type="smallBold">{label}</ThemedText>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={theme.textSecondary}
-        style={[styles.input, { color: theme.text, backgroundColor: theme.background, borderColor: theme.backgroundSelected }, style]}
+        selectionColor={theme.ink}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
+        style={[
+          styles.input,
+          // The box itself shows where you are, so the browser's own ring would be a second one.
+          Platform.OS === 'web' && styles.noRing,
+          { color: theme.text, backgroundColor: theme.white, borderColor: focused ? theme.ink : theme.box, borderWidth: focused ? 2 : 1, padding: focused ? 11 : 12 },
+          style,
+        ]}
         {...props}
       />
-    </>
+    </View>
   );
 }
 
 type ButtonProps = {
   title: string;
   onPress: () => void;
+  /** `primary` is the one thing to do here, in the group's colour. Everything else is `secondary`. */
   variant?: 'primary' | 'secondary' | 'danger';
+  icon?: IconName;
   busy?: boolean;
   disabled?: boolean;
-  /** Overrides the accent colour, for example with the group's colour. */
-  color?: string;
 };
 
-export function Button({ title, onPress, variant = 'primary', busy, disabled, color }: ButtonProps) {
+export function Button({ title, onPress, variant = 'primary', icon, busy, disabled }: ButtonProps) {
   const theme = useTheme();
+  const surface = useSurface();
+  const motion = useMotion();
+  const [pressed, setPressed] = useState(false);
   const inactive = disabled || busy;
-  const background =
-    variant === 'primary' ? (color ?? theme.accent) : variant === 'danger' ? 'transparent' : theme.backgroundSelected;
-  const foreground = variant === 'primary' ? '#ffffff' : variant === 'danger' ? theme.danger : theme.text;
+
+  // On paper a quiet button is an outline. On the desk, where there's no paper to print on, it's a darker patch.
+  const onDesk = surface === 'desk';
+  const writing: ThemeColor = variant === 'primary' ? 'onSpot' : variant === 'danger' ? 'danger' : 'text';
+  const look =
+    variant === 'primary'
+      ? { backgroundColor: theme.spot }
+      : variant === 'secondary' && onDesk
+        ? { backgroundColor: theme.deskDeep }
+        : { borderWidth: 2, borderColor: theme[writing] };
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!inactive, busy: !!busy }}
+      accessibilityLabel={title}
+      aria-disabled={!!inactive}
+      aria-busy={!!busy}
       disabled={inactive}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: background, opacity: inactive ? 0.5 : pressed ? 0.8 : 1 },
-        variant === 'danger' && { borderColor: theme.danger, borderWidth: 1 },
-      ]}>
-      {busy ? <ActivityIndicator color={foreground} /> : <ThemedText style={[styles.buttonText, { color: foreground }]}>{title}</ThemedText>}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      style={styles.pressable}>
+      <Animated.View
+        style={[
+          styles.button,
+          look,
+          { opacity: disabled && !busy ? 0.5 : 1, transform: [{ translateY: pressed ? 2 : 0 }], transitionProperty: 'transform', transitionDuration: motion.quick },
+        ]}>
+        {busy ? (
+          <ActivityIndicator color={theme[writing]} />
+        ) : (
+          <>
+            {icon ? <Icon name={icon} size={22} color={writing} /> : null}
+            <ThemedText themeColor={writing} style={styles.buttonText}>
+              {title}
+            </ThemedText>
+          </>
+        )}
+      </Animated.View>
     </Pressable>
   );
 }
 
-type ChoiceProps = { label: string; selected: boolean; role: 'radio' | 'checkbox'; onPress: () => void };
+type IconButtonProps = { icon: IconName; label: string; onPress: () => void };
 
-/** A pill that can be picked: one of several (radio) or any number (checkbox). */
-export function Choice({ label, selected, role, onPress }: ChoiceProps) {
+/** A lone icon to tap. `label` is what screen readers say, since there are no words to read. */
+export function IconButton({ icon, label, onPress }: IconButtonProps) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
+      <Icon name={icon} />
+    </Pressable>
+  );
+}
+
+type MarkProps = { role: 'radio' | 'checkbox'; selected: boolean; outline: ThemeColor };
+
+/** The box or circle in front of a choice. Ticked, it fills with the group's colour. */
+export function Mark({ role, selected, outline }: MarkProps) {
   const theme = useTheme();
+  const { quick } = useMotion();
+  return (
+    <Animated.View
+      style={[
+        styles.mark,
+        { borderColor: theme[outline], borderRadius: role === 'radio' ? 10 : Radius.paper, backgroundColor: selected ? theme.spot : 'transparent' },
+        { transitionProperty: 'backgroundColor', transitionDuration: quick },
+      ]}>
+      {!selected ? null : role === 'checkbox' ? <Icon name="check" size={16} color="onSpot" /> : <View style={[styles.dot, { backgroundColor: theme.onSpot }]} />}
+    </Animated.View>
+  );
+}
+
+type ChoiceProps = {
+  label: string;
+  selected: boolean;
+  role: 'radio' | 'checkbox';
+  onPress: () => void;
+  /** Leaves out the box or circle, for choices that are just an emoji or start something straight away. */
+  plain?: boolean;
+};
+
+/** Something to pick: one of several (radio) or any number (checkbox). */
+export function Choice({ label, selected, role, onPress, plain }: ChoiceProps) {
+  const theme = useTheme();
+  const surface = useSurface();
+  const writing: ThemeColor = selected ? 'onSpot' : 'text';
   return (
     <Pressable
       accessibilityRole={role}
-      accessibilityState={{ checked: selected }}
+      accessibilityLabel={label}
+      aria-checked={selected}
       onPress={onPress}
       style={({ pressed }) => [
         styles.choice,
-        { borderColor: selected ? theme.accent : theme.backgroundSelected, opacity: pressed ? 0.7 : 1 },
+        plain && styles.plainChoice,
+        selected ? { backgroundColor: theme.spot, borderColor: theme.spot } : surface === 'desk' ? { backgroundColor: theme.deskDeep, borderColor: theme.deskDeep } : { borderColor: theme.box },
+        pressed && styles.pressed,
       ]}>
-      <ThemedText type="small" themeColor={selected ? 'text' : 'textSecondary'}>
-        {selected ? '✓ ' : ''}
+      {plain ? null : <Mark role={role} selected={selected} outline={selected ? 'onSpot' : 'box'} />}
+      <ThemedText type="smallBold" themeColor={writing} style={styles.choiceText}>
         {label}
       </ThemedText>
     </Pressable>
   );
 }
 
+/** What browsers and phones say when there's no connection. Nobody should have to read that. */
+const OFFLINE = /failed to fetch|network request failed|networkerror|load failed/i;
+
 export function ErrorText({ children }: { children?: string | null }) {
   if (!children) return null;
   return (
-    <ThemedText type="small" themeColor="danger" accessibilityRole="alert">
-      {children}
-    </ThemedText>
+    <View style={styles.error}>
+      <Icon name="error" size={20} color="danger" filled />
+      <ThemedText type="smallBold" themeColor="danger" accessibilityRole="alert" style={styles.choiceText}>
+        {OFFLINE.test(children) ? "Can't reach Huddle. Check your internet and try again." : children}
+      </ThemedText>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  input: {
-    borderWidth: 1,
-    borderRadius: Spacing.three,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two + Spacing.one,
-    fontSize: 16,
-  },
+  field: { gap: Spacing.one },
+  // No line height: Android cuts letters off in a box that also has one.
+  input: { borderRadius: Radius.control, minHeight: 48, fontSize: 17, fontFamily: Fonts.regular },
+  noRing: { outlineStyle: 'none' } as object,
+  pressable: { borderRadius: Radius.control },
   button: {
+    flexDirection: 'row',
+    gap: Spacing.two,
     minHeight: 48,
-    borderRadius: Spacing.three,
-    paddingHorizontal: Spacing.four,
+    borderRadius: Radius.control,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonText: { fontWeight: 600 },
+  buttonText: { fontFamily: Fonts.bold, textAlign: 'center', flexShrink: 1 },
+  iconButton: { width: MinTap, height: MinTap, alignItems: 'center', justifyContent: 'center' },
   choice: {
-    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: MinTap,
+    minWidth: MinTap,
     justifyContent: 'center',
-    borderWidth: 2,
-    borderRadius: Spacing.three,
-    paddingHorizontal: Spacing.three,
+    borderWidth: 1,
+    borderRadius: Radius.control,
+    paddingHorizontal: 12,
+    paddingVertical: Spacing.one,
   },
+  // Nothing but a few words, so three fit across a phone.
+  plainChoice: { paddingHorizontal: 9 },
+  choiceText: { flexShrink: 1 },
+  mark: { width: 20, height: 20, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  pressed: { opacity: 0.6 },
+  error: { flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' },
 });

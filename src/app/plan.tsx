@@ -104,7 +104,6 @@ export default function PlanScreen() {
 
 /** The options with everyone's votes. While voting is open, tick what works for you. */
 function Answers({ plan, me, nameOf, onChanged, open }: Shared & { open: boolean }) {
-  const { group } = useSession();
   const { picked, toggle, save, busy, error, changed, buttonTitle } = useAnswer(plan, me, onChanged);
 
   const bestTime = bestOption(plan.times)?.id;
@@ -140,7 +139,6 @@ function Answers({ plan, me, nameOf, onChanged, open }: Shared & { open: boolean
           onPress={save}
           busy={busy}
           disabled={!changed}
-          color={group?.color}
         />
       ) : null}
     </>

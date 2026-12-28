@@ -117,7 +117,7 @@ export default function GroupScreen() {
               {shareNote}
             </ThemedText>
           ) : null}
-          <Button title="Create invite link" onPress={createInvite} busy={busy} color={group.color} />
+          <Button title="Create invite link" onPress={createInvite} busy={busy} />
           {invites.map((invite) => (
             <View key={invite.id} style={styles.inviteRow}>
               <ThemedText type="small" themeColor="textSecondary" style={styles.inviteText}>

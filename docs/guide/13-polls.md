@@ -75,9 +75,9 @@ That's the second use, so it became a hook, [`use-action.ts`](../../src/hooks/us
 - **`createPoll`**, **`votePoll`** and **`deletePoll`** call the database.
 
 [`polls.tsx`](../../src/components/polls.tsx):
-- **`Polls`** shows only the ones waiting for you on Home, and all of them on Hangout. `votedHere` keeps a poll on Home
-  after you vote. Without it, the poll vanished the moment you tapped, and you never saw the result.
-- **`PollCard`** is one poll, and **`pollResult`** writes the ending.
+- **`Polls`** shows all of them on Hangout. Home puts the ones waiting for you in [its pile](10-home.md), where `votedHere`
+  keeps a poll after you vote. Without it, the poll vanished the moment you tapped, and you never saw the result.
+- **`PollSlip`** is what's written on one poll, wherever it is, and **`pollResult`** writes the ending.
 
 [`new-poll.tsx`](../../src/app/new-poll.tsx) is **`NewPollScreen`**. Its `change` function adds an empty box as you fill
 the last one, so there's no "add choice" button to look for.

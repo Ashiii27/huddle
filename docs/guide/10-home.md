@@ -15,23 +15,38 @@ Three techniques did most of the work:
 
 ## The code
 
-[`src/app/(tabs)/index.tsx`](../../src/app/(tabs)/index.tsx):
+**What needs me?** [`needs-me.ts`](../../src/lib/needs-me.ts) answers that, and nothing on the page matters more.
+**`needsMe`** collects plans you haven't answered, what you owe, and polls you haven't voted on. Then it sorts them with one
+rule, from **`isChased`**: if a friend nudged you about it, it goes on top.
 
-- **`HomeScreen`** loads money, plans, nudges and comments, then works out what to show.
-- **`QuickAnswer`** is a plan you can answer in place.
-- **`NudgedBy`** is the small "Dev nudged you" line, or nothing.
+<!-- from: src/lib/needs-me.ts -->
+```ts
+  return [...plans, ...owe, ...polls].sort((a, b) => Number(isChased(b)) - Number(isChased(a)));
+```
+
+Sorting in JavaScript keeps equal items in the order they came. So plans still come before money, and money before polls,
+without a line of code to say it.
+
+[`src/app/(tabs)/index.tsx`](../../src/app/(tabs)/index.tsx) draws the page:
+
+- **`HomeScreen`** loads everything, asks `needsMe`, and turns each answer into a slip for the pile. The pile itself is in
+  [chapter 23](23-design.md).
+  It asks for eight things at once, but the pile waits for only four of them. If photos are slow, or fail, you can still answer
+  a plan. **Wait for what you need, not for everything.**
+- **`OweSlip`** is what you owe, when that's on top. **`listNames`** writes "Dev, Asha and Ravi".
+- **`AllClear`** is for when nothing needs you. In a new group with only you in it, it helps you invite someone instead.
+- **`NextPlan`** is the next confirmed plan, and **`TodaysPhotos`** the two newest photos.
 - **`activityHref`** decides where tapping an item goes.
-- **`RowLink`** is a tappable row, 44 points tall because fingers are bigger than mouse pointers.
 
-One detail in `QuickAnswer`:
+[`plan-slip.tsx`](../../src/components/plan-slip.tsx) has **`PlanSlip`**, a plan you can answer in place. One detail:
 
-<!-- from: src/app/(tabs)/index.tsx -->
+<!-- from: src/components/plan-slip.tsx -->
 ```tsx
-      <Button title={buttonTitle} variant={noTimes ? 'secondary' : 'primary'} onPress={save} busy={busy} color={group?.color} />
+      <Button title={buttonTitle} variant={noTimes ? 'secondary' : 'primary'} onPress={save} busy={busy} />
 ```
 
 Before you tick anything, the button says "None of these times work". It used to be big and blue, and we only noticed
-how easy it was to hit by *looking at a screenshot*. Now it stays grey until you've picked something.
+how easy it was to hit by *looking at a screenshot*. Now it's only an outline until you've picked something.
 
 ## What friends did lately
 
@@ -64,4 +79,5 @@ Types, lint and unit tests all passed. Only running it in a real browser showed 
 
 ## Exercise
 
-Add "settled up" to the "All quiet" card's conditions, or explain why it's there already.
+A friend nudged you to pay, and another nudged you about a plan. Which goes on top? Work it out from `needsMe`, then write a
+test that proves it.

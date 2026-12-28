@@ -30,7 +30,7 @@ export default function PlansScreen() {
 
   return (
     <Screen title="Plans" subtitle="Kill the “when are you free?” loop.">
-      <Button title="Make a plan" onPress={() => router.push('/new-plan')} color={group?.color} />
+      <Button title="Make a plan" onPress={() => router.push('/new-plan')} />
       <ErrorText>{error}</ErrorText>
       {plans ? (
         <>

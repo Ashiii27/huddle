@@ -38,6 +38,7 @@ To run the app while you read, follow [SETUP.md](../SETUP.md).
 | 20 | [Money history](20-money-history.md) | Building a feature from data you already have |
 | 21 | [Profile pictures](21-profile-pictures.md) | Reusing a rule, and remembering answers |
 | 22 | [Receipts](22-receipts.md) | The third time is quick, and where the shared parts end |
+| 23 | [The design](23-design.md) | One idea for the whole app, and colours that stay readable |
 | Last | [Testing and shipping](90-testing-and-shipping.md) | Proving it works, and releasing in the right order |
 
 ## Words you'll meet

@@ -7,6 +7,7 @@ import { Card } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
+import { InkProvider } from '@/hooks/use-theme';
 import { MAX_GROUP_NAME, MAX_MOTTO, saveGroupLook } from '@/lib/people';
 import { useSession, type Group } from '@/lib/session';
 
@@ -50,16 +51,18 @@ export function GroupLookCard() {
   }
 
   return (
-    <Card title="Banner">
-      <GroupBanner group={draft} />
-      <TextField label="Group name" value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} maxLength={MAX_GROUP_NAME} />
-      <TextField label="Motto" value={draft.motto ?? ''} onChangeText={(motto) => setDraft({ ...draft, motto })} placeholder="Five plans, one happens" maxLength={MAX_MOTTO} />
-      <EmojiPicker value={draft.emoji} onChange={(emoji) => setDraft({ ...draft, emoji })} />
-      <ColorPicker value={draft.color} onChange={(color) => setDraft({ ...draft, color })} />
-      <ErrorText>{error}</ErrorText>
-      <Button title="Save banner" onPress={save} busy={busy} disabled={draft.name.trim() === ''} color={draft.color} />
-      <Button title="Never mind" variant="secondary" onPress={() => setDraft(null)} />
-    </Card>
+    <InkProvider color={draft.color}>
+      <Card title="Banner">
+        <GroupBanner group={draft} />
+        <TextField label="Group name" value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} maxLength={MAX_GROUP_NAME} />
+        <TextField label="Motto" value={draft.motto ?? ''} onChangeText={(motto) => setDraft({ ...draft, motto })} placeholder="Five plans, one happens" maxLength={MAX_MOTTO} />
+        <EmojiPicker value={draft.emoji} onChange={(emoji) => setDraft({ ...draft, emoji })} />
+        <ColorPicker value={draft.color} onChange={(color) => setDraft({ ...draft, color })} />
+        <ErrorText>{error}</ErrorText>
+        <Button title="Save banner" onPress={save} busy={busy} disabled={draft.name.trim() === ''} />
+        <Button title="Never mind" variant="secondary" onPress={() => setDraft(null)} />
+      </Card>
+    </InkProvider>
   );
 }
 

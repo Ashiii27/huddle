@@ -5,6 +5,7 @@ import { Button, ErrorText, TextField } from '@/components/form';
 import { ColorPicker, EmojiPicker, GROUP_COLORS, GROUP_EMOJIS } from '@/components/group-identity';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { InkProvider } from '@/hooks/use-theme';
 import { successHaptic } from '@/lib/haptics';
 import { parseInviteCode } from '@/lib/invites';
 import { useSession } from '@/lib/session';
@@ -64,25 +65,27 @@ export default function WelcomeScreen() {
         <Button title="Open invite" variant="secondary" onPress={openInvite} disabled={invite.trim() === ''} />
       </Card>
 
-      <Card title="Start a group">
-        <TextField
-          label="Group name"
-          value={name}
-          onChangeText={setName}
-          placeholder="The usual suspects"
-          maxLength={60}
-        />
-        <ThemedText type="small" themeColor="textSecondary">
-          Emoji
-        </ThemedText>
-        <EmojiPicker value={emoji} onChange={setEmoji} />
-        <ThemedText type="small" themeColor="textSecondary">
-          Colour
-        </ThemedText>
-        <ColorPicker value={color} onChange={setColor} />
-        <ErrorText>{createError}</ErrorText>
-        <Button title="Create group" onPress={createGroup} busy={creating} disabled={name.trim() === ''} color={color} />
-      </Card>
+      <InkProvider color={color}>
+        <Card title="Start a group">
+          <TextField
+            label="Group name"
+            value={name}
+            onChangeText={setName}
+            placeholder="The usual suspects"
+            maxLength={60}
+          />
+          <ThemedText type="small" themeColor="textSecondary">
+            Emoji
+          </ThemedText>
+          <EmojiPicker value={emoji} onChange={setEmoji} />
+          <ThemedText type="small" themeColor="textSecondary">
+            Colour
+          </ThemedText>
+          <ColorPicker value={color} onChange={setColor} />
+          <ErrorText>{createError}</ErrorText>
+          <Button title="Create group" onPress={createGroup} busy={creating} disabled={name.trim() === ''} />
+        </Card>
+      </InkProvider>
 
       <Button title="Sign out" variant="secondary" onPress={signOut} />
     </Screen>

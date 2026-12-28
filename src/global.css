@@ -1,9 +1,22 @@
-:root {
-  --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol, Noto Color Emoji;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+/* The desk behind the app, so scrolling past the end never shows white. Same colours as theme.ts. */
+html,
+body {
+  background: #c5d0d8;
+}
+
+/* Anything reached with the keyboard gets a clear ring. */
+:focus-visible {
+  outline: 3px solid #1b2024;
+  outline-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  html,
+  body {
+    background: #14181b;
+  }
+
+  :focus-visible {
+    outline-color: #f0f2f3;
+  }
 }

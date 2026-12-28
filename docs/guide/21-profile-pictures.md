@@ -61,7 +61,8 @@ If links can't be loaded, people see initials. **A decoration should never break
 - **`readFile`** and **`newFileName`** in [`uploads.ts`](../../src/lib/uploads.ts) came out of `sharePhoto`, now that two
   features need them.
 - **`Avatar`** in [`avatar.tsx`](../../src/components/avatar.tsx) shows the picture or an initial. `[...name][0]` rather than
-  `name[0]`, because an emoji is two characters long to JavaScript and would be cut in half. **`toPeople`** gives each person
+  `name[0]`, because an emoji is two characters long to JavaScript and would be cut in half. **`toneOf`** picks the colour
+  behind it from the person's id, so it's the same everywhere. **`Faces`** overlaps a few. **`toPeople`** gives each person
   theirs.
 - **`ProfilePicture`** in [`profile-picture.tsx`](../../src/components/profile-picture.tsx) appears when you tap yourself in
   the member list.

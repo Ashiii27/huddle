@@ -27,7 +27,7 @@ builds are on hold until the owner asks for one.
 | Invite links: create, share, list, revoke | Working (owner only) | `group.tsx`, invite migration |
 | Join by link with preview | Working, including links opened before sign-up | `join.tsx`, `pending-link.ts` |
 | Leave group, sign out | Working | `group.tsx` |
-| Home tab | Quick actions, who's around, plans to answer in place, what you owe or are owed, the next plan, and what friends did lately | `(tabs)/index.tsx` |
+| Home tab | Everything waiting for you in one pile you can answer there, who's around, the next plan, today's photos, and what friends did lately | `(tabs)/index.tsx` |
 | Money tab | Add an expense (equal or custom split), see balances, delete an expense. | `(tabs)/money.tsx`, `add-expense.tsx`, `expense.tsx`, `expenses.ts` |
 | Settling up | Fewest payments, UPI link with the amount filled in, record as UPI or cash, undo. Not yet tried with real UPI apps. | `settle-up.tsx`, `settlements.ts` |
 | UPI ID | Add, change or remove it in the group screen, from the Hangout tab | `upi-id-card.tsx` |
@@ -99,6 +99,10 @@ with replies, and people can be nudged to answer or pay, once a day.
 
 - Done: the Hangout tab, who's around, moods, quick polls, spaces, nicknames, titles, the group banner, reactions, photos that disappear, the Memory Wall, and a demo.
 - Left: group personality, disappearing photos, and reactions.
+
+**The redesign has started** ([ADR 0017](adr/0017-chits.md), and [where it stands](REDESIGN.md)). Done: the shared pieces every screen uses, both tab bars, and Home.
+Left, in order: Money and settling up; Plans, a plan and making one; Hangout; photos and the Memory Wall; sign-in, setup, welcome
+and join; everything else. The app icon and splash screen need a new APK.
 
 Smaller jobs to fit in along the way:
 

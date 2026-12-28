@@ -23,8 +23,9 @@ protects data.
 
 **The functions in this file:**
 
-- **`RootLayout`** wraps everything in the theme and the session.
-- **`RootNavigator`** picks the screens, as above.
+- **`RootLayout`** wraps everything in the session and the group's colours (**`GroupInk`**, explained in
+  [chapter 23](23-design.md)).
+- **`RootNavigator`** loads the fonts and picks the screens, as above.
 - **`usePendingInvite`** handles a friend who opens an invite *before* having an account. It saves the code, and
   reopens it once they're ready.
 - **`usePendingPlan`** does the same for a shared plan link, but waits until they're in a group.
@@ -48,20 +49,23 @@ so Back works.
 There are two files, and the system picks one by its ending.
 [`app-tabs.tsx`](../../src/components/app-tabs.tsx) uses Android's real tab bar.
 [`app-tabs.web.tsx`](../../src/components/app-tabs.web.tsx) draws one for browsers, with **`CustomTabList`** for the
-bar and **`TabButton`** for each tab. Both export `AppTabs`, so the rest of the app doesn't care.
+bar and **`TabButton`** for each tab: at the bottom on a phone, within reach of your thumb, and folder tabs along the top
+when there's more room. Both export `AppTabs`, so the rest of the app doesn't care.
 
 ## Shared building blocks
 
 **[`screen.tsx`](../../src/components/screen.tsx)**
 - **`Screen`** is the frame every page uses: safe area, scrolling, title, a sensible width on big monitors, and
   moving out of the keyboard's way.
-- **`Card`** is a rounded box with a heading.
+- **`Card`** is a piece of paper, and **`Section`** is a heading straight on the desk. [Chapter 23](23-design.md) says when
+  to use which, and explains the rest of this file.
 
 **[`form.tsx`](../../src/components/form.tsx)**
 - **`TextField`** is a labelled input. The label is also read aloud by screen readers.
-- **`Button`** has three looks, plus `busy`, which shows a spinner *and* blocks a second tap.
-- **`Choice`** is a pill you can pick. `role` says whether it's one of many (`radio`) or any number
-  (`checkbox`).
+- **`Button`** has three looks, plus `busy`, which shows a spinner *and* blocks a second tap. **`IconButton`** is a button
+  that's only an icon, so it insists on a label for screen readers.
+- **`Choice`** is something you can pick. `role` says whether it's one of many (`radio`) or any number
+  (`checkbox`), and **`Mark`** draws the circle or box to match.
 - **`ErrorText`** shows nothing when there's no error, so callers don't need an `if`.
 
 **[`themed-text.tsx`](../../src/components/themed-text.tsx)** and
@@ -69,7 +73,8 @@ bar and **`TabButton`** for each tab. Both export `AppTabs`, so the rest of the 
 their colours from **`useTheme`**, which reads [`theme.ts`](../../src/constants/theme.ts). Spacing comes from there
 too, so gaps are 4, 8, 16 or 24 and never "about 13".
 
-Why bother? When we redesign the app, we'll change these few files and every screen will follow.
+Why bother? Because one day you'll redesign the app. We did, in [chapter 23](23-design.md), and most screens followed from
+these few files.
 
 ## Loading data: one hook
 

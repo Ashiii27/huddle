@@ -109,7 +109,7 @@ function MyPayment({ payment, payee, me, nameOf, onChanged, nudged, onNudged }: 
     <View style={styles.item}>
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={() => setOpen(!open)}
         style={({ pressed }) => [styles.row, styles.tappable, pressed && styles.pressed]}>
         <ThemedText style={styles.grow}>{paying ? `You pay ${other}` : `${other} pays you`}</ThemedText>
@@ -127,7 +127,7 @@ function MyPayment({ payment, payee, me, nameOf, onChanged, nudged, onNudged }: 
               <ThemedText type="small" themeColor="textSecondary" selectable>
                 UPI ID: {upiId} ({payee.realName})
               </ThemedText>
-              <Button title="Pay with a UPI app" onPress={openUpiApp} color={group?.color} />
+              <Button title="Pay with a UPI app" onPress={openUpiApp} />
             </>
           ) : paying ? (
             <ThemedText type="small" themeColor="textSecondary">
@@ -203,7 +203,7 @@ function PaymentRow({ settlement, me, nameOf, onChanged }: Shared & { settlement
     <View style={styles.item}>
       <Pressable
         accessibilityRole={canUndo ? 'button' : undefined}
-        accessibilityState={canUndo ? { expanded: open } : undefined}
+        aria-expanded={canUndo ? open : undefined}
         disabled={!canUndo}
         onPress={toggle}
         style={({ pressed }) => [styles.row, styles.tappable, pressed && styles.pressed]}>

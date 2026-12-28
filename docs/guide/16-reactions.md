@@ -66,7 +66,7 @@ nobody can forget to update it.
 "❤️ 2".
 
 The same component sits on posts, comments, replies and statuses. It takes a `kind` and an `id`, and never knows where it
-is.
+is. Anything you put inside it goes on the same line, before the emoji.
 
 In a list of posts, the whole card is already a button, so reactions there are plain text. **Don't put buttons inside
 buttons.** Thumbs and screen readers both get confused.

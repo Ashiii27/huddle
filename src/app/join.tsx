@@ -6,7 +6,8 @@ import { Button, ErrorText } from '@/components/form';
 import { GroupBadge } from '@/components/group-identity';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { HUDDLE_COLOR, Spacing } from '@/constants/theme';
+import { InkProvider } from '@/hooks/use-theme';
 import { successHaptic } from '@/lib/haptics';
 import { type InviteStatus, inviteStatusMessage, parseInviteCode } from '@/lib/invites';
 import { useSession } from '@/lib/session';
@@ -81,25 +82,27 @@ export default function JoinScreen() {
       ) : loading ? (
         <ActivityIndicator />
       ) : preview && preview.status === 'ok' ? (
-        <Card title="You're invited">
-          <View style={styles.identity}>
-            <GroupBadge emoji={preview.emoji ?? '🫂'} color={preview.color ?? '#208AEF'} size={56} />
-            <View style={styles.identityText}>
-              <ThemedText type="smallBold" style={styles.groupName}>
-                {preview.name}
-              </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {preview.member_count === 1 ? '1 member' : `${preview.member_count} members`}
-              </ThemedText>
+        <InkProvider color={preview.color}>
+          <Card title="You're invited">
+            <View style={styles.identity}>
+              <GroupBadge emoji={preview.emoji ?? '🫂'} color={preview.color ?? HUDDLE_COLOR} size={56} />
+              <View style={styles.identityText}>
+                <ThemedText type="smallBold" style={styles.groupName}>
+                  {preview.name}
+                </ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {preview.member_count === 1 ? '1 member' : `${preview.member_count} members`}
+                </ThemedText>
+              </View>
             </View>
-          </View>
-          <ErrorText>{error}</ErrorText>
-          {preview.already_member ? (
-            <Button title="You're already in. Open it" onPress={goHome} />
-          ) : (
-            <Button title={`Join ${preview.name}`} onPress={join} busy={joining} color={preview.color ?? undefined} />
-          )}
-        </Card>
+            <ErrorText>{error}</ErrorText>
+            {preview.already_member ? (
+              <Button title="You're already in. Open it" onPress={goHome} />
+            ) : (
+              <Button title={`Join ${preview.name}`} onPress={join} busy={joining} />
+            )}
+          </Card>
+        </InkProvider>
       ) : (
         <Card title="Can't use this invite">
           <ThemedText type="small" themeColor="textSecondary">

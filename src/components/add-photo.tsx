@@ -43,7 +43,7 @@ export function AddPhoto({ planId, onShared }: { planId?: string; onShared: () =
         <>
           <Image source={draft} style={styles.preview} contentFit="contain" accessibilityLabel="The photo you chose" />
           <TextField label="Caption (optional)" value={caption} onChangeText={setCaption} placeholder="Guess where" maxLength={MAX_CAPTION} />
-          <Button title={planId ? 'Add to this plan' : 'Share for 24 hours'} onPress={() => share(draft)} busy={busy} color={group.color} />
+          <Button title={planId ? 'Add to this plan' : 'Share for 24 hours'} onPress={() => share(draft)} busy={busy} />
           <Button title="Never mind" variant="secondary" onPress={close} disabled={busy} />
         </>
       ) : (

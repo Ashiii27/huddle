@@ -1,9 +1,14 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
+import '@/global.css';
+
+import { useFonts } from 'expo-font';
 import * as Linking from 'expo-linking';
-import { useEffect } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View, useColorScheme } from 'react-native';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
+import { useEffect, type ReactNode } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
 import { DemoBar } from '@/components/demo-bar';
+import { FontFiles, Fonts } from '@/constants/theme';
+import { InkProvider, useTheme } from '@/hooks/use-theme';
 import { linkErrorFromUrl, tokensFromUrl } from '@/lib/auth-links';
 import { parseInviteCode } from '@/lib/invites';
 import { savePending, takePending } from '@/lib/pending-link';
@@ -15,14 +20,19 @@ import { supabase } from '@/lib/supabase';
 export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <SessionProvider>
+    <SessionProvider>
+      <GroupInk>
         <RootNavigator />
-      </SessionProvider>
-    </ThemeProvider>
+      </GroupInk>
+    </SessionProvider>
   );
+}
+
+/** Prints the whole app in the group's colour, or in Huddle's own before you're in one. */
+function GroupInk({ children }: { children: ReactNode }) {
+  const { group } = useSession();
+  return <InkProvider color={group?.color}>{children}</InkProvider>;
 }
 
 /**
@@ -31,14 +41,18 @@ export default function RootLayout() {
  */
 function RootNavigator() {
   const { ready, session, profile, group, isDemo } = useSession();
+  const theme = useTheme();
+  // If the fonts can't be loaded, the phone's own are better than an empty screen.
+  const [fontsLoaded, fontsFailed] = useFonts(FontFiles);
   usePendingInvite(ready, !!session && !!profile);
   usePendingPlan(ready, !!session && !!profile && !!group);
   useSignInLink();
 
-  if (!ready) {
+  if (!ready || !(fontsLoaded || fontsFailed)) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator />
+      // On the web, global.css colours the desk. It knows about dark mode before this code has started.
+      <View style={[styles.loading, Platform.OS !== 'web' && { backgroundColor: theme.desk }]}>
+        <ActivityIndicator color={theme.ink} accessibilityLabel="Loading" />
       </View>
     );
   }
@@ -47,7 +61,16 @@ function RootNavigator() {
   const home = !session ? 'sign-in' : !profile ? 'setup' : !group ? 'welcome' : '(tabs)';
 
   const screens = (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        // The page has its own big title. The one set below names the browser tab.
+        headerTitle: '',
+        headerTintColor: theme.text,
+        headerStyle: { backgroundColor: theme.desk },
+        headerBackTitleStyle: { fontFamily: Fonts.semiBold },
+        headerShadowVisible: false,
+      }}>
       <Stack.Protected redirectTo={home} guard={!session}>
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
@@ -77,11 +100,15 @@ function RootNavigator() {
       <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy' }} />
     </Stack>
   );
+  const base = theme.dark ? DarkTheme : DefaultTheme;
+  const colors = { ...base.colors, primary: theme.ink, background: theme.desk, card: theme.desk, text: theme.text, border: theme.deskDeep };
   return (
-    <View style={styles.fill}>
-      <View style={styles.fill}>{screens}</View>
-      {isDemo ? <DemoBar /> : null}
-    </View>
+    <ThemeProvider value={{ ...base, colors }}>
+      <View style={styles.fill}>
+        <View style={styles.fill}>{screens}</View>
+        {isDemo ? <DemoBar /> : null}
+      </View>
+    </ThemeProvider>
   );
 }
 

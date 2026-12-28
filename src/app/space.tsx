@@ -59,7 +59,7 @@ export default function SpaceScreen() {
     <Screen title={`${space.emoji} ${space.name}`}>
       <Card title="Share something">
         <TextField label="Your post" value={draft} onChangeText={setDraft} placeholder="A link, an idea, a question…" maxLength={MAX_POST_LENGTH} multiline />
-        {draft.trim() !== '' ? <Button title="Post" onPress={post} busy={busy} color={group?.color} /> : null}
+        {draft.trim() !== '' ? <Button title="Post" onPress={post} busy={busy} /> : null}
         <ErrorText>{error ?? loadError}</ErrorText>
       </Card>
       {data.posts.map((item) => (
