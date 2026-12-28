@@ -44,13 +44,15 @@ export function SpacesCard() {
       ) : null}
       {spaces.map((space) => (
         <Link key={space.id} href={{ pathname: '/space', params: { id: space.id } }} asChild>
-          <Pressable accessibilityRole="link" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-            <ThemedText>
-              {space.emoji} {space.name} ›
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-              {space.latest ? `${nameOf(space.latest.author)}: ${space.latest.body}` : 'Nothing here yet'}
-            </ThemedText>
+          <Pressable accessibilityRole="link">
+            <View style={styles.row}>
+              <ThemedText>
+                {space.emoji} {space.name} ›
+              </ThemedText>
+              <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+                {space.latest ? `${nameOf(space.latest.author)}: ${space.latest.body}` : 'Nothing here yet'}
+              </ThemedText>
+            </View>
           </Pressable>
         </Link>
       ))}
@@ -80,5 +82,4 @@ export function SpacesCard() {
 const styles = StyleSheet.create({
   row: { minHeight: 44, justifyContent: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  pressed: { opacity: 0.7 },
 });

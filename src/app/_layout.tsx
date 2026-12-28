@@ -62,6 +62,7 @@ function RootNavigator() {
         <Stack.Screen name="new-plan" options={{ presentation: 'modal', headerShown: true, title: 'New plan' }} />
         <Stack.Screen name="new-poll" options={{ presentation: 'modal', headerShown: true, title: 'New poll' }} />
         <Stack.Screen name="space" options={{ headerShown: true, title: 'Space' }} />
+        <Stack.Screen name="memories" options={{ headerShown: true, title: 'Memory Wall' }} />
         <Stack.Screen name="photo" options={{ headerShown: true, title: 'Photo' }} />
         <Stack.Screen name="post" options={{ headerShown: true, title: 'Post' }} />
         <Stack.Screen name="group" options={{ headerShown: true, title: 'Group' }} />

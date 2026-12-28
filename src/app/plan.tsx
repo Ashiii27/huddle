@@ -6,6 +6,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { Comments } from '@/components/comments';
 import { Button, Choice, ErrorText } from '@/components/form';
 import { NudgeButton } from '@/components/nudge-button';
+import { PlanPhotos } from '@/components/plan-photos';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -94,6 +95,7 @@ export default function PlanScreen() {
         </>
       )}
       {upcoming ? <ShareToWhatsApp plan={plan} /> : null}
+      {plan.confirmedTime && !upcoming ? <PlanPhotos planId={plan.id} nameOf={nameOf} /> : null}
       <Comments kind="plan" id={plan.id} nameOf={nameOf} />
       {canManage ? <Manage {...shared} /> : null}
     </Screen>

@@ -1,5 +1,5 @@
 import { Link, router } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorText } from '@/components/form';
 import { Card, Screen } from '@/components/screen';
@@ -79,11 +79,14 @@ function whenAndWhere(plan: Plan): string {
 function PlanRow({ plan, detail }: { plan: Plan; detail: string }) {
   return (
     <Link href={{ pathname: '/plan', params: { id: plan.id } }} asChild>
-      <Pressable accessibilityRole="link" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-        <ThemedText>{plan.title} ›</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {detail}
-        </ThemedText>
+      <Pressable accessibilityRole="link">
+        {/* Link drops its child's style function, so the layout sits inside it. */}
+        <View style={styles.row}>
+          <ThemedText>{plan.title} ›</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {detail}
+          </ThemedText>
+        </View>
       </Pressable>
     </Link>
   );
@@ -91,5 +94,4 @@ function PlanRow({ plan, detail }: { plan: Plan; detail: string }) {
 
 const styles = StyleSheet.create({
   row: { minHeight: 44, justifyContent: 'center' },
-  pressed: { opacity: 0.7 },
 });

@@ -316,6 +316,8 @@ except for Windows line endings in three functions from the first migration, pas
 - **Reactions** ([ADR 0012](adr/0012-reactions.md)): one each, from six emoji.
 - **Photos** ([ADR 0013](adr/0013-photos-that-disappear.md)): the first files, and the first Edge Function, because SQL can
   hide a file but not delete it.
+- **The Memory Wall** ([ADR 0014](adr/0014-memory-wall.md)): keeping a photo sets its expiry to `infinity`, so no existing
+  rule had to change.
 
 ## Lessons learned
 

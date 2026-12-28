@@ -149,7 +149,7 @@ Defined in `supabase/migrations/`. Every table has RLS on.
 | `spaces` | `group_id`, `name`, `emoji`, `created_by` | Members read; written only through `create_space` and `delete_space` |
 | `posts` | `space_id`, `group_id`, `author`, `body` | Members read; written only through `add_post` and `delete_post` |
 | `reactions` | `post_id`, `comment_id`, `status_id` or `photo_id`, `user_id`, `emoji` | Members read, until a status expires; written only through `react` |
-| `photos` | `group_id`, `author`, `path` in the private bucket, `expires_at` | Members read until it expires; written only through `add_photo` and `delete_photo` |
+| `photos` | `group_id`, `author`, `path` in the private bucket, `expires_at` (`infinity` once kept), `plan_id` | Members read until it expires; written only through `add_photo` and `delete_photo` |
 | `group_balances` (view) | `group_id`, `user_id`, `net_paise` | Runs with the caller's RLS (`security_invoker`); positive means owed money |
 
 Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_uses, valid_days)`,
@@ -164,7 +164,7 @@ Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_u
 `create_poll(gid, what, choices, days)`, `vote_poll(pid, choice)`, `delete_poll(pid)`,
 `create_space(gid, what, icon)`, `delete_space(sid)`, `add_post(sid, words)`, `delete_post(pid)`,
 `name_member(gid, who, nick, fun_title)`, `react(icon, on_post, on_comment, on_status, on_photo)`,
-`add_photo(gid, file, words)`, `delete_photo(pid)`,
+`add_photo(gid, file, words, on_plan)`, `keep_photo(pid)`, `delete_photo(pid)`,
 plus internal helpers
 (`invite_code_hash`, `base32_encode`, `lookup_invite`, `invite_rate_limited`). What's
 planned next is in the [roadmap](ROADMAP.md).
@@ -182,7 +182,7 @@ planned next is in the [roadmap](ROADMAP.md).
 
 | Path | What lives there |
 | --- | --- |
-| `src/app/` | Expo Router screens: `sign-in`, `setup`, `welcome`, `join`, `add-expense`, `expense`, `new-plan`, `plan`, `new-poll`, `space`, `post`, `photo`, `group` (members, invites, settings), `privacy`, `(tabs)/` (Home, Plans, Money, Hangout) |
+| `src/app/` | Expo Router screens: `sign-in`, `setup`, `welcome`, `join`, `add-expense`, `expense`, `new-plan`, `plan`, `new-poll`, `space`, `post`, `photo`, `memories`, `group` (members, invites, settings), `privacy`, `(tabs)/` (Home, Plans, Money, Hangout) |
 | `src/components/` | Shared UI: `Screen`, `Card`, form controls, comments, nudge button, who's around, settling up, emoji and colour pickers |
 | `src/hooks/` | Loading a group's data when a screen gains focus, and answering a plan |
 | `src/lib/` | Supabase client, session provider, one file per feature for its queries and rules, link parsing, pending links, money helpers |
