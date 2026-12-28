@@ -129,7 +129,8 @@ It's separate from the rest so tests can load [`photos.ts`](../../src/lib/photos
 - **`timeLeft`** rounds *down*. Never promise more time than there is.
 - **`sharePhoto`** does the two steps, and **`deletePhoto`** removes the row.
 
-[`photos-card.tsx`](../../src/components/photos-card.tsx) is **`PhotosCard`**, and [`photo.tsx`](../../src/app/photo.tsx) is
+[`photos-card.tsx`](../../src/components/photos-card.tsx) is **`PhotosCard`**,
+[`add-photo.tsx`](../../src/components/add-photo.tsx) is **`AddPhoto`**, which chooses, previews and shares one, and [`photo.tsx`](../../src/app/photo.tsx) is
 **`PhotoScreen`**.
 
 ## Exercise

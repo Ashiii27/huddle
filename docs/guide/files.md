@@ -21,6 +21,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/app/expense.tsx`](../../src/app/expense.tsx) | One expense with its shares and comments. `ExpenseScreen` | [7](07-expenses.md) |
 | [`src/app/new-plan.tsx`](../../src/app/new-plan.tsx) | Make a plan. `NewPlanScreen` | [9](09-plans.md) |
 | [`src/app/new-poll.tsx`](../../src/app/new-poll.tsx) | Ask the group something. `NewPollScreen` | [13](13-polls.md) |
+| [`src/app/memories.tsx`](../../src/app/memories.tsx) | The Memory Wall. `MemoriesScreen` | [18](18-memory-wall.md) |
 | [`src/app/photo.tsx`](../../src/app/photo.tsx) | One photo with reactions and comments. `PhotoScreen` | [17](17-photos.md) |
 | [`src/app/space.tsx`](../../src/app/space.tsx) | One space and its posts. `SpaceScreen` | [14](14-spaces.md) |
 | [`src/app/post.tsx`](../../src/app/post.tsx) | One post and its comments. `PostScreen` | [14](14-spaces.md) |
@@ -49,6 +50,9 @@ Look up a file, then open its chapter for how it works.
 | [`src/components/group-banner.tsx`](../../src/components/group-banner.tsx) | The group's banner and its editor | [15](15-nicknames.md) |
 | [`src/components/reactions.tsx`](../../src/components/reactions.tsx) | The emoji under things, and the picker | [16](16-reactions.md) |
 | [`src/components/photos-card.tsx`](../../src/components/photos-card.tsx) | The last 24 hours in photos, and adding one | [17](17-photos.md) |
+| [`src/components/add-photo.tsx`](../../src/components/add-photo.tsx) | Choose, preview, caption and share a photo | [18](18-memory-wall.md) |
+| [`src/components/photo-grid.tsx`](../../src/components/photo-grid.tsx) | Square photos, three to a row | [18](18-memory-wall.md) |
+| [`src/components/plan-photos.tsx`](../../src/components/plan-photos.tsx) | Photos from a plan that has happened | [18](18-memory-wall.md) |
 | [`src/components/external-link.tsx`](../../src/components/external-link.tsx) | `ExternalLink`: opens a site in a new tab on the web, or an in-app browser on a phone | [5](05-app-shell.md) |
 
 ## Hooks
@@ -108,7 +112,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/__tests__/spaces.test.ts`](../../src/lib/__tests__/spaces.test.ts) | Suggested spaces | [14](14-spaces.md) |
 | [`src/lib/__tests__/people.test.ts`](../../src/lib/__tests__/people.test.ts) | Which name is shown | [15](15-nicknames.md) |
 | [`src/lib/__tests__/reactions.test.ts`](../../src/lib/__tests__/reactions.test.ts) | Order and summary | [16](16-reactions.md) |
-| [`src/lib/__tests__/photos.test.ts`](../../src/lib/__tests__/photos.test.ts) | Time left | [17](17-photos.md) |
+| [`src/lib/__tests__/photos.test.ts`](../../src/lib/__tests__/photos.test.ts) | Time left, and months | [17](17-photos.md) |
 | [`src/lib/__tests__/guide.test.js`](../../src/lib/__tests__/guide.test.js) | Keeps this course matching the code | [Intro](README.md) |
 
 ## Styles and types
@@ -137,6 +141,7 @@ Look up a file, then open its chapter for how it works.
 | [`supabase/migrations/20261228040000_group_personality.sql`](../../supabase/migrations/20261228040000_group_personality.sql) | Nicknames, titles, the motto | [15](15-nicknames.md) |
 | [`supabase/migrations/20261228050000_reactions.sql`](../../supabase/migrations/20261228050000_reactions.sql) | Reactions | [16](16-reactions.md) |
 | [`supabase/migrations/20261228060000_photos.sql`](../../supabase/migrations/20261228060000_photos.sql) | The bucket, photos, and clean-up | [17](17-photos.md) |
+| [`supabase/migrations/20261228070000_memory_wall.sql`](../../supabase/migrations/20261228070000_memory_wall.sql) | Keeping photos, and photos on plans | [18](18-memory-wall.md) |
 
 ## Database tests
 
@@ -156,6 +161,7 @@ Look up a file, then open its chapter for how it works.
 | [`supabase/tests/group_personality.test.sql`](../../supabase/tests/group_personality.test.sql) | Naming, borrowing names, the banner, isolation | [15](15-nicknames.md) |
 | [`supabase/tests/reactions.test.sql`](../../supabase/tests/reactions.test.sql) | One each, replacing, disappearing, isolation | [16](16-reactions.md) |
 | [`supabase/tests/photos.test.sql`](../../supabase/tests/photos.test.sql) | Uploading, sharing, expiring, clean-up, isolation | [17](17-photos.md) |
+| [`supabase/tests/memory_wall.test.sql`](../../supabase/tests/memory_wall.test.sql) | Who may keep, plans, limits, isolation | [18](18-memory-wall.md) |
 
 ## Server functions
 

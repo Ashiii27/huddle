@@ -64,7 +64,7 @@ no servers, permissions, bots or public communities.
 | Group personality: nicknames, fun titles and a group banner. **Built** | Anyone can remove a title given to them |
 | Mood: an emoji and an optional few words. It shares one status with "who's around" ([ADR 0008](adr/0008-one-status-that-expires.md)). **Built** | It shows on Home beside each friend |
 | Photos for the group, with an optional daily prompt and no penalty for skipping | Taking and posting one takes seconds |
-| Photos disappear after 24 hours unless saved. **Built, saving comes with the Memory Wall** | Expired photos are deleted from storage, not only hidden |
+| Photos disappear after 24 hours unless saved. **Built** | Expired photos are deleted from storage, not only hidden |
 | Reactions on photos, posts, statuses and comments, plus comments on photos. **Built** | One tap to react |
 
 ### 3. Reaching people outside the app
@@ -87,8 +87,8 @@ phone, none of which has been done yet.
 
 | Build | Done when |
 | --- | --- |
-| Memory Wall made from saved photos | Saved photos can be browsed by month |
-| Photos attached to a finished plan | A hangout and its photos sit together |
+| Memory Wall made from saved photos. **Built** | Saved photos can be browsed by month |
+| Photos attached to a finished plan. **Built** | A hangout and its photos sit together |
 
 ### 5. Demo mode
 

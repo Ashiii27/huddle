@@ -219,8 +219,9 @@ function activityHref({ target }: Activity): Href {
 function RowLink({ href, children }: { href: Href; children: ReactNode }) {
   return (
     <Link href={href} asChild>
-      <Pressable accessibilityRole="link" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-        {children}
+      <Pressable accessibilityRole="link">
+        {/* Link drops its child's style function, so the layout sits inside it. */}
+        <View style={styles.row}>{children}</View>
       </Pressable>
     </Link>
   );

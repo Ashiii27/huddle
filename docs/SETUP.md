@@ -116,6 +116,7 @@ Migrations live in `supabase/migrations/` and must be applied **in filename orde
 | `20261228040000_group_personality.sql` | Nicknames, titles and the group motto; `name_member`; owners can edit only how a group looks |
 | `20261228050000_reactions.sql` | `reactions`; `react` |
 | `20261228060000_photos.sql` | The private `photos` bucket and its rules; `photos`; `add_photo`, `delete_photo`; `take_dead_photos` for the clean-up function |
+| `20261228070000_memory_wall.sql` | Kept photos and photos on plans; `keep_photo` |
 
 Either way works:
 

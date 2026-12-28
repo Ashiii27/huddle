@@ -7,9 +7,10 @@ export type Photo = {
   author: string;
   caption: string | null;
   createdAt: Date;
-  expiresAt: Date;
-  /** A private link that works for an hour. Null if the file can't be opened. */
-  url: string | null;
+  /** Null once it's kept. */
+  expiresAt: Date | null;
+  /** A private link that works for an hour, or null if the file can't be opened. The key lets phones reuse a downloaded copy. */
+  source: { uri: string; cacheKey: string } | null;
   comments: number;
   reactions: Reaction[];
 };
@@ -18,6 +19,9 @@ export type Photo = {
 export const MAX_CAPTION = 140;
 const LINK_SECONDS = 60 * 60;
 const HOUR_MS = 60 * 60 * 1000;
+/** How many photos the Memory Wall loads at a time. */
+export const WALL_PAGE = 24;
+const KEPT = 'infinity';
 
 const COLUMNS = 'id, author, path, caption, created_at, expires_at, comments (count), reactions (emoji, user_id)';
 type PhotoRow = {
@@ -30,6 +34,10 @@ type PhotoRow = {
   comments: { count: number }[];
   reactions: ReactionRow[];
 };
+
+function toSource(id: string, uri: string | null | undefined): Photo['source'] {
+  return uri ? { uri, cacheKey: id } : null;
+}
 
 async function withLinks(rows: PhotoRow[]): Promise<Photo[]> {
   if (rows.length === 0) return [];
@@ -44,14 +52,14 @@ async function withLinks(rows: PhotoRow[]): Promise<Photo[]> {
     author: row.author,
     caption: row.caption,
     createdAt: new Date(row.created_at),
-    expiresAt: new Date(row.expires_at),
-    url: urls.get(row.path) || null,
+    expiresAt: row.expires_at === KEPT ? null : new Date(row.expires_at),
+    source: toSource(row.id, urls.get(row.path)),
     comments: row.comments[0]?.count ?? 0,
     reactions: toReactions(row.reactions),
   }));
 }
 
-/** Everything from the last 24 hours, newest first. */
+/** Everything from the last 24 hours, newest first, kept or not. */
 export async function loadPhotos(groupId: string): Promise<{ people: Person[]; photos: Photo[] }> {
   const [people, { data, error }] = await Promise.all([
     loadPeople(groupId),
@@ -59,11 +67,48 @@ export async function loadPhotos(groupId: string): Promise<{ people: Person[]; p
       .from('photos')
       .select(COLUMNS)
       .eq('group_id', groupId)
+      .is('plan_id', null)
+      .gt('created_at', new Date(Date.now() - 24 * HOUR_MS).toISOString())
       .is('comments.deleted_at', null)
       .order('created_at', { ascending: false }),
   ]);
   if (error) throw error;
   return { people, photos: await withLinks(data) };
+}
+
+/** The Memory Wall, newest first. */
+export async function loadKeptPhotos(groupId: string, limit: number): Promise<{ people: Person[]; photos: Photo[] }> {
+  const [people, { data, error }] = await Promise.all([
+    loadPeople(groupId),
+    supabase
+      .from('photos')
+      .select(COLUMNS)
+      .eq('group_id', groupId)
+      .eq('expires_at', KEPT)
+      .order('created_at', { ascending: false })
+      .limit(limit),
+  ]);
+  if (error) throw error;
+  return { people, photos: await withLinks(data) };
+}
+
+/** One plan's photos, in the order they were added. */
+export async function loadPlanPhotos(planId: string): Promise<Photo[]> {
+  const { data, error } = await supabase.from('photos').select(COLUMNS).eq('plan_id', planId).order('created_at');
+  if (error) throw error;
+  return withLinks(data);
+}
+
+/** Splits photos into months, keeping their order. "December 2026". */
+export function byMonth(photos: Photo[]): { month: string; photos: Photo[] }[] {
+  const months: { month: string; photos: Photo[] }[] = [];
+  for (const photo of photos) {
+    const month = photo.createdAt.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    const last = months[months.length - 1];
+    if (last?.month === month) last.photos.push(photo);
+    else months.push({ month, photos: [photo] });
+  }
+  return months;
 }
 
 export async function loadPhoto(groupId: string, id: string): Promise<{ people: Person[]; photo: Photo | null }> {
@@ -89,21 +134,33 @@ export async function loadRecentPhotos(groupId: string): Promise<RecentPhoto[]> 
   return data.map((row) => ({ id: row.id, author: row.author, caption: row.caption, createdAt: new Date(row.created_at) }));
 }
 
-/** "23 h left", "40 min left". */
-export function timeLeft(expiresAt: Date, now: Date): string {
+/** "23 h left", "40 min left", or "Kept". */
+export function timeLeft(expiresAt: Date | null, now: Date): string {
+  if (!expiresAt) return 'Kept';
   const left = expiresAt.getTime() - now.getTime();
   return left >= HOUR_MS ? `${Math.floor(left / HOUR_MS)} h left` : `${Math.max(1, Math.ceil(left / 60_000))} min left`;
 }
 
-/** Uploads an already shrunk photo, then shows it to the group. If the second step fails, clean-photos removes the file. */
-export async function sharePhoto(input: { groupId: string; me: string; uri: string; caption: string }): Promise<void> {
+/** Uploads an already shrunk photo, then shows it to the group for 24 hours, or for good on a plan. If the second step fails, clean-photos removes the file. */
+export async function sharePhoto(input: { groupId: string; me: string; uri: string; caption: string; planId?: string }): Promise<void> {
   const file = await (await fetch(input.uri)).arrayBuffer();
   // Only has to be unique within your own folder. Privacy comes from the bucket's rules, not the name.
   const name = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12).padEnd(10, '0')}`;
   const path = `${input.groupId}/${input.me}/${name}.jpg`;
   const { error: uploadError } = await supabase.storage.from('photos').upload(path, file, { contentType: 'image/jpeg' });
   if (uploadError) throw new Error('Could not upload the photo. You can share up to 30 a day.');
-  const { error } = await supabase.rpc('add_photo', { gid: input.groupId, file: path, words: input.caption });
+  const { error } = await supabase.rpc('add_photo', {
+    gid: input.groupId,
+    file: path,
+    words: input.caption,
+    on_plan: input.planId ?? null,
+  });
+  if (error) throw error;
+}
+
+/** Puts your own photo on the Memory Wall. */
+export async function keepPhoto(id: string): Promise<void> {
+  const { error } = await supabase.rpc('keep_photo', { pid: id });
   if (error) throw error;
 }
 

@@ -24,12 +24,13 @@ Phase 1a (setup) is done. Today you can:
 - **comment** on plans and expenses, **nudge** people to answer or pay, and **share a plan to WhatsApp**,
 - see **who's around**, share a mood, and run **quick polls**,
 - give each other **nicknames and titles**, under a group banner,
-- share **photos that disappear** after 24 hours, and **react** to anything,
+- share **photos that disappear** after 24 hours, or keep them on the **Memory Wall**,
+- **react** to anything,
 - keep things worth finding again in **spaces**, topic boards with posts and comments,
 - see the member list, leave a group, and sign out.
 
 Group isolation and the invite rules are enforced by Postgres RLS and database functions, with
-349 pgTAP checks in CI. What's next is in
+370 pgTAP checks in CI. What's next is in
 [docs/ROADMAP.md](docs/ROADMAP.md), and details are in
 [docs/STATUS.md](docs/STATUS.md).
 

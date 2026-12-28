@@ -10,10 +10,11 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
 import { useGroupData } from '@/hooks/use-group-data';
-import { deletePhoto, loadPhoto, timeLeft } from '@/lib/photos';
+import { deletePhoto, keepPhoto, loadPhoto, timeLeft } from '@/lib/photos';
+import { formatDay } from '@/lib/plan-times';
 import { useSession } from '@/lib/session';
 
-/** One photo, full width, with reactions and comments. All of it disappears together. */
+/** One photo, full width, with reactions and comments. All of it disappears together, unless whoever shared it keeps it. */
 export default function PhotoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session, group, role } = useSession();
@@ -33,7 +34,7 @@ export default function PhotoScreen() {
     return (
       <Screen title="Photo">
         <ErrorText>{loadError}</ErrorText>
-        <ThemedText themeColor="textSecondary">{data ? 'This photo is gone. They last 24 hours.' : loadError ? '' : 'Loading…'}</ThemedText>
+        <ThemedText themeColor="textSecondary">{data ? 'This photo is gone. They last 24 hours unless someone keeps their own.' : loadError ? '' : 'Loading…'}</ThemedText>
       </Screen>
     );
   }
@@ -48,10 +49,10 @@ export default function PhotoScreen() {
   }
 
   return (
-    <Screen title={nameOf(photo.author)} subtitle={timeLeft(photo.expiresAt, new Date())}>
+    <Screen title={nameOf(photo.author)} subtitle={photo.expiresAt ? timeLeft(photo.expiresAt, new Date()) : formatDay(photo.createdAt)}>
       <Card>
         <Image
-          source={photo.url}
+          source={photo.source}
           style={{ width: '100%', aspectRatio: shape, borderRadius: Spacing.two }}
           contentFit="contain"
           accessibilityLabel={photo.caption ?? `Photo from ${nameOf(photo.author)}`}
@@ -60,6 +61,9 @@ export default function PhotoScreen() {
         {photo.caption ? <ThemedText>{photo.caption}</ThemedText> : null}
         <Reactions kind="photo" id={photo.id} reactions={photo.reactions} nameOf={nameOf} onChanged={reload} />
       </Card>
+      {photo.author === me && photo.expiresAt ? (
+        <Button title="Keep on the Memory Wall" variant="secondary" onPress={() => run(() => keepPhoto(id))} busy={busy} />
+      ) : null}
       <Comments kind="photo" id={photo.id} nameOf={nameOf} />
       <ErrorText>{error}</ErrorText>
       {role === 'owner' || photo.author === me ? (
