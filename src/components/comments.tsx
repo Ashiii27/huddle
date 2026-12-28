@@ -19,11 +19,11 @@ import {
 import { formatWhen } from '@/lib/plan-times';
 import { useSession } from '@/lib/session';
 
-const PLACEHOLDERS = { plan: 'Can we do 8 instead?', expense: 'What was this for?', post: 'Say something about it' };
+const PLACEHOLDERS = { plan: 'Can we do 8 instead?', expense: 'What was this for?', post: 'Say something about it', photo: 'Say something about it' };
 
 type CommentsProps = CommentTarget & { nameOf: (userId: string) => string };
 
-/** Short comments on one plan, expense or post, with replies one level deep. Not a chat. */
+/** Short comments on one plan, expense, post or photo, with replies one level deep. Not a chat. */
 export function Comments({ kind, id, nameOf }: CommentsProps) {
   const { session, group, role } = useSession();
   const load = useCallback(() => loadComments({ kind, id }), [kind, id]);

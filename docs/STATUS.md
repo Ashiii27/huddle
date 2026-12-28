@@ -39,8 +39,9 @@ builds are on hold until the owner asks for one.
 | Quick polls | Working. Vote from Home or Hangout, one vote each, closes after 1, 3 or 7 days. | `polls.tsx`, `new-poll.tsx`, `polls.ts` |
 | Spaces | Working. Up to 12 topic boards, with posts and comments. Text only for now. | `spaces-card.tsx`, `space.tsx`, `post.tsx`, `spaces.ts` |
 | Nicknames, titles, banner | Working. Any member can name any member; the owner sets the banner. | `members-card.tsx`, `group-banner.tsx`, `people.ts` |
-| Reactions | Working on posts, comments and statuses. Photos will follow. | `reactions.tsx`, `reactions.ts` |
-| Database tests | 314 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans, comments, nudges, statuses, polls, spaces, nicknames, reactions | `supabase/tests/` |
+| Reactions | Working on posts, comments, statuses and photos. | `reactions.tsx`, `reactions.ts` |
+| Photos | Working on the website. Gone after 24 hours, files deleted hourly. Phones need a new build. | `photos-card.tsx`, `photo.tsx`, `photos.ts`, `photo-files.ts`, `clean-photos` |
+| Database tests | 349 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans, comments, nudges, statuses, polls, spaces, nicknames, reactions, photos | `supabase/tests/` |
 | Android APK | Built with EAS and confirmed working on a phone by the owner | `eas.json` |
 | CI, web deploy, keep-alive | All running | `.github/workflows/` |
 
@@ -91,7 +92,7 @@ with replies, and people can be nudged to answer or pay, once a day.
 
 **Stage 2 has started:**
 
-- Done: the Hangout tab, who's around, moods, quick polls, spaces, nicknames, titles, the group banner and reactions.
+- Done: the Hangout tab, who's around, moods, quick polls, spaces, nicknames, titles, the group banner, reactions, and photos that disappear.
 - Left: group personality, disappearing photos, and reactions.
 
 Smaller jobs to fit in along the way:

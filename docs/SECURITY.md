@@ -103,6 +103,16 @@ Members can read every space in their group; there are no private ones. Posts ar
 can post as someone else. Deleting a space with posts in it is the group owner's alone, because it removes other
 people's words ([ADR 0010](adr/0010-spaces.md)).
 
+## Photos
+
+- Files are in a private bucket. You can open one only while you can see its row, so outsiders never can, and nobody can
+  after 24 hours. Links last an hour.
+- You can upload only into your own folder in your own group: JPEGs up to 2 MB, 30 a day.
+- Location and other hidden details are removed on the phone, before upload.
+- The `clean-photos` Edge Function deletes dead files every hour. It holds the project's secret key, which Supabase gives to
+  functions and never leaves the server. Anyone can call it, but it takes no input and deletes only what has expired
+  ([ADR 0013](adr/0013-photos-that-disappear.md)).
+
 ## Reactions
 
 Members see who reacted to what. Reactions go through `react`, so nobody can react as someone else, and those on a status

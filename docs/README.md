@@ -26,3 +26,4 @@ Decision records so far:
 - [ADR 0010](adr/0010-spaces.md): spaces are boards with posts, not channels with chat
 - [ADR 0011](adr/0011-group-personality.md): friends name each other, but nobody can borrow a name
 - [ADR 0012](adr/0012-reactions.md): one reaction each, from six emoji
+- [ADR 0013](adr/0013-photos-that-disappear.md): photos disappear after 24 hours, and their files really go

@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { GroupBanner } from '@/components/group-banner';
+import { PhotosCard } from '@/components/photos-card';
 import { Polls } from '@/components/polls';
 import { Screen } from '@/components/screen';
 import { SpacesCard } from '@/components/spaces-card';
@@ -21,6 +22,7 @@ export default function HangoutScreen() {
         </Pressable>
       </Link>
       <WhosAround withMoods />
+      <PhotosCard />
       <SpacesCard />
       <Polls />
     </Screen>

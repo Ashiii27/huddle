@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 export const REACTIONS = ['❤️', '😂', '🔥', '👍', '😮', '😢'];
 
 export type Reaction = { emoji: string; userId: string };
-export type ReactionTarget = { kind: 'post' | 'comment' | 'status'; id: string };
+export type ReactionTarget = { kind: 'post' | 'comment' | 'status' | 'photo'; id: string };
 export type ReactionRow = { emoji: string; user_id: string };
 
 export function toReactions(rows: ReactionRow[]): Reaction[] {

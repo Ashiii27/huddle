@@ -115,6 +115,7 @@ Migrations live in `supabase/migrations/` and must be applied **in filename orde
 | `20261228030000_spaces.sql` | `spaces`, `posts`; `create_space`, `delete_space`, `add_post`, `delete_post`; comments on posts |
 | `20261228040000_group_personality.sql` | Nicknames, titles and the group motto; `name_member`; owners can edit only how a group looks |
 | `20261228050000_reactions.sql` | `reactions`; `react` |
+| `20261228060000_photos.sql` | The private `photos` bucket and its rules; `photos`; `add_photo`, `delete_photo`; `take_dead_photos` for the clean-up function |
 
 Either way works:
 
@@ -127,7 +128,7 @@ Either way works:
 
 Check that it worked: **Database → Functions** should list `create_invite`, `preview_invite`,
 `redeem_invite` and the other functions in the table above, and
-**Table Editor** should show RLS **enabled** on all 22 tables.
+**Table Editor** should show RLS **enabled** on all 23 tables.
 
 ## 5. Configure Supabase Auth URLs
 

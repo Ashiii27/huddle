@@ -16,7 +16,7 @@ const expense = (id: string, createdBy: string, hours: number) => ({
 const payment = (id: string, paidBy: string, paidTo: string, hours: number, undoneBy: string | null = null) => ({
   id, paidBy, paidTo, amountPaise: 5000, method: 'upi' as const, createdAt: hoursAgo(hours).toISOString(), undoneBy,
 });
-const base = { plans: [], expenses: [], settlements: [], comments: [], posts: [], me: 'me', nameOf: (id: string) => id.toUpperCase(), now, limit: 4 };
+const base = { plans: [], expenses: [], settlements: [], comments: [], posts: [], photos: [], me: 'me', nameOf: (id: string) => id.toUpperCase(), now, limit: 4 };
 
 describe('recentActivity', () => {
   it('mixes plans, expenses and payments, newest first', () => {
@@ -53,6 +53,12 @@ describe('recentActivity', () => {
     const items = recentActivity({ ...base, posts: [post('dev'), post('me')] });
     expect(items).toHaveLength(1);
     expect(items[0].text).toBe(`DEV in 🌴 Trips: ${'x'.repeat(80)}…`);
+  });
+
+  it('mentions photos, with the caption if there is one', () => {
+    const photo = (id: string, caption: string | null) => ({ id, author: 'dev', caption, createdAt: hoursAgo(1) });
+    const items = recentActivity({ ...base, photos: [photo('a', null), photo('b', 'Goa!')] });
+    expect(items.map((item) => item.text)).toEqual(['DEV shared a photo', 'DEV shared a photo: Goa!']);
   });
 
   it('stops at the limit', () => {

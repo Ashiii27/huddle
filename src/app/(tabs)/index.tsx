@@ -20,6 +20,7 @@ import { formatInr } from '@/lib/money';
 import { askingMeToPay } from '@/lib/nudges';
 import { formatWhen } from '@/lib/plan-times';
 import { isVotingOpen, lastTime, type Plan } from '@/lib/plans';
+import { loadRecentPhotos } from '@/lib/photos';
 import { useSession } from '@/lib/session';
 import { loadRecentPosts } from '@/lib/spaces';
 
@@ -32,12 +33,13 @@ export default function HomeScreen() {
   const { plans, error: plansError, reload: reloadPlans } = usePlans(group?.id);
   const { nudges, error: nudgesError, reload: reloadNudges } = useNudges(group?.id);
   const { data: comments, error: commentsError, reload: reloadComments } = useGroupData(group?.id, loadRecentComments);
+  const { data: photos, error: photosError, reload: reloadPhotos } = useGroupData(group?.id, loadRecentPhotos);
   const { data: posts, error: postsError, reload: reloadPosts } = useGroupData(group?.id, loadRecentPosts);
 
   const now = new Date();
   const me = session?.user.id ?? '';
-  const error = moneyError ?? plansError ?? nudgesError ?? commentsError ?? postsError;
-  const loaded = money && plans && nudges && comments && posts;
+  const error = moneyError ?? plansError ?? nudgesError ?? commentsError ?? postsError ?? photosError;
+  const loaded = money && plans && nudges && comments && posts && photos;
   const names = new Map(money?.people.map((person) => [person.userId, person.name]));
   const net = money?.balances.find((balance) => balance.userId === me)?.netPaise ?? 0;
   const nameOf = (userId: string) => names.get(userId) ?? 'Someone';
@@ -62,6 +64,7 @@ export default function HomeScreen() {
           me,
           comments,
           posts,
+          photos,
           nameOf,
           now,
           limit: ACTIVITY_SHOWN,
@@ -74,6 +77,7 @@ export default function HomeScreen() {
     reloadNudges();
     reloadComments();
     reloadPosts();
+    reloadPhotos();
   }
 
   return (

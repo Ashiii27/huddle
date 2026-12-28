@@ -12,7 +12,7 @@ const filesIn = (folder) =>
 
 const chapters = filesIn('docs/guide').filter((path) => path.endsWith('.md'));
 const guide = chapters.map(read).join('\n');
-const sources = [...filesIn('src'), ...filesIn('supabase/migrations'), ...filesIn('supabase/tests'), ...filesIn('.github/workflows')];
+const sources = [...filesIn('src'), ...filesIn('supabase/migrations'), ...filesIn('supabase/tests'), ...filesIn('supabase/functions'), ...filesIn('.github/workflows')];
 
 describe('docs/guide', () => {
   it('quotes the code as it is now', () => {
