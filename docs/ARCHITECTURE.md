@@ -130,7 +130,7 @@ Defined in `supabase/migrations/`. Every table has RLS on.
 
 | Table | Key columns | Access rules |
 | --- | --- | --- |
-| `profiles` | `id` (= auth user), `name`, `avatar_url`, `upi_id`, `push_token` | You manage your own; you can read people who share an active group with you |
+| `profiles` | `id` (= auth user), `name`, `avatar_url` (a path in the private `avatars` bucket), `upi_id`, `push_token` | You manage your own; you can read people who share an active group with you |
 | `groups` | `id`, `name`, `emoji`, `color`, `created_by` | Members read; anyone signed in can create (and becomes owner via trigger); owners update |
 | `memberships` | `group_id`, `user_id`, `role` (owner/member), `joined_at`, `left_at` | Members read the roster; only `left_at` is writable (owners remove, members leave); inserts only via `redeem_invite` or the owner trigger |
 | `invites` | `group_id`, `code_hash`, `expires_at`, `max_uses`, `uses`, `revoked_at` | Owners read and may set `revoked_at` only; created via `create_invite` |

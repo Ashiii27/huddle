@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Avatar } from '@/components/avatar';
 import { Button, ErrorText, TextField } from '@/components/form';
 import { Reactions } from '@/components/reactions';
 import { Card } from '@/components/screen';
@@ -16,15 +17,16 @@ import {
   type Comment,
   type CommentTarget,
 } from '@/lib/comments';
+import type { Person } from '@/lib/people';
 import { formatWhen } from '@/lib/plan-times';
 import { useSession } from '@/lib/session';
 
 const PLACEHOLDERS = { plan: 'Can we do 8 instead?', expense: 'What was this for?', post: 'Say something about it', photo: 'Say something about it' };
 
-type CommentsProps = CommentTarget & { nameOf: (userId: string) => string };
+type CommentsProps = CommentTarget & { people: Person[]; nameOf: (userId: string) => string };
 
 /** Short comments on one plan, expense, post or photo, with replies one level deep. Not a chat. */
-export function Comments({ kind, id, nameOf }: CommentsProps) {
+export function Comments({ kind, id, people, nameOf }: CommentsProps) {
   const { session, group, role } = useSession();
   const load = useCallback(() => loadComments({ kind, id }), [kind, id]);
   const { data: comments, error: loadError, reload } = useGroupData(group?.id, load);
@@ -59,6 +61,7 @@ export function Comments({ kind, id, nameOf }: CommentsProps) {
     <CommentRow
       key={comment.id}
       comment={comment}
+      author={people.find((person) => person.userId === comment.author)}
       nameOf={nameOf}
       onReply={canReply ? () => setReplyTo(comment) : undefined}
       canDelete={role === 'owner' || comment.author === me}
@@ -100,6 +103,7 @@ export function Comments({ kind, id, nameOf }: CommentsProps) {
 
 type CommentRowProps = {
   comment: Comment;
+  author: Person | undefined;
   nameOf: (userId: string) => string;
   onReply?: () => void;
   canDelete: boolean;
@@ -107,7 +111,7 @@ type CommentRowProps = {
   onReacted: () => void;
 };
 
-function CommentRow({ comment, nameOf, onReply, canDelete, onDeleted, onReacted }: CommentRowProps) {
+function CommentRow({ comment, author, nameOf, onReply, canDelete, onDeleted, onReacted }: CommentRowProps) {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -132,9 +136,12 @@ function CommentRow({ comment, nameOf, onReply, canDelete, onDeleted, onReacted 
 
   return (
     <View>
-      <ThemedText type="small" themeColor="textSecondary">
-        {nameOf(comment.author)} · {formatWhen(comment.createdAt)}
-      </ThemedText>
+      <View style={styles.author}>
+        <Avatar person={author} size={24} />
+        <ThemedText type="small" themeColor="textSecondary">
+          {nameOf(comment.author)} · {formatWhen(comment.createdAt)}
+        </ThemedText>
+      </View>
       <ThemedText>{comment.body}</ThemedText>
       <Reactions kind="comment" id={comment.id} reactions={comment.reactions} nameOf={nameOf} onChanged={onReacted} />
       <View style={styles.actions}>
@@ -159,6 +166,7 @@ function TextAction({ title, onPress }: { title: string; onPress: () => void }) 
 const styles = StyleSheet.create({
   thread: { gap: Spacing.two },
   replies: { gap: Spacing.two, paddingLeft: Spacing.four },
+  author: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   actions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   textAction: { minHeight: 32, justifyContent: 'center' },
   pressed: { opacity: 0.7 },

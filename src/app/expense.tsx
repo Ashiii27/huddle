@@ -70,7 +70,7 @@ export default function ExpenseScreen() {
           </View>
         ))}
       </Card>
-      <Comments kind="expense" id={expense.id} nameOf={nameOf} />
+      <Comments kind="expense" id={expense.id} people={data?.people ?? []} nameOf={nameOf} />
       <ErrorText>{error}</ErrorText>
       {role === 'owner' || expense.createdBy === me ? (
         <Button title={confirming ? 'Tap again to delete' : 'Delete expense'} variant="danger" onPress={remove} busy={busy} />

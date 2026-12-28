@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Avatar } from '@/components/avatar';
 import { Button, ErrorText, TextField } from '@/components/form';
+import { ProfilePicture } from '@/components/profile-picture';
 import { Card } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -22,7 +24,7 @@ export function MembersCard() {
   return (
     <Card title={members.length === 1 ? '1 member' : `${members.length} members`}>
       <ThemedText type="small" themeColor="textSecondary">
-        Tap someone to give them a nickname or a title.
+        Tap someone to give them a nickname or a title, or yourself to add a picture.
       </ThemedText>
       <ErrorText>{error}</ErrorText>
       {members.map((person) => (
@@ -32,6 +34,7 @@ export function MembersCard() {
             accessibilityState={{ expanded: editing === person.userId }}
             onPress={() => setEditing(editing === person.userId ? null : person.userId)}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+            <Avatar person={person} />
             <View style={styles.grow}>
               <ThemedText>
                 {person.name}
@@ -47,6 +50,7 @@ export function MembersCard() {
               </ThemedText>
             ) : null}
           </Pressable>
+          {editing === person.userId && person.userId === session?.user.id ? <ProfilePicture person={person} onChanged={reload} /> : null}
           {editing === person.userId ? (
             <NameEditor
               groupId={group.id}
@@ -87,7 +91,7 @@ function NameEditor({ groupId, person, onSaved }: { groupId: string; person: Per
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 44 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 48 },
   grow: { flex: 1 },
   editor: { gap: Spacing.two, paddingVertical: Spacing.two },
   pressed: { opacity: 0.7 },

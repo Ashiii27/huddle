@@ -1,4 +1,4 @@
-// Deletes photo files nobody can see any more. Runs every hour from .github/workflows/clean-photos.yml.
+// Deletes files nobody can see any more, from every bucket. Runs every hour from .github/workflows/clean-photos.yml.
 //
 // It has to be a function: deleting a file properly needs the Storage API and the project's secret key,
 // and that key must never reach the app. It takes no input and only ever deletes what the database says
@@ -14,18 +14,22 @@ function secretKey(): string {
 Deno.serve(async () => {
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, secretKey());
 
-  const { data: files, error } = await supabase.rpc('take_dead_photos');
+  const { data, error } = await supabase.rpc('take_dead_files');
   if (error) {
-    console.error('Could not list dead photos', error);
-    return Response.json({ error: 'could not list photos' }, { status: 500 });
+    console.error('Could not list dead files', error);
+    return Response.json({ error: 'could not list files' }, { status: 500 });
   }
-  if (files.length > 0) {
-    const { error: removeError } = await supabase.storage.from('photos').remove(files);
+  const dead = data as { bucket: string; file: string }[];
+  let failed = false;
+  for (const bucket of new Set(dead.map((row) => row.bucket))) {
+    const files = dead.filter((row) => row.bucket === bucket).map((row) => row.file);
+    const { error: removeError } = await supabase.storage.from(bucket).remove(files);
     if (removeError) {
       // The files are still there, so the next run finds them again.
-      console.error('Could not delete photos', removeError);
-      return Response.json({ error: 'could not delete photos' }, { status: 500 });
+      console.error('Could not delete files', bucket, removeError);
+      failed = true;
     }
   }
-  return Response.json({ deleted: files.length });
+  if (failed) return Response.json({ error: 'could not delete files' }, { status: 500 });
+  return Response.json({ deleted: dead.length });
 });

@@ -61,26 +61,31 @@ someone calls its address:
 Deno.serve(async () => {
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, secretKey());
 
-  const { data: files, error } = await supabase.rpc('take_dead_photos');
+  const { data, error } = await supabase.rpc('take_dead_files');
   if (error) {
-    console.error('Could not list dead photos', error);
-    return Response.json({ error: 'could not list photos' }, { status: 500 });
+    console.error('Could not list dead files', error);
+    return Response.json({ error: 'could not list files' }, { status: 500 });
   }
-  if (files.length > 0) {
-    const { error: removeError } = await supabase.storage.from('photos').remove(files);
+  const dead = data as { bucket: string; file: string }[];
+  let failed = false;
+  for (const bucket of new Set(dead.map((row) => row.bucket))) {
+    const files = dead.filter((row) => row.bucket === bucket).map((row) => row.file);
+    const { error: removeError } = await supabase.storage.from(bucket).remove(files);
     if (removeError) {
       // The files are still there, so the next run finds them again.
-      console.error('Could not delete photos', removeError);
-      return Response.json({ error: 'could not delete photos' }, { status: 500 });
+      console.error('Could not delete files', bucket, removeError);
+      failed = true;
     }
   }
-  return Response.json({ deleted: files.length });
+  if (failed) return Response.json({ error: 'could not delete files' }, { status: 500 });
+  return Response.json({ deleted: dead.length });
 });
 ```
 
 **`secretKey`** reads the key from the server's own environment. It isn't in our code or on GitHub.
 
-What to delete is decided in the database, by **`take_dead_photos`**:
+What to delete is decided in the database. `take_dead_files` came later, when [chapter 21](21-profile-pictures.md) added more
+kinds of file. For photos it uses **`take_dead_photos`**:
 
 <!-- from: supabase/migrations/20261228060000_photos.sql -->
 ```sql
@@ -108,9 +113,9 @@ picture again** and save the drawing:
 
 <!-- from: src/lib/photo-files.ts -->
 ```ts
-export async function shrinkPhoto(uri: string): Promise<string> {
+export async function shrinkPhoto(uri: string, longestSide = LONGEST_SIDE): Promise<string> {
   // The limits apply while loading, so a huge photo never sits in memory at full size.
-  const picture = await ImageManipulator.manipulate(uri, { maxWidth: LONGEST_SIDE, maxHeight: LONGEST_SIDE }).renderAsync();
+  const picture = await ImageManipulator.manipulate(uri, { maxWidth: longestSide, maxHeight: longestSide }).renderAsync();
   const saved = await picture.saveAsync({ format: SaveFormat.JPEG, compress: 0.7 });
   return saved.uri;
 }

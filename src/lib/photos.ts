@@ -1,6 +1,7 @@
 import { loadPeople, type Person } from '@/lib/people';
 import { toReactions, type Reaction, type ReactionRow } from '@/lib/reactions';
 import { supabase } from '@/lib/supabase';
+import { newFileName, readFile } from '@/lib/uploads';
 
 export type Photo = {
   id: string;
@@ -143,10 +144,8 @@ export function timeLeft(expiresAt: Date | null, now: Date): string {
 
 /** Uploads an already shrunk photo, then shows it to the group for 24 hours, or for good on a plan. If the second step fails, clean-photos removes the file. */
 export async function sharePhoto(input: { groupId: string; me: string; uri: string; caption: string; planId?: string }): Promise<void> {
-  const file = await (await fetch(input.uri)).arrayBuffer();
-  // Only has to be unique within your own folder. Privacy comes from the bucket's rules, not the name.
-  const name = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12).padEnd(10, '0')}`;
-  const path = `${input.groupId}/${input.me}/${name}.jpg`;
+  const file = await readFile(input.uri);
+  const path = `${input.groupId}/${input.me}/${newFileName()}`;
   const { error: uploadError } = await supabase.storage.from('photos').upload(path, file, { contentType: 'image/jpeg' });
   if (uploadError) throw new Error('Could not upload the photo. You can share up to 30 a day.');
   const { error } = await supabase.rpc('add_photo', {

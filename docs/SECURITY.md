@@ -125,6 +125,12 @@ Any member can give any member a nickname, so names can't be proof of who someon
 member's name or nickname, and UPI payments always use the real name ([ADR 0011](adr/0011-group-personality.md)).
 Owners can edit a group's name, emoji, colour and motto, and no other column.
 
+## Profile pictures
+
+Private files, like photos ([ADR 0016](adr/0016-files-follow-rows.md)). You can open one only if you can read the profile that
+points to it: your own, or someone's you share a group with. A profile can only point into its owner's folder, so
+nobody can open a file by claiming it. Changed and removed pictures are deleted within a couple of hours.
+
 ## The demo
 
 It runs in memory on the visitor's device and sends nothing to the server, so there's no anonymous access to protect

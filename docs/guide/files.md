@@ -42,6 +42,8 @@ Look up a file, then open its chapter for how it works.
 | [`src/components/group-identity.tsx`](../../src/components/group-identity.tsx) | The group's emoji and colour, and their pickers | [6](06-groups-and-invites.md) |
 | [`src/components/settle-up.tsx`](../../src/components/settle-up.tsx) | Suggested payments and payment history | [8](08-settling-up.md) |
 | [`src/components/upi-id-card.tsx`](../../src/components/upi-id-card.tsx) | `UpiIdCard`: save your UPI ID | [8](08-settling-up.md) |
+| [`src/components/avatar.tsx`](../../src/components/avatar.tsx) | A person's picture or initial | [21](21-profile-pictures.md) |
+| [`src/components/profile-picture.tsx`](../../src/components/profile-picture.tsx) | Choose, change or remove your picture | [21](21-profile-pictures.md) |
 | [`src/components/comments.tsx`](../../src/components/comments.tsx) | Comments on a plan or expense | [11](11-comments-and-nudges.md) |
 | [`src/components/nudge-button.tsx`](../../src/components/nudge-button.tsx) | The one-tap reminder | [11](11-comments-and-nudges.md) |
 | [`src/components/whos-around.tsx`](../../src/components/whos-around.tsx) | Statuses, joining, and the mood picker | [12](12-statuses.md) |
@@ -97,6 +99,8 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/reactions.ts`](../../src/lib/reactions.ts) | Grouping reactions, and reacting | [16](16-reactions.md) |
 | [`src/lib/photos.ts`](../../src/lib/photos.ts) | Loading, sharing and deleting photos | [17](17-photos.md) |
 | [`src/lib/photo-files.ts`](../../src/lib/photo-files.ts) | Choosing, taking and shrinking a photo | [17](17-photos.md) |
+| [`src/lib/avatars.ts`](../../src/lib/avatars.ts) | Picture links that are remembered, and changing yours | [21](21-profile-pictures.md) |
+| [`src/lib/uploads.ts`](../../src/lib/uploads.ts) | Reading a chosen file, and naming it | [21](21-profile-pictures.md) |
 | [`src/lib/demo.ts`](../../src/lib/demo.ts) | A stand-in for the database, in memory | [19](19-demo.md) |
 | [`src/lib/demo-data.ts`](../../src/lib/demo-data.ts) | The made-up group | [19](19-demo.md) |
 | [`src/lib/haptics.ts`](../../src/lib/haptics.ts) | `successHaptic`: a small buzz when something works. Does nothing on the web | [5](05-app-shell.md) |
@@ -119,6 +123,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/__tests__/people.test.ts`](../../src/lib/__tests__/people.test.ts) | Which name is shown | [15](15-nicknames.md) |
 | [`src/lib/__tests__/reactions.test.ts`](../../src/lib/__tests__/reactions.test.ts) | Order and summary | [16](16-reactions.md) |
 | [`src/lib/__tests__/photos.test.ts`](../../src/lib/__tests__/photos.test.ts) | Time left, and months | [17](17-photos.md) |
+| [`src/lib/__tests__/avatars.test.ts`](../../src/lib/__tests__/avatars.test.ts) | When links are asked for again | [21](21-profile-pictures.md) |
 | [`src/lib/__tests__/demo.test.ts`](../../src/lib/__tests__/demo.test.ts) | The app's real loaders, running on the demo | [19](19-demo.md) |
 | [`src/lib/__tests__/guide.test.js`](../../src/lib/__tests__/guide.test.js) | Keeps this course matching the code | [Intro](README.md) |
 
@@ -149,6 +154,7 @@ Look up a file, then open its chapter for how it works.
 | [`supabase/migrations/20261228050000_reactions.sql`](../../supabase/migrations/20261228050000_reactions.sql) | Reactions | [16](16-reactions.md) |
 | [`supabase/migrations/20261228060000_photos.sql`](../../supabase/migrations/20261228060000_photos.sql) | The bucket, photos, and clean-up | [17](17-photos.md) |
 | [`supabase/migrations/20261228070000_memory_wall.sql`](../../supabase/migrations/20261228070000_memory_wall.sql) | Keeping photos, and photos on plans | [18](18-memory-wall.md) |
+| [`supabase/migrations/20261228080000_profile_pictures.sql`](../../supabase/migrations/20261228080000_profile_pictures.sql) | The picture bucket, and one clean-up for every bucket | [21](21-profile-pictures.md) |
 
 ## Database tests
 
@@ -169,6 +175,7 @@ Look up a file, then open its chapter for how it works.
 | [`supabase/tests/reactions.test.sql`](../../supabase/tests/reactions.test.sql) | One each, replacing, disappearing, isolation | [16](16-reactions.md) |
 | [`supabase/tests/photos.test.sql`](../../supabase/tests/photos.test.sql) | Uploading, sharing, expiring, clean-up, isolation | [17](17-photos.md) |
 | [`supabase/tests/memory_wall.test.sql`](../../supabase/tests/memory_wall.test.sql) | Who may keep, plans, limits, isolation | [18](18-memory-wall.md) |
+| [`supabase/tests/profile_pictures.test.sql`](../../supabase/tests/profile_pictures.test.sql) | Your own folder, who can open one, clean-up | [21](21-profile-pictures.md) |
 
 ## Server functions
 

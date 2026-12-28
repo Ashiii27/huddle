@@ -64,7 +64,7 @@ export default function PhotoScreen() {
       {photo.author === me && photo.expiresAt ? (
         <Button title="Keep on the Memory Wall" variant="secondary" onPress={() => run(() => keepPhoto(id))} busy={busy} />
       ) : null}
-      <Comments kind="photo" id={photo.id} nameOf={nameOf} />
+      <Comments kind="photo" id={photo.id} people={data?.people ?? []} nameOf={nameOf} />
       <ErrorText>{error}</ErrorText>
       {role === 'owner' || photo.author === me ? (
         <Button title={confirming ? 'Tap again to delete' : 'Delete photo'} variant="danger" onPress={remove} busy={busy} />
