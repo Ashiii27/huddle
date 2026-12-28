@@ -16,8 +16,8 @@ Huddle, and most of the group opens it on most days without being reminded.
 
 1. **Home answers one question:** what's happening with my friends?
 2. **One or two taps** for anything people do often.
-3. **Five tabs at most.** There are four today: Home, Plans, Money and Group. Group becomes
-   **Hangout**, with members and invites inside it, and Memories may become the fifth.
+3. **Five tabs at most.** There are four today: Home, Plans, Money and Hangout, with members and
+   invites inside Hangout. Memories may become the fifth.
 4. **A new feature fits an existing screen or replaces something.** Otherwise it waits.
 5. **Nobody is scored.** No follower counts, public profiles, streaks or endless feed.
 
@@ -42,7 +42,7 @@ A "Share to WhatsApp" button on plans takes longer conversations back to the gro
 
 Each stage is useful by itself and ships before the next one starts.
 
-### 1. Lighter and quicker
+### 1. Lighter and quicker (done, 28 December 2026)
 
 | Build | Done when |
 | --- | --- |
@@ -58,11 +58,11 @@ no servers, permissions, bots or public communities.
 
 | Build | Done when |
 | --- | --- |
-| Who's around: "I'm free", "up for chai" or "gaming", clearing itself after a few hours | Setting it, or joining a friend's, takes one tap |
+| Who's around: "I'm free", "up for chai" or "gaming", clearing itself after a few hours. **Built** | Setting it, or joining a friend's, takes one tap |
 | Spaces: a few topic boards such as Trips, Food or Memes, with posts and comments | A post is easy to find a week later |
 | Quick polls | Asking takes seconds and voting takes one tap |
 | Group personality: nicknames, fun titles and a group banner | Anyone can remove a title given to them |
-| Mood: an emoji and an optional few words | It shows on Home beside each friend |
+| Mood: an emoji and an optional few words. It shares one status with "who's around" ([ADR 0008](adr/0008-one-status-that-expires.md)). **Built** | It shows on Home beside each friend |
 | Photos for the group, with an optional daily prompt and no penalty for skipping | Taking and posting one takes seconds |
 | Photos disappear after 24 hours unless saved | Expired photos are deleted from storage, not only hidden |
 | Reactions on photos, posts, statuses and comments, plus comments on photos | One tap to react |

@@ -12,9 +12,9 @@ scratch is in [SETUP.md](SETUP.md).
 
 | Service | Identifier | State |
 | --- | --- | --- |
-| GitHub repo | [`Ashiii27/huddle`](https://github.com/Ashiii27/huddle), public | `main` protected by CI; 3 PRs merged |
+| GitHub repo | [`Ashiii27/huddle`](https://github.com/Ashiii27/huddle), public | `main` protected by CI; changes arrive by pull request |
 | Web demo | https://ashiii27.github.io/huddle/ | Live, deployed from `main` by GitHub Actions |
-| Supabase | project `huddle`, ref `jjvlckpylymleqbdfuvq`, Free plan, Mumbai (`ap-south-1`) | Both migrations applied |
+| Supabase | project `huddle`, ref `jjvlckpylymleqbdfuvq`, Free plan, Mumbai (`ap-south-1`) | Migrations applied through CI-checked pull requests; every file in `supabase/migrations/` on `main` is live |
 | Google Cloud | project `huddle-518217` | OAuth consent screen published ("In production"); Web OAuth client in use |
 | Email sending | Supabase built-in sender | Working, ~2 emails an hour, link only |
 | Brevo SMTP | Brevo free account | Paused: account under Brevo's compliance review |

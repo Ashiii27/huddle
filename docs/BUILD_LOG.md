@@ -28,6 +28,13 @@ made along the way and why, and every problem hit and how it was fixed. Times ar
 | 19 Dec, 22:39 to 23:05 | Google Cloud project `huddle-518217` set up: consent screen, OAuth client, Supabase provider, privacy page, branding, published. |
 | 19 Dec, 23:01 | **PR 3 merged** (Google sign-in and `/privacy`). |
 | 19 Dec, 23:15 | Owner confirms Google sign-in works on the live web demo. |
+| 19 Dec, 23:27 | **[PR 4](https://github.com/Ashiii27/huddle/pull/4) merged**: everything built so far documented. |
+| 27 Dec, 21:12 | **[PR 5](https://github.com/Ashiii27/huddle/pull/5) and [PR 6](https://github.com/Ashiii27/huddle/pull/6) merged**: ending a membership is final, and shared expenses. |
+| 27 Dec, 22:06 | **[PR 7](https://github.com/Ashiii27/huddle/pull/7) merged**: EAS set up. The first APK works on the owner's phone. |
+| 27 Dec, 22:48 | **[PR 8](https://github.com/Ashiii27/huddle/pull/8) merged**: settling up over UPI or in cash. |
+| 27 Dec, 23:05 | **[PR 9](https://github.com/Ashiii27/huddle/pull/9) merged**: the Hangout Planner. |
+| 28 Dec | The plan is rewritten as a [roadmap](ROADMAP.md): one idea from each app people love, and no chat. |
+| 28 Dec, evening | **[PR 10](https://github.com/Ashiii27/huddle/pull/10) merged**: a lighter Home, comments, nudges and WhatsApp sharing. Stage 2 started. |
 
 ## Stage 1: Planning (18 Dec)
 
@@ -250,7 +257,63 @@ Google verification review.
 
 **Result:** confirmed working on the live web demo by the owner at 23:15.
 
+## Stage 7: Shared money and the first APK, PRs [5](https://github.com/Ashiii27/huddle/pull/5) to [8](https://github.com/Ashiii27/huddle/pull/8) (27 Dec)
+
+- **Ending a membership is final.** Someone removed from a group could set `left_at` back to null on their
+  own row and walk back in. Only active memberships can be updated now, and only to end them.
+- **Expenses** ([ADR 0004](adr/0004-expense-ledger.md)): equal or custom splits in whole paise, balances as
+  a view, and deletes that keep the record.
+- **EAS and the first APK:** built in the cloud, installed from a link, and confirmed on a real phone.
+- **Settling up** ([ADR 0005](adr/0005-settlements.md)): the fewest payments that clear everyone. UPI apps
+  don't reliably report back, so paying and recording are separate steps, and either side can undo.
+
+**Bug: no UPI ID could be saved.** The check on `profiles.upi_id` used a repeat count above Postgres's
+limit, so every save failed. It went unnoticed until something used the column.
+
+## Stage 8: The Hangout Planner, [PR 9](https://github.com/Ashiii27/huddle/pull/9) (27 Dec)
+
+Offer up to 10 times and 10 places, everyone ticks what works, and one person confirms
+([ADR 0006](adr/0006-hangout-plans.md)). "Nothing works for me" is stored as an answer, so it isn't
+mistaken for silence.
+
+## Stage 9: A new roadmap, and a lighter app, [PR 10](https://github.com/Ashiii27/huddle/pull/10) (28 Dec)
+
+**The replan.** The owner wanted the best of the big social apps without their bulk. The
+[roadmap](ROADMAP.md) takes one idea from each, sets rules to keep the app light, and leaves chat to
+WhatsApp. Comments always belong to a plan, an expense or a photo.
+
+**What was built:**
+
+- Home answers "what's happening with my friends?". A plan can be answered there in two taps.
+- An expense needs only what and how much. Who paid and the split are one tap away.
+- Plans can be shared to WhatsApp, and the link survives signing in.
+- Comments with replies, and nudges limited to once a day by the database
+  ([ADR 0007](adr/0007-comments-and-nudges.md)).
+
+**Problems found by running it in a browser, none of which the unit tests could see:**
+
+1. *Sharing replaced Huddle with WhatsApp.* On the web, `Linking.openURL` navigates the current tab. The
+   web now opens a new one.
+2. *A shared link had no way back.* Opened directly, the plan was the only screen in the stack. Setting
+   `(tabs)` as the anchor puts Home underneath.
+3. *"None of these times work" was the biggest button on Home* before anything was ticked. It stays quiet
+   until a time is picked.
+
+**Checking live against local.** The first comparison of the two schemas reported a match because both
+dumps had timed out and left empty files. The check was redone by querying the catalogs, which matched
+except for Windows line endings in three functions from the first migration, pasted by hand on 19 Dec.
+
+## Stage 10: The group's own place (started 28 Dec)
+
+- The Group tab became **Hangout**. Members, invites and settings are one tap inside it.
+- **Who's around:** set "I'm free", "Up for chai" or "Gaming" in one tap from Home, and join a friend's
+  with "I'm in". Moods share the same single status ([ADR 0008](adr/0008-one-status-that-expires.md)).
+
 ## Lessons learned
+
+- **Run the app, not only its tests.** Every problem in stage 9 passed lint, types and unit tests.
+- **A comparison must prove it compared something.** Check that both sides have content before trusting
+  "no differences".
 
 - **Always pass explicit redirect URLs** to Supabase Auth when the app is served from a
   sub-path. The `Referer` fallback silently drops the path.

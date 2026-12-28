@@ -5,12 +5,14 @@ plan, and what comes next. Update this file whenever a slice lands.
 
 ## Summary
 
-Phase 1a (setup: weeks 1 and 2 of the plan) is essentially done, a little ahead of schedule.
-People can sign in with an email link or with Google, pick a name, start a group, invite
-friends with a link, and join. The database enforces group isolation and the invite rules, and
-CI proves it on every pull request. The web demo is live, and the first Android APK is built and
-working on the owner's phone. Of the Phase 1b features shared money (expenses,
-balances and settling up) and the Hangout Planner exist; notifications and demo mode don't.
+Everything a group needs to plan and pay is built. People can sign in with an email link or Google,
+start a group, invite friends, plan hangouts, split expenses, settle up, comment, and nudge each other.
+Stage 1 of the [roadmap](ROADMAP.md) is live on the website. Stage 2, the group's own place, has started
+with the Hangout tab and who's around.
+
+The database enforces group isolation and the rules around it, and CI proves it on every pull request.
+The Android APK on the owner's phone predates settling up, the planner and everything after them; new
+builds are on hold until the owner asks for one.
 
 ## What works today
 
@@ -22,18 +24,19 @@ balances and settling up) and the Hangout Planner exist; notifications and demo 
 | Onboarding guards | Working: sign in → name → start/join group → tabs | `_layout.tsx` |
 | Profile (name) | Working; Google name pre-filled | `setup.tsx` |
 | Create a group (name, emoji, colour) | Working | `welcome.tsx` |
-| Invite links: create, share, list, revoke | Working (owner only) | `(tabs)/group.tsx`, invite migration |
+| Invite links: create, share, list, revoke | Working (owner only) | `group.tsx`, invite migration |
 | Join by link with preview | Working, including links opened before sign-up | `join.tsx`, `pending-link.ts` |
-| Leave group, sign out | Working | `(tabs)/group.tsx` |
-| Home tab | Quick actions, plans to answer in place, what you owe or are owed, the next plan, and what friends did lately | `(tabs)/index.tsx` |
+| Leave group, sign out | Working | `group.tsx` |
+| Home tab | Quick actions, who's around, plans to answer in place, what you owe or are owed, the next plan, and what friends did lately | `(tabs)/index.tsx` |
 | Money tab | Add an expense (equal or custom split), see balances, delete an expense. | `(tabs)/money.tsx`, `add-expense.tsx`, `expense.tsx`, `expenses.ts` |
 | Settling up | Fewest payments, UPI link with the amount filled in, record as UPI or cash, undo. Not yet tried with real UPI apps. | `settle-up.tsx`, `settlements.ts` |
-| UPI ID | Add, change or remove it in the Group tab | `upi-id-card.tsx` |
+| UPI ID | Add, change or remove it in the group screen, from the Hangout tab | `upi-id-card.tsx` |
 | Hangout Planner | Offer times and places, tick what works, optional deadline, confirm or cancel, share to WhatsApp. No notifications yet, so new plans only show on Home. | `(tabs)/plans.tsx`, `new-plan.tsx`, `plan.tsx`, `plans.ts` |
 | Money helpers | Built and unit-tested (paise, rupee input, equal split, debt simplification, UPI links) | `src/lib/money.ts` |
 | Privacy page | Live at `/huddle/privacy` | `privacy.tsx` |
 | Comments and nudges | Working. Only show inside the app until notifications exist. | `comments.tsx`, `nudge-button.tsx`, `comments.ts`, `nudges.ts` |
-| Database tests | 181 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans, comments, nudges | `supabase/tests/` |
+| Hangout tab, who's around and moods | Working. One status each, joinable or a mood, that expires by itself. | `(tabs)/hangout.tsx`, `whos-around.tsx`, `statuses.ts` |
+| Database tests | 212 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans, comments, nudges, statuses | `supabase/tests/` |
 | Android APK | Built with EAS and confirmed working on a phone by the owner | `eas.json` |
 | CI, web deploy, keep-alive | All running | `.github/workflows/` |
 
@@ -82,7 +85,10 @@ measures against the old 16-week plan and is kept as a record.
 needs only what and how much, and plans can be shared to WhatsApp. Plans and expenses have comments
 with replies, and people can be nudged to answer or pay, once a day.
 
-**Next is stage 2**, the group's own place.
+**Stage 2 has started:**
+
+- Done: the Hangout tab, who's around, and moods.
+- Left: spaces, quick polls, group personality, disappearing photos, and reactions.
 
 Smaller jobs to fit in along the way:
 
