@@ -1,0 +1,85 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Comments } from '@/components/comments';
+import { Button, ErrorText } from '@/components/form';
+import { Card, Screen } from '@/components/screen';
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useGroupData } from '@/hooks/use-group-data';
+import { deleteExpense, loadExpense } from '@/lib/expenses';
+import { formatInr } from '@/lib/money';
+import { formatDay } from '@/lib/plan-times';
+import { useSession } from '@/lib/session';
+
+/** One expense: who shares it, comments, and a delete button for people allowed to. */
+export default function ExpenseScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { session, group, role } = useSession();
+  const load = useCallback((groupId: string) => loadExpense(groupId, id), [id]);
+  const { data, error: loadError, reload } = useGroupData(group?.id, load);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const me = session?.user.id;
+  const names = new Map(data?.people.map((person) => [person.userId, person.name]));
+  const nameOf = (userId: string) => (userId === me ? 'You' : (names.get(userId) ?? 'Someone'));
+  const expense = data?.expense;
+
+  if (!expense) {
+    return (
+      <Screen title="Expense">
+        <ErrorText>{loadError}</ErrorText>
+        {loadError ? (
+          <Button title="Try again" variant="secondary" onPress={reload} />
+        ) : (
+          <ThemedText themeColor="textSecondary">{data ? 'This expense was deleted.' : 'Loading…'}</ThemedText>
+        )}
+      </Screen>
+    );
+  }
+
+  async function remove() {
+    if (!confirming) return setConfirming(true);
+    setBusy(true);
+    setError(null);
+    try {
+      await deleteExpense(id);
+    } catch (deleteError) {
+      setError((deleteError as { message?: string }).message ?? 'Could not delete the expense.');
+      setBusy(false);
+      return;
+    }
+    if (router.canGoBack()) router.back();
+    else router.replace('/money');
+  }
+
+  return (
+    <Screen title={expense.description} subtitle={`${nameOf(expense.paidBy)} paid · ${formatDay(new Date(expense.createdAt))}`}>
+      <Card title={formatInr(expense.amountPaise)}>
+        {expense.shares.map((share) => (
+          <View key={share.userId} style={styles.row}>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.grow}>
+              {nameOf(share.userId)}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {formatInr(share.sharePaise)}
+            </ThemedText>
+          </View>
+        ))}
+      </Card>
+      <Comments kind="expense" id={expense.id} nameOf={nameOf} />
+      <ErrorText>{error}</ErrorText>
+      {role === 'owner' || expense.createdBy === me ? (
+        <Button title={confirming ? 'Tap again to delete' : 'Delete expense'} variant="danger" onPress={remove} busy={busy} />
+      ) : null}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  grow: { flex: 1 },
+});

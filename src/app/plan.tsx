@@ -1,15 +1,22 @@
+import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
+import { Comments } from '@/components/comments';
 import { Button, Choice, ErrorText } from '@/components/form';
+import { NudgeButton } from '@/components/nudge-button';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useAnswer } from '@/hooks/use-answer';
+import { useNudges } from '@/hooks/use-nudges';
 import { usePlans } from '@/hooks/use-plans';
 import { successHaptic } from '@/lib/haptics';
+import { nudgeAboutPlan, nudgedAboutPlan } from '@/lib/nudges';
+import { planMessage, whatsAppUrl } from '@/lib/plan-share';
 import { bestOption, formatWhen } from '@/lib/plan-times';
-import { answerPlan, cancelPlan, confirmPlan, isVotingOpen, lastTime, type Plan } from '@/lib/plans';
+import { cancelPlan, confirmPlan, isVotingOpen, lastTime, type Plan } from '@/lib/plans';
 import { useSession } from '@/lib/session';
 
 type Shared = { plan: Plan; me: string; nameOf: (userId: string) => string; onChanged: () => void };
@@ -19,6 +26,7 @@ export default function PlanScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session, group, role } = useSession();
   const { people, plans, error, reload } = usePlans(group?.id);
+  const { nudges, reload: reloadNudges } = useNudges(group?.id);
 
   const me = session?.user.id ?? '';
   const plan = plans?.find((candidate) => candidate.id === id);
@@ -69,14 +77,24 @@ export default function PlanScreen() {
           </ThemedText>
           <Answers {...shared} open={open} />
           <Card title={waiting.length === 0 ? 'Everyone has answered' : 'Waiting for'}>
-            {waiting.length > 0 ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                {waiting.map((person) => nameOf(person.userId)).join(', ')}
-              </ThemedText>
-            ) : null}
+            {waiting.map(({ userId }) => (
+              <View key={userId} style={styles.waiting}>
+                <ThemedText style={styles.grow}>{nameOf(userId)}</ThemedText>
+                {open && userId !== me ? (
+                  <NudgeButton
+                    name={nameOf(userId)}
+                    nudged={nudgedAboutPlan(nudges ?? [], plan.id, userId, now)}
+                    onNudge={() => nudgeAboutPlan(plan.id, userId)}
+                    onDone={reloadNudges}
+                  />
+                ) : null}
+              </View>
+            ))}
           </Card>
         </>
       )}
+      {upcoming ? <ShareToWhatsApp plan={plan} /> : null}
+      <Comments kind="plan" id={plan.id} nameOf={nameOf} />
       {canManage ? <Manage {...shared} /> : null}
     </Screen>
   );
@@ -85,30 +103,7 @@ export default function PlanScreen() {
 /** The options with everyone's votes. While voting is open, tick what works for you. */
 function Answers({ plan, me, nameOf, onChanged, open }: Shared & { open: boolean }) {
   const { group } = useSession();
-  const answered = plan.answered.includes(me);
-  const saved = [...plan.times, ...plan.places].filter((option) => option.voters.includes(me)).map((option) => option.id);
-  const [draft, setDraft] = useState<string[] | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const picked = draft ?? saved;
-  const noTimes = !plan.times.some((time) => picked.includes(time.id));
-  const changed = !answered || picked.length !== saved.length || picked.some((id) => !saved.includes(id));
-
-  const toggle = (id: string) => setDraft(picked.includes(id) ? picked.filter((other) => other !== id) : [...picked, id]);
-
-  async function save() {
-    setBusy(true);
-    setError(null);
-    try {
-      await answerPlan(plan.id, picked);
-      successHaptic();
-      onChanged();
-    } catch (saveError) {
-      setError((saveError as { message?: string }).message ?? 'Could not save your answer.');
-    }
-    setBusy(false);
-  }
+  const { picked, toggle, save, busy, error, changed, buttonTitle } = useAnswer(plan, me, onChanged);
 
   const bestTime = bestOption(plan.times)?.id;
   const bestPlace = bestOption(plan.places)?.id;
@@ -139,13 +134,37 @@ function Answers({ plan, me, nameOf, onChanged, open }: Shared & { open: boolean
       <ErrorText>{error}</ErrorText>
       {open ? (
         <Button
-          title={!changed ? 'Answer saved' : noTimes ? 'None of these times work' : answered ? 'Update my answer' : 'Send my answer'}
+          title={buttonTitle}
           onPress={save}
           busy={busy}
           disabled={!changed}
           color={group?.color}
         />
       ) : null}
+    </>
+  );
+}
+
+/** Takes the plan back to the group chat, with the message already written. */
+function ShareToWhatsApp({ plan }: { plan: Plan }) {
+  const [error, setError] = useState<string | null>(null);
+
+  async function share() {
+    setError(null);
+    try {
+      const url = whatsAppUrl(planMessage(plan, new Date()));
+      // On the web, openURL would replace Huddle in this tab.
+      if (Platform.OS === 'web') window.open(url, '_blank', 'noopener');
+      else await Linking.openURL(url);
+    } catch {
+      setError('Could not open WhatsApp.');
+    }
+  }
+
+  return (
+    <>
+      <Button title="Share to WhatsApp" variant="secondary" onPress={share} />
+      <ErrorText>{error}</ErrorText>
     </>
   );
 }
@@ -232,5 +251,7 @@ function Manage({ plan, onChanged }: Shared) {
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  waiting: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.two },
+  grow: { flex: 1 },
   option: { gap: Spacing.one, alignItems: 'flex-start' },
 });

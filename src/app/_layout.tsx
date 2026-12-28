@@ -5,9 +5,13 @@ import { ActivityIndicator, Platform, StyleSheet, View, useColorScheme } from 'r
 
 import { linkErrorFromUrl, tokensFromUrl } from '@/lib/auth-links';
 import { parseInviteCode } from '@/lib/invites';
-import { savePendingInvite, takePendingInvite } from '@/lib/pending-invite';
+import { savePending, takePending } from '@/lib/pending-link';
+import { planIdFromUrl } from '@/lib/plan-share';
 import { SessionProvider, useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
+
+// Opening a shared plan link directly still leaves Home underneath, so there's a way back.
+export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -27,6 +31,7 @@ export default function RootLayout() {
 function RootNavigator() {
   const { ready, session, profile, group } = useSession();
   usePendingInvite(ready, !!session && !!profile);
+  usePendingPlan(ready, !!session && !!profile && !!group);
   useSignInLink();
 
   if (!ready) {
@@ -55,6 +60,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="add-expense" options={{ presentation: 'modal', headerShown: true, title: 'Add expense' }} />
         <Stack.Screen name="new-plan" options={{ presentation: 'modal', headerShown: true, title: 'New plan' }} />
+        <Stack.Screen name="expense" options={{ headerShown: true, title: 'Expense' }} />
         <Stack.Screen name="plan" options={{ headerShown: true, title: 'Plan' }} />
       </Stack.Protected>
       <Stack.Protected redirectTo={home} guard={!!session && !!profile}>
@@ -77,17 +83,37 @@ function usePendingInvite(ready: boolean, onboarded: boolean) {
     if (!ready || onboarded) return;
     if (!url || !/\/join(\?|$)/.test(url.split('#')[0])) return;
     const code = parseInviteCode(url);
-    if (code) savePendingInvite(code).catch(() => {});
+    if (code) savePending('invite', code).catch(() => {});
   }, [url, ready, onboarded]);
 
   useEffect(() => {
     if (!onboarded) return;
-    takePendingInvite()
+    takePending('invite')
       .then((code) => {
         if (code) router.push({ pathname: '/join', params: { code } });
       })
       .catch(() => {});
   }, [onboarded]);
+}
+
+/** A shared plan link can also arrive early. Open the plan once the person is in a group. */
+function usePendingPlan(ready: boolean, inGroup: boolean) {
+  const url = Linking.useLinkingURL();
+
+  useEffect(() => {
+    if (!ready || inGroup || !url) return;
+    const id = planIdFromUrl(url);
+    if (id) savePending('plan', id).catch(() => {});
+  }, [url, ready, inGroup]);
+
+  useEffect(() => {
+    if (!inGroup) return;
+    takePending('plan')
+      .then((id) => {
+        if (id) router.push({ pathname: '/plan', params: { id } });
+      })
+      .catch(() => {});
+  }, [inGroup]);
 }
 
 /**

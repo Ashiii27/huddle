@@ -21,10 +21,12 @@ Phase 1a (setup) is done. Today you can:
 - **add shared expenses** with equal or custom splits and see who owes what,
 - **plan a hangout**: offer times and places, let everyone tick what works, then confirm one,
 - **settle up** over UPI or in cash with the fewest payments, and undo a payment that never arrived,
+- **comment** on plans and expenses, **nudge** people to answer or pay, and **share a plan to WhatsApp**,
 - see the member list, leave a group, and sign out.
 
 Group isolation and the invite rules are enforced by Postgres RLS and database functions, with
-136 pgTAP checks in CI. Notifications and the demo mode come next. Details in
+181 pgTAP checks in CI. What's next is in
+[docs/ROADMAP.md](docs/ROADMAP.md), and details are in
 [docs/STATUS.md](docs/STATUS.md).
 
 ## Documentation
@@ -32,6 +34,7 @@ Group isolation and the invite rules are enforced by Postgres RLS and database f
 | Doc | What's in it |
 | --- | --- |
 | [docs/STATUS.md](docs/STATUS.md) | What works, open items, next steps |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | What gets built next, in what order, and what's left out |
 | [docs/SETUP.md](docs/SETUP.md) | Full setup from scratch: local app, Supabase, GitHub Pages, Google sign-in, SMTP, troubleshooting |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | What each live dashboard is set to (no secrets) |
 | [docs/BUILD_LOG.md](docs/BUILD_LOG.md) | How it was built: stages, decisions and why, issues and fixes |
@@ -51,12 +54,16 @@ Group isolation and the invite rules are enforced by Postgres RLS and database f
 
 ## Roadmap
 
-| Phase | Scope |
+| Stage | Scope |
 | --- | --- |
-| 1. MVP | ✅ Auth, groups, invites · ✅ Hangout Planner, Shared Money · ⏳ notifications, demo mode |
-| 2. Social | Decide-For-Us lists, presence, mood status, first widgets, native extras |
-| 3. Memories | Memory Wall, Music tab (now playing + "Listen too" in YT Music), more widgets |
-| 4. Optional | Multiple groups, export, offline, iOS |
+| Foundation | ✅ Auth, groups, invites, Hangout Planner, Shared Money |
+| 1. Lighter and quicker | ✅ Tidier Home, quick answers, WhatsApp sharing, comments, nudges |
+| 2. The group's own place | ⏳ Who's around, spaces, polls, moods, disappearing photos, reactions |
+| 3. Beyond the app | Notifications, photo widget, music sharing and widget (needs a new APK) |
+| 4. Memories | Memory Wall, photos on past hangouts |
+| 5. Demo mode | "Try demo" without an account |
+
+The full plan, including what's left to WhatsApp on purpose, is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Getting started
 

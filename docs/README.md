@@ -3,6 +3,7 @@
 | Document | Read it when you want to know... |
 | --- | --- |
 | [STATUS.md](STATUS.md) | What works today, what's left open, and what's next |
+| [ROADMAP.md](ROADMAP.md) | What gets built next, in what order, and what's left out on purpose |
 | [SETUP.md](SETUP.md) | How to set the whole stack up from scratch: local app, Supabase, GitHub Pages, Google sign-in, SMTP, plus troubleshooting |
 | [CONFIGURATION.md](CONFIGURATION.md) | What every live dashboard (GitHub, Supabase, Google Cloud, Brevo) is set to right now, without secrets |
 | [BUILD_LOG.md](BUILD_LOG.md) | The history: each stage of work, the decisions and why, every issue hit and how it was fixed |

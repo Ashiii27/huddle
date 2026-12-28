@@ -3,19 +3,23 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorText } from '@/components/form';
+import { NudgeButton } from '@/components/nudge-button';
 import { Card } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import type { GroupMoney } from '@/lib/expenses';
 import { successHaptic } from '@/lib/haptics';
 import { buildUpiLink, formatInr, isUpiId, simplifyDebts, type Payment } from '@/lib/money';
+import { nudgedToPay, nudgeToPay, type Nudge } from '@/lib/nudges';
 import { useSession } from '@/lib/session';
 import { createSettlement, undoSettlement, type PaymentMethod, type Settlement } from '@/lib/settlements';
 
 type Shared = { me: string; nameOf: (userId: string) => string; onChanged: () => void };
 
+type SettleUpProps = Shared & { money: GroupMoney; nudges: Nudge[]; onNudged: () => void };
+
 /** The fewest payments that clear every balance. You can act on the ones you're part of. */
-export function SettleUpCard({ money, me, nameOf, onChanged }: Shared & { money: GroupMoney }) {
+export function SettleUpCard({ money, nudges, me, nameOf, onChanged, onNudged }: SettleUpProps) {
   const payments = simplifyDebts(money.balances);
   if (payments.length === 0) return null;
   const isMine = (payment: Payment) => payment.from === me || payment.to === me;
@@ -31,6 +35,8 @@ export function SettleUpCard({ money, me, nameOf, onChanged }: Shared & { money:
           me={me}
           nameOf={nameOf}
           onChanged={onChanged}
+          nudged={nudgedToPay(nudges, me, payment.from, new Date())}
+          onNudged={onNudged}
         />
       ))}
       {payments
@@ -49,11 +55,13 @@ export function SettleUpCard({ money, me, nameOf, onChanged }: Shared & { money:
   );
 }
 
+type MyPaymentProps = Shared & { payment: Payment; upiId: string | null; nudged: boolean; onNudged: () => void };
+
 /**
  * One payment to or from you. UPI apps don't report back whether a payment went through, so
  * paying and recording it are separate steps.
  */
-function MyPayment({ payment, upiId, me, nameOf, onChanged }: Shared & { payment: Payment; upiId: string | null }) {
+function MyPayment({ payment, upiId, me, nameOf, onChanged, nudged, onNudged }: MyPaymentProps) {
   const { group } = useSession();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<PaymentMethod | null>(null);
@@ -107,6 +115,9 @@ function MyPayment({ payment, upiId, me, nameOf, onChanged }: Shared & { payment
           {formatInr(payment.amountPaise)} {open ? '⌃' : '›'}
         </ThemedText>
       </Pressable>
+      {!paying && group ? (
+        <NudgeButton name={other} nudged={nudged} onNudge={() => nudgeToPay(group.id, payment.from)} onDone={onNudged} />
+      ) : null}
       {open ? (
         <>
           {paying && upiId && isUpiId(upiId) ? (

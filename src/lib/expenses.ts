@@ -40,13 +40,48 @@ export async function loadPeople(groupId: string): Promise<Person[]> {
   }));
 }
 
+const EXPENSE_COLUMNS =
+  'id, description, amount_paise, paid_by, created_by, created_at, expense_shares (user_id, share_paise)';
+
+type ExpenseRow = {
+  id: string;
+  description: string;
+  amount_paise: number;
+  paid_by: string;
+  created_by: string;
+  created_at: string;
+  expense_shares: { user_id: string; share_paise: number }[];
+};
+
+function toExpense(row: ExpenseRow): Expense {
+  return {
+    id: row.id,
+    description: row.description,
+    amountPaise: row.amount_paise,
+    paidBy: row.paid_by,
+    createdBy: row.created_by,
+    createdAt: row.created_at,
+    shares: row.expense_shares.map((share) => ({ userId: share.user_id, sharePaise: share.share_paise })),
+  };
+}
+
+/** One expense however old it is, or null if it was deleted. */
+export async function loadExpense(groupId: string, id: string): Promise<{ people: Person[]; expense: Expense | null }> {
+  const [people, { data, error }] = await Promise.all([
+    loadPeople(groupId),
+    supabase.from('expenses').select(EXPENSE_COLUMNS).eq('group_id', groupId).eq('id', id).is('deleted_at', null).maybeSingle(),
+  ]);
+  if (error) throw error;
+  return { people, expense: data ? toExpense(data) : null };
+}
+
 export async function loadGroupMoney(groupId: string): Promise<GroupMoney> {
   const [people, balances, expenses, settlements] = await Promise.all([
     loadPeople(groupId),
     supabase.from('group_balances').select('user_id, net_paise').eq('group_id', groupId),
     supabase
       .from('expenses')
-      .select('id, description, amount_paise, paid_by, created_by, created_at, expense_shares (user_id, share_paise)')
+      .select(EXPENSE_COLUMNS)
       .eq('group_id', groupId)
       .is('deleted_at', null)
       .order('created_at', { ascending: false })
@@ -60,15 +95,7 @@ export async function loadGroupMoney(groupId: string): Promise<GroupMoney> {
     people,
     settlements,
     balances: balances.data.map((row) => ({ userId: row.user_id, netPaise: row.net_paise })),
-    expenses: expenses.data.map((row) => ({
-      id: row.id,
-      description: row.description,
-      amountPaise: row.amount_paise,
-      paidBy: row.paid_by,
-      createdBy: row.created_by,
-      createdAt: row.created_at,
-      shares: row.expense_shares.map((share) => ({ userId: share.user_id, sharePaise: share.share_paise })),
-    })),
+    expenses: expenses.data.map(toExpense),
   };
 }
 

@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
+import { useContext, type ReactNode } from 'react';
+import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -14,14 +15,18 @@ type ScreenProps = {
 
 /** Shared page shell: safe area, max width on web, title and subtitle. */
 export function Screen({ title, subtitle, children }: ScreenProps) {
+  // Android draws edge to edge, so nothing moves out of the keyboard's way by itself.
+  const headerHeight = useContext(HeaderHeightContext) ?? 0;
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ThemedText type="subtitle">{title}</ThemedText>
-          {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
-          {children}
-        </ScrollView>
+        <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={headerHeight} style={styles.keyboard}>
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            <ThemedText type="subtitle">{title}</ThemedText>
+            {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
+            {children}
+          </ScrollView>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </ThemedView>
   );
@@ -39,6 +44,7 @@ export function Card({ title, children }: { title: string; children?: ReactNode 
 
 const styles = StyleSheet.create({
   container: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
+  keyboard: { flex: 1 },
   safeArea: { flex: 1, maxWidth: MaxContentWidth },
   content: {
     gap: Spacing.three,

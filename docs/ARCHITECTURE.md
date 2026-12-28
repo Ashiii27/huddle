@@ -117,7 +117,7 @@ flowchart LR
 
 - A blocked route redirects to the current step (`redirectTo={home}`), so nobody can deep-link
   past a step and the public `/privacy` page never becomes the fallback.
-- An invite link opened before sign-in is saved (`src/lib/pending-invite.ts`) and reopened
+- An invite link opened before sign-in is saved (`src/lib/pending-link.ts`) and reopened
   once the person has a profile.
 - The database enforces the real rules either way; the guards are UX.
 
@@ -138,6 +138,8 @@ Defined in `supabase/migrations/`. Every table has RLS on.
 | `plans` | `group_id`, `title`, `created_by`, `votes_close_at`, `confirmed_time`, `confirmed_place`, `cancelled_at` | Members read; written only through the plan functions |
 | `plan_options` | `plan_id`, `group_id`, `starts_at` or `place` | Members read; written only through `create_plan` |
 | `plan_answers`, `plan_votes` | Who has answered, and which options they ticked | Members read; written only through `answer_plan` |
+| `comments` | `group_id`, `plan_id` or `expense_id`, `parent_id`, `author`, `body`, `deleted_at` | Members read; written only through `add_comment` and `delete_comment` |
+| `nudges` | `group_id`, `plan_id` (null: about money), `from_user`, `to_user` | Members read plan nudges; only the two people read money ones; written only through `nudge_about_plan` and `nudge_to_pay` |
 | `group_balances` (view) | `group_id`, `user_id`, `net_paise` | Runs with the caller's RLS (`security_invoker`); positive means owed money |
 
 Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_uses, valid_days)`,

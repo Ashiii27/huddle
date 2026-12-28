@@ -7,6 +7,7 @@ export type Plan = {
   id: string;
   title: string;
   createdBy: string;
+  createdAt: Date;
   votesCloseAt: Date | null;
   /** Earliest first. */
   times: TimeOption[];
@@ -28,7 +29,7 @@ export async function loadGroupPlans(groupId: string): Promise<GroupPlans> {
       .from('plans')
       .select(
         // plans and plan_options are linked three ways, so the one to follow has to be named.
-        `id, title, created_by, votes_close_at, confirmed_time, confirmed_place,
+        `id, title, created_by, created_at, votes_close_at, confirmed_time, confirmed_place,
          plan_answers (user_id),
          plan_options!plan_options_plan_id_group_id_fkey (id, starts_at, place, plan_votes (user_id))`,
       )
@@ -56,6 +57,7 @@ export async function loadGroupPlans(groupId: string): Promise<GroupPlans> {
       id: row.id,
       title: row.title,
       createdBy: row.created_by,
+      createdAt: new Date(row.created_at),
       votesCloseAt: row.votes_close_at ? new Date(row.votes_close_at) : null,
       times,
       places,
