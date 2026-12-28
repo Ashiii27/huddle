@@ -50,7 +50,7 @@ export default function PostScreen() {
         <ThemedText selectable>{post.body}</ThemedText>
         <Reactions kind="post" id={post.id} reactions={post.reactions} nameOf={nameOf} onChanged={reload} />
       </Card>
-      <Comments kind="post" id={post.id} nameOf={nameOf} />
+      <Comments kind="post" id={post.id} people={data?.people ?? []} nameOf={nameOf} />
       <ErrorText>{error}</ErrorText>
       {role === 'owner' || post.author === me ? (
         <Button title={confirming ? 'Tap again to delete' : 'Delete post'} variant="danger" onPress={remove} busy={busy} />

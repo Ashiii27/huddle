@@ -8,7 +8,7 @@ import { undoSettlement } from '../settlements';
 
 let mockClient: ReturnType<typeof createDemoClient>;
 jest.mock('@/lib/supabase', () => ({
-  supabase: { from: (table: string) => mockClient.from(table), rpc: (name: string, args: object) => mockClient.rpc(name, args) },
+  supabase: { from: (table: string) => mockClient.from(table), rpc: (name: string, args: object) => mockClient.rpc(name, args), get storage() { return mockClient.storage; } },
 }));
 
 const nameOf = (id: string) => (id === 'me' ? 'You' : id);

@@ -29,3 +29,4 @@ Decision records so far:
 - [ADR 0013](adr/0013-photos-that-disappear.md): photos disappear after 24 hours, and their files really go
 - [ADR 0014](adr/0014-memory-wall.md): you keep your own photos, and plans keep theirs
 - [ADR 0015](adr/0015-demo-in-memory.md): the demo runs on the visitor's device
+- [ADR 0016](adr/0016-files-follow-rows.md): a file is as visible as the row that points to it

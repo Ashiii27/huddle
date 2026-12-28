@@ -109,7 +109,7 @@ stage.
 - Reliable sign-in emails (Google sign-in covers this for now).
 - Receipt photos.
 - A history of money changes. **Built**
-- Profile pictures, which will matter more from stage 2.
+- Profile pictures. **Built**
 - Applying database changes automatically, and choosing a license.
 
 ## Things to watch

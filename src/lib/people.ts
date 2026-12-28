@@ -1,3 +1,4 @@
+import { loadAvatars, type Picture } from '@/lib/avatars';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -11,6 +12,8 @@ export type Person = {
   title: string | null;
   role: 'owner' | 'member';
   upiId: string | null;
+  /** Null shows their initial instead. */
+  avatar: Picture | null;
   active: boolean;
 };
 
@@ -21,10 +24,10 @@ export const MAX_GROUP_NAME = 60;
 export const MAX_MOTTO = 80;
 
 type MemberRow = { user_id: string; role: 'owner' | 'member'; left_at: string | null; nickname: string | null; title: string | null };
-type ProfileRow = { id: string; name: string; upi_id: string | null };
+type ProfileRow = { id: string; name: string; upi_id: string | null; avatar_url?: string | null };
 
 /** Joins members to their profiles, and picks the name to show. */
-export function toPeople(rows: MemberRow[], profiles: ProfileRow[]): Person[] {
+export function toPeople(rows: MemberRow[], profiles: ProfileRow[], pictures = new Map<string, Picture>()): Person[] {
   const byId = new Map(profiles.map((profile) => [profile.id, profile]));
   return rows.map((row) => {
     const profile = byId.get(row.user_id);
@@ -38,6 +41,7 @@ export function toPeople(rows: MemberRow[], profiles: ProfileRow[]): Person[] {
       title: active ? row.title : null,
       role: row.role,
       upiId: profile?.upi_id ?? null,
+      avatar: (active && profile?.avatar_url && pictures.get(profile.avatar_url)) || null,
       active,
     };
   });
@@ -52,9 +56,10 @@ export async function loadPeople(groupId: string): Promise<Person[]> {
   if (error) throw error;
 
   const ids = rows.map((row) => row.user_id as string);
-  const { data: profiles, error: profilesError } = await supabase.from('profiles').select('id, name, upi_id').in('id', ids);
+  const { data: profiles, error: profilesError } = await supabase.from('profiles').select('id, name, upi_id, avatar_url').in('id', ids);
   if (profilesError) throw profilesError;
-  return toPeople(rows as MemberRow[], profiles);
+  const paths = (profiles as ProfileRow[]).flatMap((profile) => profile.avatar_url ?? []);
+  return toPeople(rows as MemberRow[], profiles, await loadAvatars(paths));
 }
 
 /** Gives someone a nickname and title. Blank removes them. */

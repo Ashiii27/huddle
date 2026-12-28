@@ -36,9 +36,9 @@ export function demoTables(now: Date): Tables {
   return {
     profiles: [
       { id: DEMO_USER, name: 'Guest', avatar_url: null, upi_id: 'guest@okdemo' },
-      { id: ASHA, name: 'Asha', avatar_url: null, upi_id: 'asha@okdemo' },
+      { id: ASHA, name: 'Asha', avatar_url: picture('#9B51E0', '#F2C94C', '#FFFFFF'), upi_id: 'asha@okdemo' },
       { id: DEV, name: 'Dev', avatar_url: null, upi_id: null },
-      { id: RAVI, name: 'Ravi', avatar_url: null, upi_id: 'ravi@okdemo' },
+      { id: RAVI, name: 'Ravi', avatar_url: picture('#27AE60', '#1F3A5F', '#F2994A'), upi_id: 'ravi@okdemo' },
       { id: MEERA, name: 'Meera', avatar_url: null, upi_id: null },
     ],
     groups: [{ id: GROUP, name: 'Chai & Chaos', emoji: '☕', color: '#F2994A', motto: 'Five plans, one happens', created_by: DEMO_USER }],

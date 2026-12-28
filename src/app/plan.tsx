@@ -96,7 +96,7 @@ export default function PlanScreen() {
       )}
       {upcoming ? <ShareToWhatsApp plan={plan} /> : null}
       {plan.confirmedTime && !upcoming ? <PlanPhotos planId={plan.id} nameOf={nameOf} /> : null}
-      <Comments kind="plan" id={plan.id} nameOf={nameOf} />
+      <Comments kind="plan" id={plan.id} people={people ?? []} nameOf={nameOf} />
       {canManage ? <Manage {...shared} /> : null}
     </Screen>
   );

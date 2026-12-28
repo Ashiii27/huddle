@@ -36,6 +36,7 @@ To run the app while you read, follow [SETUP.md](../SETUP.md).
 | 18 | [The Memory Wall](18-memory-wall.md) | Adding a feature by changing one value |
 | 19 | [The demo](19-demo.md) | Swapping out one part because everything goes through it |
 | 20 | [Money history](20-money-history.md) | Building a feature from data you already have |
+| 21 | [Profile pictures](21-profile-pictures.md) | Reusing a rule, and remembering answers |
 | Last | [Testing and shipping](90-testing-and-shipping.md) | Proving it works, and releasing in the right order |
 
 ## Words you'll meet

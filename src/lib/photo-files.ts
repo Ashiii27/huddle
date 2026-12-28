@@ -22,9 +22,9 @@ export async function takePhoto(): Promise<string | null> {
  * Makes a smaller JPEG. Drawing the picture again also leaves behind everything hidden in the
  * original file, such as where and when it was taken.
  */
-export async function shrinkPhoto(uri: string): Promise<string> {
+export async function shrinkPhoto(uri: string, longestSide = LONGEST_SIDE): Promise<string> {
   // The limits apply while loading, so a huge photo never sits in memory at full size.
-  const picture = await ImageManipulator.manipulate(uri, { maxWidth: LONGEST_SIDE, maxHeight: LONGEST_SIDE }).renderAsync();
+  const picture = await ImageManipulator.manipulate(uri, { maxWidth: longestSide, maxHeight: longestSide }).renderAsync();
   const saved = await picture.saveAsync({ format: SaveFormat.JPEG, compress: 0.7 });
   return saved.uri;
 }
