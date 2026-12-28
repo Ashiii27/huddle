@@ -1,3 +1,4 @@
+import { toReactions, type Reaction } from '@/lib/reactions';
 import { supabase } from '@/lib/supabase';
 
 /** What a comment is about: one plan, expense or post. */
@@ -9,6 +10,7 @@ export type Comment = {
   /** Null once deleted. */
   body: string | null;
   createdAt: Date;
+  reactions: Reaction[];
 };
 export type Thread = Comment & { replies: Comment[] };
 export type RecentComment = { id: string; author: string; body: string; createdAt: Date; target: CommentTarget; about: string };
@@ -20,7 +22,7 @@ const RECENT_COMMENTS = 10;
 export async function loadComments(target: CommentTarget): Promise<Comment[]> {
   const { data, error } = await supabase
     .from('comments')
-    .select('id, parent_id, author, body, created_at')
+    .select('id, parent_id, author, body, created_at, reactions (emoji, user_id)')
     .eq(`${target.kind}_id`, target.id)
     .order('created_at');
   if (error) throw error;
@@ -30,6 +32,7 @@ export async function loadComments(target: CommentTarget): Promise<Comment[]> {
     author: row.author,
     body: row.body,
     createdAt: new Date(row.created_at),
+    reactions: toReactions(row.reactions),
   }));
 }
 

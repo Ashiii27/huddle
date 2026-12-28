@@ -9,7 +9,7 @@ const now = new Date('2026-12-28T12:00:00Z');
 const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 3_600_000);
 
 describe('toThreads', () => {
-  const comment = (id: string, body: string | null, parentId: string | null = null) => ({ id, parentId, author: 'dev', body, createdAt: now });
+  const comment = (id: string, body: string | null, parentId: string | null = null) => ({ id, parentId, author: 'dev', body, createdAt: now, reactions: [] });
   const shape = (threads: ReturnType<typeof toThreads>) => threads.map((thread) => [thread.id, thread.replies.map((reply) => reply.id)]);
 
   it('puts replies under their comment', () => {

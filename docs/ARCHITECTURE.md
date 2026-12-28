@@ -148,6 +148,7 @@ Defined in `supabase/migrations/`. Every table has RLS on.
 | `polls`, `poll_options`, `poll_votes` | The question and `closes_at`; the choices in order; one vote per person | Members read; written only through `create_poll`, `vote_poll` and `delete_poll` |
 | `spaces` | `group_id`, `name`, `emoji`, `created_by` | Members read; written only through `create_space` and `delete_space` |
 | `posts` | `space_id`, `group_id`, `author`, `body` | Members read; written only through `add_post` and `delete_post` |
+| `reactions` | `post_id`, `comment_id` or `status_id`, `user_id`, `emoji` | Members read, until a status expires; written only through `react` |
 | `group_balances` (view) | `group_id`, `user_id`, `net_paise` | Runs with the caller's RLS (`security_invoker`); positive means owed money |
 
 Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_uses, valid_days)`,
@@ -161,7 +162,7 @@ Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_u
 `set_status(gid, icon, what, can_join, hours)`, `clear_status(gid)`, `join_status(sid, joining)`,
 `create_poll(gid, what, choices, days)`, `vote_poll(pid, choice)`, `delete_poll(pid)`,
 `create_space(gid, what, icon)`, `delete_space(sid)`, `add_post(sid, words)`, `delete_post(pid)`,
-`name_member(gid, who, nick, fun_title)`,
+`name_member(gid, who, nick, fun_title)`, `react(icon, on_post, on_comment, on_status)`,
 plus internal helpers
 (`invite_code_hash`, `base32_encode`, `lookup_invite`, `invite_rate_limited`). What's
 planned next is in the [roadmap](ROADMAP.md).

@@ -1,5 +1,6 @@
 import { loadPeople, type Person } from '@/lib/people';
 import { formatTime } from '@/lib/plan-times';
+import { toReactions, type Reaction } from '@/lib/reactions';
 import { supabase } from '@/lib/supabase';
 
 export type Status = {
@@ -11,6 +12,7 @@ export type Status = {
   joinable: boolean;
   endsAt: Date;
   joined: string[];
+  reactions: Reaction[];
 };
 export type GroupStatuses = { people: Person[]; statuses: Status[] };
 export type Preset = { emoji: string; words: string };
@@ -34,7 +36,7 @@ export async function loadGroupStatuses(groupId: string): Promise<GroupStatuses>
     loadPeople(groupId),
     supabase
       .from('statuses')
-      .select('id, user_id, emoji, words, joinable, ends_at, status_joins (user_id)')
+      .select('id, user_id, emoji, words, joinable, ends_at, status_joins (user_id), reactions (emoji, user_id)')
       .eq('group_id', groupId)
       .order('ends_at'),
   ]);
@@ -53,6 +55,7 @@ export async function loadGroupStatuses(groupId: string): Promise<GroupStatuses>
         joinable: row.joinable,
         endsAt: new Date(row.ends_at),
         joined: row.status_joins.map((join) => join.user_id as string).filter((id) => active.has(id)),
+        reactions: toReactions(row.reactions),
       })),
   };
 }

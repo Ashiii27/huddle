@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Choice, ErrorText, TextField } from '@/components/form';
+import { Reactions } from '@/components/reactions';
 import { Card } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -32,7 +33,7 @@ export function WhosAround({ withMoods = false }: { withMoods?: boolean }) {
 
   const me = session?.user.id ?? '';
   const names = new Map(data?.people.map((person) => [person.userId, person.name]));
-  const nameOf = (userId: string) => names.get(userId) ?? 'Someone';
+  const nameOf = (userId: string) => (userId === me ? 'You' : (names.get(userId) ?? 'Someone'));
   const { mine, friends } = sortStatuses(data?.statuses ?? [], me, new Date());
 
   return (
@@ -40,7 +41,7 @@ export function WhosAround({ withMoods = false }: { withMoods?: boolean }) {
       <Card title="Who's around">
         <ErrorText>{loadError ?? error}</ErrorText>
         {friends.map((status) => (
-          <StatusRow key={status.id} status={status} name={nameOf(status.userId)} joined={joinedText(status.joined, me, nameOf)}>
+          <StatusRow key={status.id} status={status} nameOf={nameOf} joined={joinedText(status.joined, me, nameOf)} onReacted={reload}>
             {status.joinable ? (
               <Choice
                 role="checkbox"
@@ -57,7 +58,7 @@ export function WhosAround({ withMoods = false }: { withMoods?: boolean }) {
           </ThemedText>
         ) : null}
         {mine ? (
-          <StatusRow status={mine} name="You" joined={joinedText(mine.joined, me, nameOf)}>
+          <StatusRow status={mine} nameOf={nameOf} joined={joinedText(mine.joined, me, nameOf)} onReacted={reload}>
             <Button title="Clear" variant="secondary" onPress={() => run(() => clearStatus(group.id))} disabled={busy} />
           </StatusRow>
         ) : null}
@@ -80,20 +81,31 @@ export function WhosAround({ withMoods = false }: { withMoods?: boolean }) {
   );
 }
 
-function StatusRow({ status, name, joined, children }: { status: Status; name: string; joined: string | null; children?: ReactNode }) {
+type StatusRowProps = {
+  status: Status;
+  nameOf: (userId: string) => string;
+  joined: string | null;
+  onReacted: () => void;
+  children?: ReactNode;
+};
+
+function StatusRow({ status, nameOf, joined, onReacted, children }: StatusRowProps) {
   return (
-    <View style={styles.row}>
-      <View style={styles.grow}>
-        <ThemedText>
-          {name} · {status.emoji}
-          {status.words ? ` ${status.words}` : ''}
-        </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {untilText(status.endsAt, new Date())}
-          {joined ? ` · ${joined}` : ''}
-        </ThemedText>
+    <View>
+      <View style={styles.row}>
+        <View style={styles.grow}>
+          <ThemedText>
+            {nameOf(status.userId)} · {status.emoji}
+            {status.words ? ` ${status.words}` : ''}
+          </ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {untilText(status.endsAt, new Date())}
+            {joined ? ` · ${joined}` : ''}
+          </ThemedText>
+        </View>
+        {children}
       </View>
-      {children}
+      <Reactions kind="status" id={status.id} reactions={status.reactions} nameOf={nameOf} onChanged={onReacted} />
     </View>
   );
 }

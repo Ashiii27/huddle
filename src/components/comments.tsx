@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorText, TextField } from '@/components/form';
+import { Reactions } from '@/components/reactions';
 import { Card } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -58,10 +59,11 @@ export function Comments({ kind, id, nameOf }: CommentsProps) {
     <CommentRow
       key={comment.id}
       comment={comment}
-      name={nameOf(comment.author)}
+      nameOf={nameOf}
       onReply={canReply ? () => setReplyTo(comment) : undefined}
       canDelete={role === 'owner' || comment.author === me}
       onDeleted={() => deleted(comment)}
+      onReacted={reload}
     />
   );
 
@@ -98,13 +100,14 @@ export function Comments({ kind, id, nameOf }: CommentsProps) {
 
 type CommentRowProps = {
   comment: Comment;
-  name: string;
+  nameOf: (userId: string) => string;
   onReply?: () => void;
   canDelete: boolean;
   onDeleted: () => void;
+  onReacted: () => void;
 };
 
-function CommentRow({ comment, name, onReply, canDelete, onDeleted }: CommentRowProps) {
+function CommentRow({ comment, nameOf, onReply, canDelete, onDeleted, onReacted }: CommentRowProps) {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -130,9 +133,10 @@ function CommentRow({ comment, name, onReply, canDelete, onDeleted }: CommentRow
   return (
     <View>
       <ThemedText type="small" themeColor="textSecondary">
-        {name} · {formatWhen(comment.createdAt)}
+        {nameOf(comment.author)} · {formatWhen(comment.createdAt)}
       </ThemedText>
       <ThemedText>{comment.body}</ThemedText>
+      <Reactions kind="comment" id={comment.id} reactions={comment.reactions} nameOf={nameOf} onChanged={onReacted} />
       <View style={styles.actions}>
         {onReply ? <TextAction title="Reply" onPress={onReply} /> : null}
         {canDelete ? <TextAction title={confirming ? 'Tap again to delete' : 'Delete'} onPress={remove} /> : null}

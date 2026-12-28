@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 
 import { Comments } from '@/components/comments';
 import { Button, ErrorText } from '@/components/form';
+import { Reactions } from '@/components/reactions';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { useAction } from '@/hooks/use-action';
@@ -47,6 +48,7 @@ export default function PostScreen() {
     <Screen title={nameOf(post.author)} subtitle={formatWhen(post.createdAt)}>
       <Card>
         <ThemedText selectable>{post.body}</ThemedText>
+        <Reactions kind="post" id={post.id} reactions={post.reactions} nameOf={nameOf} onChanged={reload} />
       </Card>
       <Comments kind="post" id={post.id} nameOf={nameOf} />
       <ErrorText>{error}</ErrorText>

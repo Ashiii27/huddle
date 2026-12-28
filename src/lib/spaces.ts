@@ -1,8 +1,9 @@
 import { loadPeople, type Person } from '@/lib/people';
+import { toReactions, type Reaction, type ReactionRow } from '@/lib/reactions';
 import { supabase } from '@/lib/supabase';
 
 export type Space = { id: string; name: string; emoji: string; createdBy: string };
-export type Post = { id: string; spaceId: string; author: string; body: string; createdAt: Date; comments: number };
+export type Post = { id: string; spaceId: string; author: string; body: string; createdAt: Date; comments: number; reactions: Reaction[] };
 export type SpaceSummary = Space & { latest: { author: string; body: string } | null };
 export type RecentPost = { id: string; author: string; body: string; createdAt: Date; spaceName: string; spaceEmoji: string };
 
@@ -51,8 +52,8 @@ export function unusedIdeas(spaces: Space[]): typeof SPACE_IDEAS {
   return SPACE_IDEAS.filter((idea) => !names.has(idea.name.toLowerCase()));
 }
 
-const POST_COLUMNS = 'id, space_id, author, body, created_at, comments (count)';
-type PostRow = { id: string; space_id: string; author: string; body: string; created_at: string; comments: { count: number }[] };
+const POST_COLUMNS = 'id, space_id, author, body, created_at, comments (count), reactions (emoji, user_id)';
+type PostRow = { id: string; space_id: string; author: string; body: string; created_at: string; comments: { count: number }[]; reactions: ReactionRow[] };
 
 function toPost(row: PostRow): Post {
   return {
@@ -62,6 +63,7 @@ function toPost(row: PostRow): Post {
     body: row.body,
     createdAt: new Date(row.created_at),
     comments: row.comments[0]?.count ?? 0,
+    reactions: toReactions(row.reactions),
   };
 }
 

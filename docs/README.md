@@ -25,3 +25,4 @@ Decision records so far:
 - [ADR 0009](adr/0009-quick-polls.md): polls are one question, one vote each, and always close
 - [ADR 0010](adr/0010-spaces.md): spaces are boards with posts, not channels with chat
 - [ADR 0011](adr/0011-group-personality.md): friends name each other, but nobody can borrow a name
+- [ADR 0012](adr/0012-reactions.md): one reaction each, from six emoji
