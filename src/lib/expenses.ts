@@ -1,5 +1,7 @@
+import type { Picture } from '@/lib/avatars';
 import { splitEqually, type Balance } from '@/lib/money';
 import { loadPeople, type Person } from '@/lib/people';
+import { loadReceipt } from '@/lib/receipts';
 import { loadSettlements, type Settlement } from '@/lib/settlements';
 import { supabase } from '@/lib/supabase';
 
@@ -19,7 +21,7 @@ export type GroupMoney = { people: Person[]; balances: Balance[]; expenses: Expe
 export const RECENT_EXPENSES = 50;
 
 const EXPENSE_COLUMNS =
-  'id, description, amount_paise, paid_by, created_by, created_at, expense_shares (user_id, share_paise)';
+  'id, description, amount_paise, paid_by, created_by, created_at, receipt, expense_shares (user_id, share_paise)';
 
 type ExpenseRow = {
   id: string;
@@ -28,6 +30,7 @@ type ExpenseRow = {
   paid_by: string;
   created_by: string;
   created_at: string;
+  receipt: string | null;
   expense_shares: { user_id: string; share_paise: number }[];
 };
 
@@ -44,13 +47,13 @@ function toExpense(row: ExpenseRow): Expense {
 }
 
 /** One expense however old it is, or null if it was deleted. */
-export async function loadExpense(groupId: string, id: string): Promise<{ people: Person[]; expense: Expense | null }> {
+export async function loadExpense(groupId: string, id: string): Promise<{ people: Person[]; expense: Expense | null; receipt: Picture | null }> {
   const [people, { data, error }] = await Promise.all([
     loadPeople(groupId),
     supabase.from('expenses').select(EXPENSE_COLUMNS).eq('group_id', groupId).eq('id', id).is('deleted_at', null).maybeSingle(),
   ]);
   if (error) throw error;
-  return { people, expense: data ? toExpense(data) : null };
+  return { people, expense: data ? toExpense(data) : null, receipt: await loadReceipt(data?.receipt ?? null) };
 }
 
 export async function loadGroupMoney(groupId: string): Promise<GroupMoney> {

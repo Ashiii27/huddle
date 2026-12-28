@@ -107,7 +107,7 @@ stage.
 ## Smaller jobs to fit in along the way
 
 - Reliable sign-in emails (Google sign-in covers this for now).
-- Receipt photos.
+- Receipt photos. **Built**
 - A history of money changes. **Built**
 - Profile pictures. **Built**
 - Applying database changes automatically, and choosing a license.

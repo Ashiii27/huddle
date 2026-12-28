@@ -118,6 +118,7 @@ Migrations live in `supabase/migrations/` and must be applied **in filename orde
 | `20261228060000_photos.sql` | The private `photos` bucket and its rules; `photos`; `add_photo`, `delete_photo`; `take_dead_photos` for the clean-up function |
 | `20261228070000_memory_wall.sql` | Kept photos and photos on plans; `keep_photo` |
 | `20261228080000_profile_pictures.sql` | The private `avatars` bucket and its rules; `take_dead_files`, which `clean-photos` now uses |
+| `20261228090000_receipts.sql` | The private `receipts` bucket and its rules; `expenses.receipt`; `set_receipt` |
 
 Either way works:
 

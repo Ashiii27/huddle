@@ -14,6 +14,9 @@ Use the same rule for every kind of file. Each kind has its own private bucket, 
 a row that points to the file. The row's own policy then decides.
 
 - **Profile pictures** (`avatars`): `profiles.avatar_url` holds the path. Visible to you and people you share a group with.
+- **Receipts** (`receipts`): `expenses.receipt` holds the path. Visible to the group. Whoever added or paid the expense, or
+  the group owner, can add, replace or remove one. Deleting the expense deletes the file, though the expense's own
+  record stays. Up to 500 in each group, because storage is limited.
 - You can only point at a file in your own folder. Without that check, someone who learned a path could point their own row at
   it and open it.
 - **One clean-up for all of them.** `take_dead_files` names every file that no row points to, and `clean-photos` deletes them.

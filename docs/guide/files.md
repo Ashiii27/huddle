@@ -44,6 +44,8 @@ Look up a file, then open its chapter for how it works.
 | [`src/components/upi-id-card.tsx`](../../src/components/upi-id-card.tsx) | `UpiIdCard`: save your UPI ID | [8](08-settling-up.md) |
 | [`src/components/avatar.tsx`](../../src/components/avatar.tsx) | A person's picture or initial | [21](21-profile-pictures.md) |
 | [`src/components/profile-picture.tsx`](../../src/components/profile-picture.tsx) | Choose, change or remove your picture | [21](21-profile-pictures.md) |
+| [`src/components/receipt-card.tsx`](../../src/components/receipt-card.tsx) | The bill on an expense | [22](22-receipts.md) |
+| [`src/components/whole-picture.tsx`](../../src/components/whole-picture.tsx) | A picture at its own shape | [22](22-receipts.md) |
 | [`src/components/comments.tsx`](../../src/components/comments.tsx) | Comments on a plan or expense | [11](11-comments-and-nudges.md) |
 | [`src/components/nudge-button.tsx`](../../src/components/nudge-button.tsx) | The one-tap reminder | [11](11-comments-and-nudges.md) |
 | [`src/components/whos-around.tsx`](../../src/components/whos-around.tsx) | Statuses, joining, and the mood picker | [12](12-statuses.md) |
@@ -100,6 +102,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/photos.ts`](../../src/lib/photos.ts) | Loading, sharing and deleting photos | [17](17-photos.md) |
 | [`src/lib/photo-files.ts`](../../src/lib/photo-files.ts) | Choosing, taking and shrinking a photo | [17](17-photos.md) |
 | [`src/lib/avatars.ts`](../../src/lib/avatars.ts) | Picture links that are remembered, and changing yours | [21](21-profile-pictures.md) |
+| [`src/lib/receipts.ts`](../../src/lib/receipts.ts) | Attach, load and remove a receipt | [22](22-receipts.md) |
 | [`src/lib/uploads.ts`](../../src/lib/uploads.ts) | Reading a chosen file, and naming it | [21](21-profile-pictures.md) |
 | [`src/lib/demo.ts`](../../src/lib/demo.ts) | A stand-in for the database, in memory | [19](19-demo.md) |
 | [`src/lib/demo-data.ts`](../../src/lib/demo-data.ts) | The made-up group | [19](19-demo.md) |
@@ -155,6 +158,7 @@ Look up a file, then open its chapter for how it works.
 | [`supabase/migrations/20261228060000_photos.sql`](../../supabase/migrations/20261228060000_photos.sql) | The bucket, photos, and clean-up | [17](17-photos.md) |
 | [`supabase/migrations/20261228070000_memory_wall.sql`](../../supabase/migrations/20261228070000_memory_wall.sql) | Keeping photos, and photos on plans | [18](18-memory-wall.md) |
 | [`supabase/migrations/20261228080000_profile_pictures.sql`](../../supabase/migrations/20261228080000_profile_pictures.sql) | The picture bucket, and one clean-up for every bucket | [21](21-profile-pictures.md) |
+| [`supabase/migrations/20261228090000_receipts.sql`](../../supabase/migrations/20261228090000_receipts.sql) | The receipt bucket, and `set_receipt` | [22](22-receipts.md) |
 
 ## Database tests
 
@@ -176,6 +180,7 @@ Look up a file, then open its chapter for how it works.
 | [`supabase/tests/photos.test.sql`](../../supabase/tests/photos.test.sql) | Uploading, sharing, expiring, clean-up, isolation | [17](17-photos.md) |
 | [`supabase/tests/memory_wall.test.sql`](../../supabase/tests/memory_wall.test.sql) | Who may keep, plans, limits, isolation | [18](18-memory-wall.md) |
 | [`supabase/tests/profile_pictures.test.sql`](../../supabase/tests/profile_pictures.test.sql) | Your own folder, who can open one, clean-up | [21](21-profile-pictures.md) |
+| [`supabase/tests/receipts.test.sql`](../../supabase/tests/receipts.test.sql) | Who can add, see and remove one, clean-up | [22](22-receipts.md) |
 
 ## Server functions
 

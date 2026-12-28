@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Comments } from '@/components/comments';
 import { Button, ErrorText } from '@/components/form';
+import { ReceiptCard } from '@/components/receipt-card';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -13,7 +14,7 @@ import { formatInr } from '@/lib/money';
 import { formatDay } from '@/lib/plan-times';
 import { useSession } from '@/lib/session';
 
-/** One expense: who shares it, comments, and a delete button for people allowed to. */
+/** One expense: who shares it, its receipt, comments, and a delete button for people allowed to. */
 export default function ExpenseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session, group, role } = useSession();
@@ -70,7 +71,13 @@ export default function ExpenseScreen() {
           </View>
         ))}
       </Card>
-      <Comments kind="expense" id={expense.id} people={data?.people ?? []} nameOf={nameOf} />
+      <ReceiptCard
+        expenseId={expense.id}
+        receipt={data.receipt}
+        canChange={role === 'owner' || expense.createdBy === me || expense.paidBy === me}
+        onChanged={reload}
+      />
+      <Comments kind="expense" id={expense.id} people={data.people} nameOf={nameOf} />
       <ErrorText>{error}</ErrorText>
       {role === 'owner' || expense.createdBy === me ? (
         <Button title={confirming ? 'Tap again to delete' : 'Delete expense'} variant="danger" onPress={remove} busy={busy} />

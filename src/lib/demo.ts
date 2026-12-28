@@ -158,6 +158,7 @@ function actions(tables: Tables, newId: () => string): Record<string, (args: Row
     create_expense: ({ what, total_paise, payer, shares }) =>
       add('expenses', { description: what, amount_paise: total_paise, paid_by: payer, created_by: me, deleted_at: null, expense_shares: shares }),
     delete_expense: ({ eid }) => void Object.assign(get('expenses', eid), { deleted_at: now(), deleted_by: me }),
+    set_receipt: ({ eid, file }) => void (get('expenses', eid).receipt = file),
     create_settlement: ({ payer, payee, total_paise, how }) =>
       add('settlements', { paid_by: payer, paid_to: payee, amount_paise: total_paise, method: how, created_by: me, deleted_by: null }),
     undo_settlement: ({ sid }) => void Object.assign(get('settlements', sid), { deleted_at: now(), deleted_by: me }),

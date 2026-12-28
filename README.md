@@ -32,7 +32,7 @@ Phase 1a (setup) is done. Today you can:
 - see the member list, leave a group, and sign out.
 
 Group isolation and the invite rules are enforced by Postgres RLS and database functions, with
-387 pgTAP checks in CI. What's next is in
+409 pgTAP checks in CI. What's next is in
 [docs/ROADMAP.md](docs/ROADMAP.md), and details are in
 [docs/STATUS.md](docs/STATUS.md).
 
