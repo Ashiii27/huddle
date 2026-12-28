@@ -82,6 +82,10 @@ class Query implements PromiseLike<Result> {
   is(column: string, value: null) {
     return this.eq(column, value);
   }
+  not(column: string, _operator: 'is', _value: null) {
+    this.tests.push((row) => (row[column] ?? null) !== null);
+    return this;
+  }
   in(column: string, values: unknown[]) {
     this.tests.push((row) => values.includes(row[column]));
     return this;
@@ -153,10 +157,10 @@ function actions(tables: Tables, newId: () => string): Record<string, (args: Row
   return {
     create_expense: ({ what, total_paise, payer, shares }) =>
       add('expenses', { description: what, amount_paise: total_paise, paid_by: payer, created_by: me, deleted_at: null, expense_shares: shares }),
-    delete_expense: ({ eid }) => void (get('expenses', eid).deleted_at = now()),
+    delete_expense: ({ eid }) => void Object.assign(get('expenses', eid), { deleted_at: now(), deleted_by: me }),
     create_settlement: ({ payer, payee, total_paise, how }) =>
-      add('settlements', { paid_by: payer, paid_to: payee, amount_paise: total_paise, method: how, deleted_by: null }),
-    undo_settlement: ({ sid }) => void (get('settlements', sid).deleted_by = me),
+      add('settlements', { paid_by: payer, paid_to: payee, amount_paise: total_paise, method: how, created_by: me, deleted_by: null }),
+    undo_settlement: ({ sid }) => void Object.assign(get('settlements', sid), { deleted_at: now(), deleted_by: me }),
 
     create_plan: ({ what, times, places, closes_at }) =>
       add('plans', {

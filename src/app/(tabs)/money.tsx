@@ -67,6 +67,7 @@ export default function MoneyScreen() {
           </Card>
 
           {me ? <PaymentsCard settlements={money.settlements} me={me} nameOf={nameOf} onChanged={reload} /> : null}
+          <Button title="Money history" variant="secondary" onPress={() => router.push('/money-history')} />
         </>
       ) : error ? (
         <Button title="Try again" variant="secondary" onPress={reload} />
