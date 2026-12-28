@@ -65,7 +65,7 @@ no servers, permissions, bots or public communities.
 | Mood: an emoji and an optional few words. It shares one status with "who's around" ([ADR 0008](adr/0008-one-status-that-expires.md)). **Built** | It shows on Home beside each friend |
 | Photos for the group, with an optional daily prompt and no penalty for skipping | Taking and posting one takes seconds |
 | Photos disappear after 24 hours unless saved | Expired photos are deleted from storage, not only hidden |
-| Reactions on photos, posts, statuses and comments, plus comments on photos | One tap to react |
+| Reactions on photos, posts, statuses and comments, plus comments on photos. **Built, except for photos** | One tap to react |
 
 ### 3. Reaching people outside the app
 

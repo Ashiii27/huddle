@@ -6,7 +6,7 @@ jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 
 const now = new Date('2026-12-28T12:00:00Z');
 const status = (id: string, userId: string, joinable: boolean, minutes: number) => ({
-  id, userId, emoji: '☕', words: null, joinable, endsAt: new Date(now.getTime() + minutes * 60_000), joined: [],
+  id, userId, emoji: '☕', words: null, joinable, endsAt: new Date(now.getTime() + minutes * 60_000), joined: [], reactions: [],
 });
 
 describe('sortStatuses', () => {

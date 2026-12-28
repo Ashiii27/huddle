@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { useAction } from '@/hooks/use-action';
 import { useGroupData } from '@/hooks/use-group-data';
 import { formatWhen } from '@/lib/plan-times';
+import { reactionSummary } from '@/lib/reactions';
 import { useSession } from '@/lib/session';
 import { addPost, deleteSpace, loadSpace, MAX_POST_LENGTH } from '@/lib/spaces';
 
@@ -67,7 +68,7 @@ export default function SpaceScreen() {
             <Card title={nameOf(item.author)}>
               <ThemedText>{item.body}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                {formatWhen(item.createdAt)} · {item.comments === 0 ? 'Comment' : item.comments === 1 ? '1 comment' : `${item.comments} comments`} ›
+                {[formatWhen(item.createdAt), reactionSummary(item.reactions)].filter(Boolean).join(' · ')} · {item.comments === 0 ? 'Comment' : item.comments === 1 ? '1 comment' : `${item.comments} comments`} ›
               </ThemedText>
             </Card>
           </Pressable>

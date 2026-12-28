@@ -103,6 +103,11 @@ Members can read every space in their group; there are no private ones. Posts ar
 can post as someone else. Deleting a space with posts in it is the group owner's alone, because it removes other
 people's words ([ADR 0010](adr/0010-spaces.md)).
 
+## Reactions
+
+Members see who reacted to what. Reactions go through `react`, so nobody can react as someone else, and those on a status
+disappear with it ([ADR 0012](adr/0012-reactions.md)).
+
 ## Names
 
 Any member can give any member a nickname, so names can't be proof of who someone is. A nickname can't match another
