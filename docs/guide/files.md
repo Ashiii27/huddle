@@ -53,6 +53,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/components/add-photo.tsx`](../../src/components/add-photo.tsx) | Choose, preview, caption and share a photo | [18](18-memory-wall.md) |
 | [`src/components/photo-grid.tsx`](../../src/components/photo-grid.tsx) | Square photos, three to a row | [18](18-memory-wall.md) |
 | [`src/components/plan-photos.tsx`](../../src/components/plan-photos.tsx) | Photos from a plan that has happened | [18](18-memory-wall.md) |
+| [`src/components/demo-bar.tsx`](../../src/components/demo-bar.tsx) | Says this is a demo, and leaves it | [19](19-demo.md) |
 | [`src/components/external-link.tsx`](../../src/components/external-link.tsx) | `ExternalLink`: opens a site in a new tab on the web, or an in-app browser on a phone | [5](05-app-shell.md) |
 
 ## Hooks
@@ -94,6 +95,8 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/reactions.ts`](../../src/lib/reactions.ts) | Grouping reactions, and reacting | [16](16-reactions.md) |
 | [`src/lib/photos.ts`](../../src/lib/photos.ts) | Loading, sharing and deleting photos | [17](17-photos.md) |
 | [`src/lib/photo-files.ts`](../../src/lib/photo-files.ts) | Choosing, taking and shrinking a photo | [17](17-photos.md) |
+| [`src/lib/demo.ts`](../../src/lib/demo.ts) | A stand-in for the database, in memory | [19](19-demo.md) |
+| [`src/lib/demo-data.ts`](../../src/lib/demo-data.ts) | The made-up group | [19](19-demo.md) |
 | [`src/lib/haptics.ts`](../../src/lib/haptics.ts) | `successHaptic`: a small buzz when something works. Does nothing on the web | [5](05-app-shell.md) |
 
 ## Unit tests
@@ -113,6 +116,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/__tests__/people.test.ts`](../../src/lib/__tests__/people.test.ts) | Which name is shown | [15](15-nicknames.md) |
 | [`src/lib/__tests__/reactions.test.ts`](../../src/lib/__tests__/reactions.test.ts) | Order and summary | [16](16-reactions.md) |
 | [`src/lib/__tests__/photos.test.ts`](../../src/lib/__tests__/photos.test.ts) | Time left, and months | [17](17-photos.md) |
+| [`src/lib/__tests__/demo.test.ts`](../../src/lib/__tests__/demo.test.ts) | The app's real loaders, running on the demo | [19](19-demo.md) |
 | [`src/lib/__tests__/guide.test.js`](../../src/lib/__tests__/guide.test.js) | Keeps this course matching the code | [Intro](README.md) |
 
 ## Styles and types

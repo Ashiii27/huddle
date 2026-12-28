@@ -42,6 +42,7 @@ builds are on hold until the owner asks for one.
 | Reactions | Working on posts, comments, statuses and photos. | `reactions.tsx`, `reactions.ts` |
 | Photos | Working on the website. Gone after 24 hours, files deleted hourly. Phones need a new build. | `photos-card.tsx`, `photo.tsx`, `photos.ts`, `photo-files.ts`, `clean-photos` |
 | Memory Wall | Working on the website. Keep your own photos, and add some to past plans. | `memories.tsx`, `photo-grid.tsx`, `plan-photos.tsx`, `add-photo.tsx` |
+| Demo | Working. A made-up group with no account, kept in memory. | `demo.ts`, `demo-data.ts`, `demo-bar.tsx` |
 | Database tests | 370 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans, comments, nudges, statuses, polls, spaces, nicknames, reactions, photos | `supabase/tests/` |
 | Android APK | Built with EAS and confirmed working on a phone by the owner | `eas.json` |
 | CI, web deploy, keep-alive | All running | `.github/workflows/` |
@@ -93,7 +94,7 @@ with replies, and people can be nudged to answer or pay, once a day.
 
 **Stage 2 has started:**
 
-- Done: the Hangout tab, who's around, moods, quick polls, spaces, nicknames, titles, the group banner, reactions, photos that disappear, and the Memory Wall.
+- Done: the Hangout tab, who's around, moods, quick polls, spaces, nicknames, titles, the group banner, reactions, photos that disappear, the Memory Wall, and a demo.
 - Left: group personality, disappearing photos, and reactions.
 
 Smaller jobs to fit in along the way:

@@ -9,7 +9,9 @@ good times. It lives beside the group chat, not instead of it. It is built priva
 every row belongs to a group and Postgres Row Level Security enforces membership on every
 request, with cross-group tests in CI to prove it.
 
-**Live web demo:** https://ashiii27.github.io/huddle/ (deployed from `main`)
+**Try it with a made-up group, no account needed:** https://ashiii27.github.io/huddle/sign-in?demo=1
+
+**The real thing:** https://ashiii27.github.io/huddle/ (deployed from `main`)
 
 ## Status
 

@@ -318,6 +318,10 @@ except for Windows line endings in three functions from the first migration, pas
   hide a file but not delete it.
 - **The Memory Wall** ([ADR 0014](adr/0014-memory-wall.md)): keeping a photo sets its expiry to `infinity`, so no existing
   rule had to change.
+- **The demo** ([ADR 0015](adr/0015-demo-in-memory.md)): a stand-in for the database client, so all the real screens work with
+  no account.
+- **Fixed: Home stuck on "Loading…" after creating or joining a group.** It waited for a focus event it had already missed.
+  Building the demo exposed it.
 
 ## Lessons learned
 

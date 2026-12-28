@@ -29,6 +29,16 @@ describe('docs/guide', () => {
     expect(sources.filter((path) => !index.includes(`\`${path}\``))).toEqual([]);
   });
 
+  it('can answer every database call in the demo', () => {
+    const app = filesIn('src').filter((path) => !path.includes('__tests__')).map(read).join('\n');
+    const called = [...app.matchAll(/\.rpc\('(\w+)'/g)].map(([, name]) => name);
+    const demo = read('src/lib/demo.ts');
+    // These need a real account, and the demo says so.
+    const refused = ['create_invite', 'preview_invite', 'redeem_invite'];
+    expect(called.length).toBeGreaterThan(25);
+    expect(called.filter((name) => !refused.includes(name) && !demo.includes(`    ${name}: (`))).toEqual([]);
+  });
+
   it('mentions every function', () => {
     const names = sources
       .filter((path) => !path.includes('test'))

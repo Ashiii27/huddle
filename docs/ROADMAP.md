@@ -90,7 +90,7 @@ phone, none of which has been done yet.
 | Memory Wall made from saved photos. **Built** | Saved photos can be browsed by month |
 | Photos attached to a finished plan. **Built** | A hangout and its photos sit together |
 
-### 5. Demo mode
+### 5. Demo mode. **Built**
 
 A "Try demo" button that opens a made-up group with sample data, so a visitor can explore without an
 account. It comes here so there is more to show. If interviews come up sooner, it can move ahead of any

@@ -16,7 +16,7 @@ type Invite = { id: string; expires_at: string; max_uses: number; uses: number }
 
 /** Who's in the group, invite links (owner), and account actions. */
 export default function GroupScreen() {
-  const { session, profile, group, role, refresh } = useSession();
+  const { session, profile, group, role, refresh, signOut } = useSession();
   const isOwner = role === 'owner';
 
   const [invites, setInvites] = useState<Invite[]>([]);
@@ -144,7 +144,7 @@ export default function GroupScreen() {
         <ThemedText type="small" themeColor="textSecondary">
           Signed in as {profile?.name} ({session?.user.email})
         </ThemedText>
-        <Button title="Sign out" variant="secondary" onPress={() => supabase.auth.signOut()} />
+        <Button title="Sign out" variant="secondary" onPress={signOut} />
         {!isOwner ? (
           <Button title={confirmLeave ? 'Tap again to leave the group' : 'Leave group'} variant="danger" onPress={leave} />
         ) : null}
