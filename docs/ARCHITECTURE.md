@@ -117,7 +117,7 @@ flowchart LR
 
 - A blocked route redirects to the current step (`redirectTo={home}`), so nobody can deep-link
   past a step and the public `/privacy` page never becomes the fallback.
-- An invite link opened before sign-in is saved (`src/lib/pending-invite.ts`) and reopened
+- An invite link opened before sign-in is saved (`src/lib/pending-link.ts`) and reopened
   once the person has a profile.
 - The database enforces the real rules either way; the guards are UX.
 

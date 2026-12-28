@@ -10,7 +10,7 @@ import { createExpense, equalShares, loadPeople, type Person, type Share } from 
 import { formatInr, MAX_EXPENSE_PAISE, parseRupees } from '@/lib/money';
 import { useSession } from '@/lib/session';
 
-/** Add an expense: what, how much, who paid, and an equal or custom split. */
+/** Add an expense. Usually just what and how much; who paid and the split open on request. */
 export default function AddExpenseScreen() {
   const { session, group } = useSession();
   const me = session?.user.id;
@@ -20,6 +20,7 @@ export default function AddExpenseScreen() {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [paidBy, setPaidBy] = useState(me);
+  const [showDetails, setShowDetails] = useState(false);
   const [custom, setCustom] = useState(false);
   const [excluded, setExcluded] = useState<string[]>([]);
   const [customAmounts, setCustomAmounts] = useState<Record<string, string>>({});
@@ -81,11 +82,22 @@ export default function AddExpenseScreen() {
   return (
     <Screen title="What did you spend on?">
       <Card title="Expense">
-        <TextField label="Description" value={description} onChangeText={setDescription} placeholder="Dinner" maxLength={100} />
+        <TextField label="Description" value={description} onChangeText={setDescription} placeholder="Dinner" maxLength={100} autoFocus />
         <TextField label="Amount (₹)" value={amount} onChangeText={setAmount} placeholder="1240.50" inputMode="decimal" />
       </Card>
 
-      {people ? (
+      {people && !showDetails ? (
+        <Card title={`Paid by you, split equally between ${people.length}`}>
+          {total && !problem ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              {total % people.length === 0 ? '' : 'About '}
+              {formatInr(Math.floor(total / people.length))} each
+            </ThemedText>
+          ) : null}
+          <Button title="Change payer or split" variant="secondary" onPress={() => setShowDetails(true)} />
+        </Card>
+      ) : null}
+      {people && showDetails ? (
         <>
           <Card title="Paid by">
             <View style={styles.wrap}>
@@ -138,9 +150,8 @@ export default function AddExpenseScreen() {
             )}
           </Card>
         </>
-      ) : error ? null : (
-        <ThemedText themeColor="textSecondary">Loading…</ThemedText>
-      )}
+      ) : null}
+      {!people && !error ? <ThemedText themeColor="textSecondary">Loading…</ThemedText> : null}
 
       <ErrorText>{problem ?? error}</ErrorText>
       <Button title="Save expense" onPress={save} busy={busy} disabled={!complete} color={group?.color} />

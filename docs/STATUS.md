@@ -1,7 +1,7 @@
 # Status and next steps
 
-Where Huddle stands as of **27 December 2026**, measured against the 16-week build plan, and
-what comes next. Update this file whenever a slice lands.
+Where Huddle stands as of **28 December 2026**, measured against the original 16-week build
+plan, and what comes next. Update this file whenever a slice lands.
 
 ## Summary
 
@@ -23,13 +23,13 @@ balances and settling up) and the Hangout Planner exist; notifications and demo 
 | Profile (name) | Working; Google name pre-filled | `setup.tsx` |
 | Create a group (name, emoji, colour) | Working | `welcome.tsx` |
 | Invite links: create, share, list, revoke | Working (owner only) | `(tabs)/group.tsx`, invite migration |
-| Join by link with preview | Working, including links opened before sign-up | `join.tsx`, `pending-invite.ts` |
+| Join by link with preview | Working, including links opened before sign-up | `join.tsx`, `pending-link.ts` |
 | Leave group, sign out | Working | `(tabs)/group.tsx` |
-| Home tab | Shows group identity and plans waiting for your answer, what you owe or are owed, and the next plan | `(tabs)/index.tsx` |
+| Home tab | Quick actions, plans to answer in place, what you owe or are owed, the next plan, and what friends did lately | `(tabs)/index.tsx` |
 | Money tab | Add an expense (equal or custom split), see balances, delete an expense. | `(tabs)/money.tsx`, `add-expense.tsx`, `expenses.ts` |
 | Settling up | Fewest payments, UPI link with the amount filled in, record as UPI or cash, undo. Not yet tried with real UPI apps. | `settle-up.tsx`, `settlements.ts` |
 | UPI ID | Add, change or remove it in the Group tab | `upi-id-card.tsx` |
-| Hangout Planner | Offer times and places, tick what works, optional deadline, confirm or cancel. No notifications yet, so new plans only show on Home. | `(tabs)/plans.tsx`, `new-plan.tsx`, `plan.tsx`, `plans.ts` |
+| Hangout Planner | Offer times and places, tick what works, optional deadline, confirm or cancel, share to WhatsApp. No notifications yet, so new plans only show on Home. | `(tabs)/plans.tsx`, `new-plan.tsx`, `plan.tsx`, `plans.ts` |
 | Money helpers | Built and unit-tested (paise, rupee input, equal split, debt simplification, UPI links) | `src/lib/money.ts` |
 | Privacy page | Live at `/huddle/privacy` | `privacy.tsx` |
 | Database tests | 136 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans | `supabase/tests/` |
@@ -74,17 +74,21 @@ balances and settling up) and the Hangout Planner exist; notifications and demo 
 
 ## Next steps
 
-In order:
+The plan changed on 28 December 2026; [ROADMAP.md](ROADMAP.md) has the stages. The table above
+measures against the old 16-week plan and is kept as a record.
+
+**Stage 1 so far** (on a branch, not live yet): Home shows what's happening and lets you answer a
+plan in place, adding an expense needs only what and how much, and plans can be shared to WhatsApp.
+
+**Left in stage 1:** comments and replies on plans and expenses, and nudges.
+
+Smaller jobs to fit in along the way:
 
 1. **Email sending:** chase Brevo support, or set up Gmail SMTP. Then add codes back to the
    emails and raise the hourly limit.
-2. **Finish week 3:** receipt photos in a private `receipts` bucket with `{group_id}/` paths,
-   with cross-group tests for the bucket.
-3. **Finish week 4:** pay a real bill with GPay, PhonePe and Paytm from the APK, then the money
-   audit log and confetti. **Send the APK to friends.**
+2. Receipt photos in a private `receipts` bucket with `{group_id}/` paths, with cross-group tests
+   for the bucket, and the money audit log.
+3. Pay a real bill with GPay, PhonePe and Paytm when the next APK is built.
 4. Avatar in the profile.
 5. `db-deploy` workflow so merged migrations reach Supabase automatically.
 6. Add a license.
-
-After that the plan continues with notifications plus the "Try demo" mode (week 6), ending Phase 1 with the MVP gate: one real hangout planned and one
-real bill settled in the app.
