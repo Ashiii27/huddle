@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Choice, ErrorText } from '@/components/form';
 import { GroupBadge } from '@/components/group-identity';
+import { Polls } from '@/components/polls';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { WhosAround } from '@/components/whos-around';
@@ -103,6 +104,7 @@ export default function HomeScreen() {
       {!error && !loaded ? <ThemedText themeColor="textSecondary">Loading…</ThemedText> : null}
 
       <WhosAround />
+      <Polls onlyWaiting />
 
       {answerNow ? (
         <QuickAnswer key={answerNow.id} plan={answerNow} nudger={nudgerOf(answerNow)} me={me} onSaved={reloadPlans} />

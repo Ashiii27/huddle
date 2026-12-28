@@ -92,6 +92,11 @@ Design record: [ADR 0008](adr/0008-one-status-that-expires.md).
 - Writes go through `set_status`, `clear_status` and `join_status`, so nobody can set someone else's
   status or join on their behalf.
 
+## Polls
+
+Members can read their group's polls and who voted for what. Votes go through `vote_poll`, so nobody can vote as
+someone else, twice, or after a poll closes ([ADR 0009](adr/0009-quick-polls.md)).
+
 ## Authentication
 
 Design record: [ADR 0003](adr/0003-sign-in-methods.md).

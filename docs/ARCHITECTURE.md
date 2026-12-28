@@ -145,6 +145,7 @@ Defined in `supabase/migrations/`. Every table has RLS on.
 | `nudges` | `group_id`, `plan_id` (null: about money), `from_user`, `to_user` | Members read plan nudges; only the two people read money ones; written only through `nudge_about_plan` and `nudge_to_pay` |
 | `statuses` | `group_id`, `user_id` (one each), `emoji`, `words`, `joinable`, `ends_at` | Members read current ones; expired ones are hidden from everyone; written only through `set_status` and `clear_status` |
 | `status_joins` | `status_id`, `group_id`, `user_id` | Members read, while the status is current; written only through `join_status` |
+| `polls`, `poll_options`, `poll_votes` | The question and `closes_at`; the choices in order; one vote per person | Members read; written only through `create_poll`, `vote_poll` and `delete_poll` |
 | `group_balances` (view) | `group_id`, `user_id`, `net_paise` | Runs with the caller's RLS (`security_invoker`); positive means owed money |
 
 Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_uses, valid_days)`,
@@ -156,6 +157,7 @@ Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_u
 `add_comment(words, on_plan, on_expense, reply_to)`, `delete_comment(cid)`,
 `nudge_about_plan(pid, who)`, `nudge_to_pay(gid, who)`,
 `set_status(gid, icon, what, can_join, hours)`, `clear_status(gid)`, `join_status(sid, joining)`,
+`create_poll(gid, what, choices, days)`, `vote_poll(pid, choice)`, `delete_poll(pid)`,
 plus internal helpers
 (`invite_code_hash`, `base32_encode`, `lookup_invite`, `invite_rate_limited`). What's
 planned next is in the [roadmap](ROADMAP.md).
@@ -173,7 +175,7 @@ planned next is in the [roadmap](ROADMAP.md).
 
 | Path | What lives there |
 | --- | --- |
-| `src/app/` | Expo Router screens: `sign-in`, `setup`, `welcome`, `join`, `add-expense`, `expense`, `new-plan`, `plan`, `group` (members, invites, settings), `privacy`, `(tabs)/` (Home, Plans, Money, Hangout) |
+| `src/app/` | Expo Router screens: `sign-in`, `setup`, `welcome`, `join`, `add-expense`, `expense`, `new-plan`, `plan`, `new-poll`, `group` (members, invites, settings), `privacy`, `(tabs)/` (Home, Plans, Money, Hangout) |
 | `src/components/` | Shared UI: `Screen`, `Card`, form controls, comments, nudge button, who's around, settling up, emoji and colour pickers |
 | `src/hooks/` | Loading a group's data when a screen gains focus, and answering a plan |
 | `src/lib/` | Supabase client, session provider, one file per feature for its queries and rules, link parsing, pending links, money helpers |

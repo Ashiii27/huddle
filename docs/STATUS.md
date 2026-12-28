@@ -36,7 +36,8 @@ builds are on hold until the owner asks for one.
 | Privacy page | Live at `/huddle/privacy` | `privacy.tsx` |
 | Comments and nudges | Working. Only show inside the app until notifications exist. | `comments.tsx`, `nudge-button.tsx`, `comments.ts`, `nudges.ts` |
 | Hangout tab, who's around and moods | Working. One status each, joinable or a mood, that expires by itself. | `(tabs)/hangout.tsx`, `whos-around.tsx`, `statuses.ts` |
-| Database tests | 212 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans, comments, nudges, statuses | `supabase/tests/` |
+| Quick polls | Working. Vote from Home or Hangout, one vote each, closes after 1, 3 or 7 days. | `polls.tsx`, `new-poll.tsx`, `polls.ts` |
+| Database tests | 240 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans, comments, nudges, statuses, polls | `supabase/tests/` |
 | Android APK | Built with EAS and confirmed working on a phone by the owner | `eas.json` |
 | CI, web deploy, keep-alive | All running | `.github/workflows/` |
 
@@ -87,8 +88,8 @@ with replies, and people can be nudged to answer or pay, once a day.
 
 **Stage 2 has started:**
 
-- Done: the Hangout tab, who's around, and moods.
-- Left: spaces, quick polls, group personality, disappearing photos, and reactions.
+- Done: the Hangout tab, who's around, moods, and quick polls.
+- Left: spaces, group personality, disappearing photos, and reactions.
 
 Smaller jobs to fit in along the way:
 

@@ -60,7 +60,7 @@ no servers, permissions, bots or public communities.
 | --- | --- |
 | Who's around: "I'm free", "up for chai" or "gaming", clearing itself after a few hours. **Built** | Setting it, or joining a friend's, takes one tap |
 | Spaces: a few topic boards such as Trips, Food or Memes, with posts and comments | A post is easy to find a week later |
-| Quick polls | Asking takes seconds and voting takes one tap |
+| Quick polls. **Built** | Asking takes seconds and voting takes one tap |
 | Group personality: nicknames, fun titles and a group banner | Anyone can remove a title given to them |
 | Mood: an emoji and an optional few words. It shares one status with "who's around" ([ADR 0008](adr/0008-one-status-that-expires.md)). **Built** | It shows on Home beside each friend |
 | Photos for the group, with an optional daily prompt and no penalty for skipping | Taking and posting one takes seconds |

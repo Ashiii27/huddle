@@ -72,7 +72,7 @@ Every slice in this project followed the same steps:
 4. Write the plain functions, with unit tests.
 5. Write the screens.
 6. Use it in a browser as two different people.
-7. Update the docs, open a pull request, ship it ([chapter 13](13-testing-and-shipping.md)).
+7. Update the docs, open a pull request, ship it ([the last chapter](90-testing-and-shipping.md)).
 
 ## Replan when you learn something
 

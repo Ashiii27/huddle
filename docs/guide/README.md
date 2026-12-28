@@ -28,7 +28,8 @@ To run the app while you read, follow [SETUP.md](../SETUP.md).
 | 10 | [Home and sharing](10-home.md) | Making an app feel light |
 | 11 | [Comments and nudges](11-comments-and-nudges.md) | Conversation without a chat, limits people can't dodge |
 | 12 | [Who's around](12-statuses.md) | Data that expires |
-| 13 | [Testing and shipping](13-testing-and-shipping.md) | Proving it works, and releasing in the right order |
+| 13 | [Quick polls](13-polls.md) | Letting a primary key do the work, and sharing a pattern |
+| Last | [Testing and shipping](90-testing-and-shipping.md) | Proving it works, and releasing in the right order |
 
 ## Words you'll meet
 

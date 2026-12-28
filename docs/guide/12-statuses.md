@@ -57,8 +57,8 @@ joined it disappears too, without repeating the rule.
   **`joinStatus`** call the database.
 
 [`whos-around.tsx`](../../src/components/whos-around.tsx):
-- **`WhosAround`** is the card on Home and Hangout. Its **`run`** helper wraps every action in the same
-  busy-try-reload steps, so each button is one line.
+- **`WhosAround`** is the card on Home and Hangout. Every button goes through the `run` helper described in
+  [the next chapter](13-polls.md), so each one is a single line.
 - **`StatusRow`** is one person, and **`MoodCard`** is the picker, shown only on Hangout.
 
 [`hangout.tsx`](../../src/app/(tabs)/hangout.tsx) puts them on the tab.
