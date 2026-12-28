@@ -18,6 +18,13 @@ function picture(sky: string, ground: string, sun: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
+/** A drawn bill. */
+function bill(title: string, lines: [string, string][]): string {
+  const rows = lines.map(([what, price], index) => `<text x="40" y="${190 + index * 60}">${what}</text><text x="560" y="${190 + index * 60}" text-anchor="end">${price}</text>`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="${220 + lines.length * 60}" font-family="monospace" font-size="26"><rect width="100%" height="100%" fill="#fffdf5"/><text x="300" y="90" text-anchor="middle" font-size="36">${title}</text>${rows.join('')}</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
 /** A made-up group with something on every screen. Every time is relative to now, so it never looks old. */
 export function demoTables(now: Date): Tables {
   const at = (offset: number) => new Date(now.getTime() + offset).toISOString();
@@ -85,7 +92,7 @@ export function demoTables(now: Date): Tables {
       mine({ id: 'demo-nudge-1', plan_id: 'demo-plan-trek', from_user: ASHA, to_user: DEMO_USER, created_at: at(-2 * HOUR) }),
     ],
     expenses: [
-      mine({ id: 'demo-exp-hotel', description: 'Goa hotel', amount_paise: 1_250_000, paid_by: RAVI, created_by: RAVI, created_at: at(-29 * DAY), deleted_at: null, expense_shares: even(1_250_000, EVERYONE) }),
+      mine({ id: 'demo-exp-hotel', description: 'Goa hotel', amount_paise: 1_250_000, paid_by: RAVI, created_by: RAVI, created_at: at(-29 * DAY), deleted_at: null, receipt: bill('Sea Breeze Stay', [['2 rooms, 2 nights', '11,000'], ['Breakfast', '1,500'], ['Total', '12,500']]), expense_shares: even(1_250_000, EVERYONE) }),
       mine({ id: 'demo-exp-cab', description: 'Airport cab', amount_paise: 180_000, paid_by: DEMO_USER, created_by: DEMO_USER, created_at: at(-28 * DAY), deleted_at: null, expense_shares: even(180_000, EVERYONE) }),
       mine({ id: 'demo-exp-film', description: 'Film tickets', amount_paise: 140_000, paid_by: ASHA, created_by: ASHA, created_at: at(-2 * DAY), deleted_at: null, expense_shares: even(140_000, [DEMO_USER, ASHA, DEV, MEERA]) }),
       mine({ id: 'demo-exp-chai', description: 'Chai and samosas', amount_paise: 42_000, paid_by: DEMO_USER, created_by: DEMO_USER, created_at: at(-20 * HOUR), deleted_at: null, expense_shares: even(42_000, [DEMO_USER, DEV, MEERA]) }),

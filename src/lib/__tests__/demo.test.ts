@@ -3,13 +3,14 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { addComment, loadComments, loadRecentComments } from '../comments';
 import { createDemoClient } from '../demo';
 import { DEMO_USER } from '../demo-data';
-import { createExpense, equalShares, loadGroupMoney } from '../expenses';
+import { createExpense, equalShares, loadExpense, loadGroupMoney } from '../expenses';
 import { loadNudges } from '../nudges';
 import { loadPeople, saveGroupLook } from '../people';
 import { deletePhoto, loadKeptPhotos, loadPhoto, loadPhotos, loadPlanPhotos } from '../photos';
 import { answerPlan, loadGroupPlans } from '../plans';
 import { loadGroupPolls, myChoice, votePoll } from '../polls';
 import { react } from '../reactions';
+import { removeReceipt } from '../receipts';
 import { createSpace, loadRecentPosts, loadSpace, loadSpaces } from '../spaces';
 import { joinStatus, loadGroupStatuses } from '../statuses';
 
@@ -78,6 +79,12 @@ describe('the demo', () => {
 
     mockClient = createDemoClient();
     expect((await loadPhoto(GROUP, 'demo-photo-hill')).photo).not.toBeNull();
+  });
+
+  it('shows a receipt, and removes it', async () => {
+    expect((await loadExpense(GROUP, 'demo-exp-hotel')).receipt?.uri).toMatch(/^data:image/);
+    await removeReceipt('demo-exp-hotel');
+    expect(await loadExpense(GROUP, 'demo-exp-hotel')).toMatchObject({ receipt: null, expense: { description: 'Goa hotel' } });
   });
 
   it('explains what it refuses', async () => {

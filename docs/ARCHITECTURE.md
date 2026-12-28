@@ -135,7 +135,7 @@ Defined in `supabase/migrations/`. Every table has RLS on.
 | `memberships` | `group_id`, `user_id`, `role` (owner/member), `joined_at`, `left_at` | Members read the roster; only `left_at` is writable (owners remove, members leave); inserts only via `redeem_invite` or the owner trigger |
 | `invites` | `group_id`, `code_hash`, `expires_at`, `max_uses`, `uses`, `revoked_at` | Owners read and may set `revoked_at` only; created via `create_invite` |
 | `invite_attempts` | `user_id`, `attempted_at` | No client access; used for rate limiting |
-| `expenses` | `group_id`, `description`, `amount_paise`, `paid_by`, `created_by`, `deleted_at` | Members read; written only through `create_expense` and `delete_expense` |
+| `expenses` | `group_id`, `description`, `amount_paise`, `paid_by`, `created_by`, `receipt` (a path in the private `receipts` bucket), `deleted_at` | Members read; written only through `create_expense`, `delete_expense` and `set_receipt` |
 | `expense_shares` | `expense_id`, `group_id`, `user_id`, `share_paise` | Members read; written only through `create_expense` |
 | `settlements` | `group_id`, `paid_by`, `paid_to`, `amount_paise`, `method`, `deleted_at` | Members read; written only through `create_settlement` and `undo_settlement` |
 | `plans` | `group_id`, `title`, `created_by`, `votes_close_at`, `confirmed_time`, `confirmed_place`, `cancelled_at` | Members read; written only through the plan functions |
@@ -154,7 +154,7 @@ Defined in `supabase/migrations/`. Every table has RLS on.
 
 Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_uses, valid_days)`,
 `preview_invite(code)`, `redeem_invite(code)`,
-`create_expense(gid, what, total_paise, payer, shares)`, `delete_expense(eid)`,
+`create_expense(gid, what, total_paise, payer, shares)`, `delete_expense(eid)`, `set_receipt(eid, file)`,
 `create_settlement(gid, payer, payee, total_paise, how)`, `undo_settlement(sid)`,
 `create_plan(gid, what, times, places, closes_at)`, `answer_plan(pid, option_ids)`,
 `confirm_plan(pid, time_option, place_option)`, `cancel_plan(pid)`,

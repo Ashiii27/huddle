@@ -44,8 +44,9 @@ builds are on hold until the owner asks for one.
 | Memory Wall | Working on the website. Keep your own photos, and add some to past plans. | `memories.tsx`, `photo-grid.tsx`, `plan-photos.tsx`, `add-photo.tsx` |
 | Demo | Working. A made-up group with no account, kept in memory. | `demo.ts`, `demo-data.ts`, `demo-bar.tsx` |
 | Profile pictures | Working on the website, or an initial without one. Phones need a new build. | `avatar.tsx`, `profile-picture.tsx`, `avatars.ts` |
+| Receipts | Working on the website. A photo of the bill on an expense. Phones need a new build. | `receipt-card.tsx`, `receipts.ts` |
 | Money history | Who added, deleted, paid and undid what, and when. | `money-history.tsx`, `money-history.ts` |
-| Database tests | 387 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans, comments, nudges, statuses, polls, spaces, nicknames, reactions, photos, profile pictures | `supabase/tests/` |
+| Database tests | 409 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans, comments, nudges, statuses, polls, spaces, nicknames, reactions, photos, profile pictures, receipts | `supabase/tests/` |
 | Android APK | Built with EAS and confirmed working on a phone by the owner | `eas.json` |
 | CI, web deploy, keep-alive | All running | `.github/workflows/` |
 
@@ -55,7 +56,7 @@ builds are on hold until the owner asks for one.
 | --- | --- | --- |
 | **Week 1: Skeleton** | Done | Repo, Expo Router + TS, ESLint, tabs, first migration with RLS + pgTAP, CI green. Not done: a development build (an APK runs on a phone, but without developer tools), Prettier, design tokens beyond the template theme. |
 | **Week 2: Auth and groups** | Mostly done | Email sign-in, name setup, create group, invite links, join via deep link, cloud Supabase, keep-alive, Pages deploy. **Changed:** invites are database functions, not a `redeem-invite` Edge Function (ADR 0002). **Added:** Google sign-in and privacy page. **Not done:** the `db-deploy` workflow (migrations are applied by hand with `supabase db push` for now). |
-| Week 3: Money core | Mostly done | Expenses, balances and the Home card. Not done: receipt photos. |
+| Week 3: Money core | Done | Expenses, balances, the Home card, receipt photos and a history of changes. |
 | Week 4: Settle up + first APK | Mostly done | Settling up and the first APK are built. Not done: trying GPay, PhonePe and Paytm on a phone, money audit log, confetti. |
 | Week 5: Hangout Planner | Mostly done | Times, places, votes, deadlines and confirming. Not done: picking a custom start time. |
 | Weeks 6 to 16 | Not started | |
@@ -103,8 +104,6 @@ Smaller jobs to fit in along the way:
 
 1. **Email sending:** chase Brevo support, or set up Gmail SMTP. Then add codes back to the
    emails and raise the hourly limit.
-2. Receipt photos in a private `receipts` bucket with `{group_id}/` paths, with cross-group tests
-   for the bucket.
-3. Pay a real bill with GPay, PhonePe and Paytm when the next APK is built.
-4. `db-deploy` workflow so merged migrations reach Supabase automatically.
-5. Add a license.
+2. Pay a real bill with GPay, PhonePe and Paytm when the next APK is built.
+3. `db-deploy` workflow so merged migrations reach Supabase automatically.
+4. Add a license.

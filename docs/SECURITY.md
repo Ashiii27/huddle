@@ -16,7 +16,7 @@ database enforces this, not the client.
 | Invite guessing or abuse | Brute-forcing invite codes | 128-bit random codes, stored hashed, expiry, max uses, revocation, 10 failed lookups an hour per user |
 | Leaked secrets | Service role key shipped in the APK | Only the anon key ships; privileged keys live in Edge Function and Actions secrets |
 | Device theft or shoulder surfing | Reading amounts from a lock-screen notification | Tokens in Android Keystore (`expo-secure-store`), biometric lock on money (_planned_), lock-screen-safe push text |
-| Media leaks | Guessable receipt photo URLs, GPS in EXIF | Private buckets, group-prefixed paths, storage RLS, short-lived signed URLs, EXIF stripping (_planned_) |
+| Media leaks | Guessable receipt photo URLs, GPS in EXIF | Private buckets, group-prefixed paths, storage RLS, short-lived signed URLs, EXIF stripping |
 
 ## Authorization: RLS and `is_member()`
 
@@ -130,6 +130,12 @@ Owners can edit a group's name, emoji, colour and motto, and no other column.
 Private files, like photos ([ADR 0016](adr/0016-files-follow-rows.md)). You can open one only if you can read the profile that
 points to it: your own, or someone's you share a group with. A profile can only point into its owner's folder, so
 nobody can open a file by claiming it. Changed and removed pictures are deleted within a couple of hours.
+
+## Receipts
+
+Private files that only the group can open. A receipt can be changed by whoever added or paid the expense and by the group
+owner, and only by uploading a new file themselves. It never changes the amount. Deleting the expense deletes the
+file.
 
 ## The demo
 

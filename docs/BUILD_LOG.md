@@ -325,6 +325,7 @@ except for Windows line endings in three functions from the first migration, pas
 - **Money history.** No database change: expenses and payments already kept who added and removed them, and when.
 - **Profile pictures** ([ADR 0016](adr/0016-files-follow-rows.md)), next to comments, statuses and members. The clean-up function
   now covers every bucket.
+- **Receipts:** a photo of the bill on an expense, using the same rule for files.
 
 ## Lessons learned
 

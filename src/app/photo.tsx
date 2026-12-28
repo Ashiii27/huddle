@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 
@@ -7,7 +6,7 @@ import { Button, ErrorText } from '@/components/form';
 import { Reactions } from '@/components/reactions';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { WholePicture } from '@/components/whole-picture';
 import { useAction } from '@/hooks/use-action';
 import { useGroupData } from '@/hooks/use-group-data';
 import { deletePhoto, keepPhoto, loadPhoto, timeLeft } from '@/lib/photos';
@@ -22,8 +21,6 @@ export default function PhotoScreen() {
   const { data, error: loadError, reload } = useGroupData(group?.id, load);
   const { run, busy, error } = useAction(reload);
   const [confirming, setConfirming] = useState(false);
-  // Square until the file has loaded and we know its shape.
-  const [shape, setShape] = useState(1);
 
   const me = session?.user.id;
   const names = new Map(data?.people.map((person) => [person.userId, person.name]));
@@ -51,13 +48,7 @@ export default function PhotoScreen() {
   return (
     <Screen title={nameOf(photo.author)} subtitle={photo.expiresAt ? timeLeft(photo.expiresAt, new Date()) : formatDay(photo.createdAt)}>
       <Card>
-        <Image
-          source={photo.source}
-          style={{ width: '100%', aspectRatio: shape, borderRadius: Spacing.two }}
-          contentFit="contain"
-          accessibilityLabel={photo.caption ?? `Photo from ${nameOf(photo.author)}`}
-          onLoad={({ source }) => source.height > 0 && setShape(source.width / source.height)}
-        />
+        <WholePicture source={photo.source} label={photo.caption ?? `Photo from ${nameOf(photo.author)}`} />
         {photo.caption ? <ThemedText>{photo.caption}</ThemedText> : null}
         <Reactions kind="photo" id={photo.id} reactions={photo.reactions} nameOf={nameOf} onChanged={reload} />
       </Card>
