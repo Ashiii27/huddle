@@ -79,17 +79,26 @@ when you come back. [`use-group-data.ts`](../../src/hooks/use-group-data.ts) doe
 <!-- from: src/hooks/use-group-data.ts -->
 ```ts
 export function useGroupData<T>(groupId: string | undefined, load: (groupId: string) => Promise<T>) {
+  // Not useFocusEffect: it waits for an event that has already passed when a guard swaps the
+  // sign-in page for Home, which left new members looking at "Loading…".
+  const inView = useIsFocused();
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 ```
 
 - **`<T>`** means it works for any type of data. The caller's `load` function decides which.
-- **`useFocusEffect`** runs when the screen *comes into view*, not only the first time. Add an expense, go back
-  to Money, and it's fresh.
+- **`useIsFocused`** says whether the screen is *in view*. The effect depends on it, so it runs on every visit, not only
+  the first. Add an expense, go back to Money, and it's fresh.
 - **`reload`** works by a small trick. It changes a number the effect depends on, so the effect runs again.
 
 `useMoney`, `usePlans` and `useNudges` are one-line wrappers that name the loader.
+
+**A bug we shipped here.** The first version used `useFocusEffect`, which waits for a "now in view" *event*. When someone
+created a group, Home replaced the welcome screen and the event had already passed. New members saw "Loading…" until they
+switched tabs. We only found it when building [the demo](19-demo.md), which starts the same way. **Prefer asking "what's
+true now?" over waiting to be told.** And our tests had always *opened* the app signed in, so none of them walked through
+the front door.
 
 **The catch:** `load` has to be the same function each time. A new function on every render would mean loading
 forever. Define it at the top of a file, or wrap it in `useCallback`.

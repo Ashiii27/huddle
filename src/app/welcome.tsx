@@ -12,7 +12,7 @@ import { supabase } from '@/lib/supabase';
 
 /** No group yet: start one, or paste the invite link a friend sent. */
 export default function WelcomeScreen() {
-  const { session, profile, refresh } = useSession();
+  const { session, profile, refresh, signOut } = useSession();
 
   const [name, setName] = useState('');
   const [emoji, setEmoji] = useState<string>(GROUP_EMOJIS[0]);
@@ -84,7 +84,7 @@ export default function WelcomeScreen() {
         <Button title="Create group" onPress={createGroup} busy={creating} disabled={name.trim() === ''} color={color} />
       </Card>
 
-      <Button title="Sign out" variant="secondary" onPress={() => supabase.auth.signOut()} />
+      <Button title="Sign out" variant="secondary" onPress={signOut} />
     </Screen>
   );
 }

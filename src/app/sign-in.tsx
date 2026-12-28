@@ -1,20 +1,36 @@
-import { Link } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { Button, ErrorText, TextField } from '@/components/form';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { tokensFromUrl } from '@/lib/auth-links';
+import { useSession } from '@/lib/session';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+
+function DemoButton() {
+  const { startDemo } = useSession();
+  return (
+    <Card title="Just looking?">
+      <ThemedText type="small" themeColor="textSecondary">
+        See Huddle with a made-up group. No account needed.
+      </ThemedText>
+      <Button title="Try the demo" variant="secondary" onPress={startDemo} />
+    </Card>
+  );
+}
 
 /**
  * Passwordless sign-in: a one-time email link (or code), or Google. No passwords to forget
  * or leak. Both end with the same Supabase session.
  */
 export default function SignInScreen() {
+  const { startDemo } = useSession();
+  // A link ending in /sign-in?demo=1 opens the demo straight away.
+  const { demo } = useLocalSearchParams<{ demo?: string }>();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -22,6 +38,10 @@ export default function SignInScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const emailLooksValid = /^\S+@\S+\.\S+$/.test(email.trim());
+
+  useEffect(() => {
+    if (demo) startDemo();
+  }, [demo, startDemo]);
 
   async function sendCode() {
     setBusy(true);
@@ -86,6 +106,7 @@ export default function SignInScreen() {
             Copy .env.example to .env and add your Supabase URL and anon key, then restart the app.
           </ThemedText>
         </Card>
+        <DemoButton />
       </Screen>
     );
   }
@@ -143,6 +164,7 @@ export default function SignInScreen() {
           />
         </Card>
       )}
+      <DemoButton />
       <Link href="/privacy">
         <ThemedText type="small" themeColor="textSecondary">
           Privacy

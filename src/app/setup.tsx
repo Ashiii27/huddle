@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 
 /** First run: the name friends will see. Only people in your groups can see your profile. */
 export default function SetupScreen() {
-  const { session, refresh } = useSession();
+  const { session, refresh, signOut } = useSession();
   // Google sign-in brings a name with it; start from that.
   const [name, setName] = useState<string>(
     (session?.user.user_metadata?.full_name as string | undefined)?.slice(0, 60) ??
@@ -52,7 +52,7 @@ export default function SetupScreen() {
         <ErrorText>{error}</ErrorText>
         <Button title="Continue" onPress={save} busy={busy} disabled={trimmed.length === 0} />
       </Card>
-      <Button title="Sign out" variant="secondary" onPress={() => supabase.auth.signOut()} />
+      <Button title="Sign out" variant="secondary" onPress={signOut} />
     </Screen>
   );
 }

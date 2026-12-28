@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking';
 import { useEffect } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View, useColorScheme } from 'react-native';
 
+import { DemoBar } from '@/components/demo-bar';
 import { linkErrorFromUrl, tokensFromUrl } from '@/lib/auth-links';
 import { parseInviteCode } from '@/lib/invites';
 import { savePending, takePending } from '@/lib/pending-link';
@@ -29,7 +30,7 @@ export default function RootLayout() {
  * Each screen only exists while its guard holds, so nobody can deep-link past a step.
  */
 function RootNavigator() {
-  const { ready, session, profile, group } = useSession();
+  const { ready, session, profile, group, isDemo } = useSession();
   usePendingInvite(ready, !!session && !!profile);
   usePendingPlan(ready, !!session && !!profile && !!group);
   useSignInLink();
@@ -45,7 +46,7 @@ function RootNavigator() {
   // Where a blocked deep link (for example /join before sign-in) falls back to.
   const home = !session ? 'sign-in' : !profile ? 'setup' : !group ? 'welcome' : '(tabs)';
 
-  return (
+  const screens = (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected redirectTo={home} guard={!session}>
         <Stack.Screen name="sign-in" />
@@ -74,6 +75,12 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy' }} />
     </Stack>
+  );
+  return (
+    <View style={styles.fill}>
+      <View style={styles.fill}>{screens}</View>
+      {isDemo ? <DemoBar /> : null}
+    </View>
   );
 }
 
@@ -142,5 +149,6 @@ function useSignInLink() {
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

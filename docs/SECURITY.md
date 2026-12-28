@@ -125,6 +125,11 @@ Any member can give any member a nickname, so names can't be proof of who someon
 member's name or nickname, and UPI payments always use the real name ([ADR 0011](adr/0011-group-personality.md)).
 Owners can edit a group's name, emoji, colour and motto, and no other column.
 
+## The demo
+
+It runs in memory on the visitor's device and sends nothing to the server, so there's no anonymous access to protect
+([ADR 0015](adr/0015-demo-in-memory.md)). It has no token, so even a mistake couldn't reach real data.
+
 ## Authentication
 
 Design record: [ADR 0003](adr/0003-sign-in-methods.md).
