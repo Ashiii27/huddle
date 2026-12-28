@@ -3,13 +3,17 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
+import { Comments } from '@/components/comments';
 import { Button, Choice, ErrorText } from '@/components/form';
+import { NudgeButton } from '@/components/nudge-button';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useAnswer } from '@/hooks/use-answer';
+import { useNudges } from '@/hooks/use-nudges';
 import { usePlans } from '@/hooks/use-plans';
 import { successHaptic } from '@/lib/haptics';
+import { nudgeAboutPlan, nudgedAboutPlan } from '@/lib/nudges';
 import { planMessage, whatsAppUrl } from '@/lib/plan-share';
 import { bestOption, formatWhen } from '@/lib/plan-times';
 import { cancelPlan, confirmPlan, isVotingOpen, lastTime, type Plan } from '@/lib/plans';
@@ -22,6 +26,7 @@ export default function PlanScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session, group, role } = useSession();
   const { people, plans, error, reload } = usePlans(group?.id);
+  const { nudges, reload: reloadNudges } = useNudges(group?.id);
 
   const me = session?.user.id ?? '';
   const plan = plans?.find((candidate) => candidate.id === id);
@@ -72,15 +77,24 @@ export default function PlanScreen() {
           </ThemedText>
           <Answers {...shared} open={open} />
           <Card title={waiting.length === 0 ? 'Everyone has answered' : 'Waiting for'}>
-            {waiting.length > 0 ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                {waiting.map((person) => nameOf(person.userId)).join(', ')}
-              </ThemedText>
-            ) : null}
+            {waiting.map(({ userId }) => (
+              <View key={userId} style={styles.waiting}>
+                <ThemedText style={styles.grow}>{nameOf(userId)}</ThemedText>
+                {open && userId !== me ? (
+                  <NudgeButton
+                    name={nameOf(userId)}
+                    nudged={nudgedAboutPlan(nudges ?? [], plan.id, userId, now)}
+                    onNudge={() => nudgeAboutPlan(plan.id, userId)}
+                    onDone={reloadNudges}
+                  />
+                ) : null}
+              </View>
+            ))}
           </Card>
         </>
       )}
       {upcoming ? <ShareToWhatsApp plan={plan} /> : null}
+      <Comments kind="plan" id={plan.id} nameOf={nameOf} />
       {canManage ? <Manage {...shared} /> : null}
     </Screen>
   );
@@ -237,5 +251,7 @@ function Manage({ plan, onChanged }: Shared) {
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  waiting: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.two },
+  grow: { flex: 1 },
   option: { gap: Spacing.one, alignItems: 'flex-start' },
 });

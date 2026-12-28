@@ -26,13 +26,14 @@ balances and settling up) and the Hangout Planner exist; notifications and demo 
 | Join by link with preview | Working, including links opened before sign-up | `join.tsx`, `pending-link.ts` |
 | Leave group, sign out | Working | `(tabs)/group.tsx` |
 | Home tab | Quick actions, plans to answer in place, what you owe or are owed, the next plan, and what friends did lately | `(tabs)/index.tsx` |
-| Money tab | Add an expense (equal or custom split), see balances, delete an expense. | `(tabs)/money.tsx`, `add-expense.tsx`, `expenses.ts` |
+| Money tab | Add an expense (equal or custom split), see balances, delete an expense. | `(tabs)/money.tsx`, `add-expense.tsx`, `expense.tsx`, `expenses.ts` |
 | Settling up | Fewest payments, UPI link with the amount filled in, record as UPI or cash, undo. Not yet tried with real UPI apps. | `settle-up.tsx`, `settlements.ts` |
 | UPI ID | Add, change or remove it in the Group tab | `upi-id-card.tsx` |
 | Hangout Planner | Offer times and places, tick what works, optional deadline, confirm or cancel, share to WhatsApp. No notifications yet, so new plans only show on Home. | `(tabs)/plans.tsx`, `new-plan.tsx`, `plan.tsx`, `plans.ts` |
 | Money helpers | Built and unit-tested (paise, rupee input, equal split, debt simplification, UPI links) | `src/lib/money.ts` |
 | Privacy page | Live at `/huddle/privacy` | `privacy.tsx` |
-| Database tests | 136 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans | `supabase/tests/` |
+| Comments and nudges | Working. Only show inside the app until notifications exist. | `comments.tsx`, `nudge-button.tsx`, `comments.ts`, `nudges.ts` |
+| Database tests | 181 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans, comments, nudges | `supabase/tests/` |
 | Android APK | Built with EAS and confirmed working on a phone by the owner | `eas.json` |
 | CI, web deploy, keep-alive | All running | `.github/workflows/` |
 
@@ -77,10 +78,11 @@ balances and settling up) and the Hangout Planner exist; notifications and demo 
 The plan changed on 28 December 2026; [ROADMAP.md](ROADMAP.md) has the stages. The table above
 measures against the old 16-week plan and is kept as a record.
 
-**Stage 1 so far** (on a branch, not live yet): Home shows what's happening and lets you answer a
-plan in place, adding an expense needs only what and how much, and plans can be shared to WhatsApp.
+**Stage 1 is done.** Home shows what's happening and lets you answer a plan in place, adding an expense
+needs only what and how much, and plans can be shared to WhatsApp. Plans and expenses have comments
+with replies, and people can be nudged to answer or pay, once a day.
 
-**Left in stage 1:** comments and replies on plans and expenses, and nudges.
+**Next is stage 2**, the group's own place.
 
 Smaller jobs to fit in along the way:
 

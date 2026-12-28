@@ -1,19 +1,21 @@
 /** What friends did lately, for Home. No network, so it's easy to test. */
+import type { CommentTarget, RecentComment } from '@/lib/comments';
 import type { Expense } from '@/lib/expenses';
 import { formatInr } from '@/lib/money';
 import type { Plan } from '@/lib/plans';
 import type { Settlement } from '@/lib/settlements';
 
-export type Activity = { key: string; at: Date; text: string; planId: string | null };
+export type Activity = { key: string; at: Date; text: string; target: CommentTarget | null };
 
 const DAYS_SHOWN = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Other people's plans, expenses and payments from the last week, newest first. */
+/** Other people's plans, expenses, payments and comments from the last week, newest first. */
 export function recentActivity(input: {
   plans: Plan[];
   expenses: Expense[];
   settlements: Settlement[];
+  comments: RecentComment[];
   me: string;
   nameOf: (userId: string) => string;
   now: Date;
@@ -27,7 +29,7 @@ export function recentActivity(input: {
         key: `plan-${plan.id}`,
         at: plan.createdAt,
         text: `${nameOf(plan.createdBy)} suggested ${plan.title}`,
-        planId: plan.id,
+        target: { kind: 'plan' as const, id: plan.id },
       })),
     ...input.expenses
       .filter((expense) => expense.createdBy !== me)
@@ -35,7 +37,7 @@ export function recentActivity(input: {
         key: `expense-${expense.id}`,
         at: new Date(expense.createdAt),
         text: `${nameOf(expense.createdBy)} added ${expense.description} · ${formatInr(expense.amountPaise)}`,
-        planId: null,
+        target: { kind: 'expense' as const, id: expense.id },
       })),
     ...input.settlements
       .filter((payment) => payment.paidBy !== me && !payment.undoneBy)
@@ -43,7 +45,15 @@ export function recentActivity(input: {
         key: `payment-${payment.id}`,
         at: new Date(payment.createdAt),
         text: `${nameOf(payment.paidBy)} paid ${payment.paidTo === me ? 'you' : nameOf(payment.paidTo)} ${formatInr(payment.amountPaise)}`,
-        planId: null,
+        target: null,
+      })),
+    ...input.comments
+      .filter((comment) => comment.author !== me)
+      .map((comment) => ({
+        key: `comment-${comment.id}`,
+        at: comment.createdAt,
+        text: `${nameOf(comment.author)} on ${comment.about}: ${comment.body}`,
+        target: comment.target,
       })),
   ];
   return items

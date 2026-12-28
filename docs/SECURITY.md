@@ -70,6 +70,17 @@ Design record: [ADR 0006](adr/0006-hangout-plans.md).
 - Only the person who made a plan or the group owner can confirm or cancel it, and answers are
   refused once voting has closed.
 
+## Comments and nudges
+
+Design record: [ADR 0007](adr/0007-comments-and-nudges.md).
+
+- Members can read their group's comments. Writes go through `add_comment` and `delete_comment`, so
+  nobody can comment as someone else, and a reply can't point at another plan, expense or group.
+- Only the author or the group owner can delete a comment, and deleting removes the text itself.
+- Nudge limits are enforced in `nudge_about_plan` and `nudge_to_pay`, not in the app. Clients can't
+  delete a nudge to get around them.
+- A nudge about money is readable only by the two people involved.
+
 ## Authentication
 
 Design record: [ADR 0003](adr/0003-sign-in-methods.md).

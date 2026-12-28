@@ -10,6 +10,9 @@ import { planIdFromUrl } from '@/lib/plan-share';
 import { SessionProvider, useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
+// Opening a shared plan link directly still leaves Home underneath, so there's a way back.
+export const unstable_settings = { anchor: '(tabs)' };
+
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   return (
@@ -57,6 +60,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="add-expense" options={{ presentation: 'modal', headerShown: true, title: 'Add expense' }} />
         <Stack.Screen name="new-plan" options={{ presentation: 'modal', headerShown: true, title: 'New plan' }} />
+        <Stack.Screen name="expense" options={{ headerShown: true, title: 'Expense' }} />
         <Stack.Screen name="plan" options={{ headerShown: true, title: 'Plan' }} />
       </Stack.Protected>
       <Stack.Protected redirectTo={home} guard={!!session && !!profile}>

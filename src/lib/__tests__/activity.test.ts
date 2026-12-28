@@ -16,7 +16,7 @@ const expense = (id: string, createdBy: string, hours: number) => ({
 const payment = (id: string, paidBy: string, paidTo: string, hours: number, undoneBy: string | null = null) => ({
   id, paidBy, paidTo, amountPaise: 5000, method: 'upi' as const, createdAt: hoursAgo(hours).toISOString(), undoneBy,
 });
-const base = { plans: [], expenses: [], settlements: [], me: 'me', nameOf: (id: string) => id.toUpperCase(), now, limit: 4 };
+const base = { plans: [], expenses: [], settlements: [], comments: [], me: 'me', nameOf: (id: string) => id.toUpperCase(), now, limit: 4 };
 
 describe('recentActivity', () => {
   it('mixes plans, expenses and payments, newest first', () => {
@@ -27,7 +27,9 @@ describe('recentActivity', () => {
     expect(items.map((item) => item.text)).toEqual([
       'ASHA added Pizza · ₹1,240.50', 'DEV paid you ₹50', 'DEV suggested Dinner', 'DEV paid ASHA ₹50',
     ]);
-    expect(items.map((item) => item.planId)).toEqual([null, null, 'p', null]);
+    expect(items.map((item) => item.target)).toEqual([
+      { kind: 'expense', id: 'e' }, null, { kind: 'plan', id: 'p' }, null,
+    ]);
   });
 
   it('leaves out my own actions, undone payments and anything a week old', () => {
@@ -35,6 +37,15 @@ describe('recentActivity', () => {
       ...base, plans: [plan('p', 'me', 1), plan('q', 'dev', 7 * 24)], expenses: [expense('e', 'me', 1)],
       settlements: [payment('s', 'dev', 'me', 1, 'dev'), payment('t', 'me', 'dev', 1)],
     })).toEqual([]);
+  });
+
+  it('shows comments and where they are', () => {
+    const comment = (id: string, author: string) => ({
+      id, author, body: '8 instead?', createdAt: hoursAgo(1), target: { kind: 'plan' as const, id: 'p' }, about: 'Dinner',
+    });
+    expect(recentActivity({ ...base, comments: [comment('a', 'dev'), comment('b', 'me')] })).toMatchObject([
+      { text: 'DEV on Dinner: 8 instead?', target: { kind: 'plan', id: 'p' } },
+    ]);
   });
 
   it('stops at the limit', () => {

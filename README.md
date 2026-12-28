@@ -21,10 +21,11 @@ Phase 1a (setup) is done. Today you can:
 - **add shared expenses** with equal or custom splits and see who owes what,
 - **plan a hangout**: offer times and places, let everyone tick what works, then confirm one,
 - **settle up** over UPI or in cash with the fewest payments, and undo a payment that never arrived,
+- **comment** on plans and expenses, **nudge** people to answer or pay, and **share a plan to WhatsApp**,
 - see the member list, leave a group, and sign out.
 
 Group isolation and the invite rules are enforced by Postgres RLS and database functions, with
-136 pgTAP checks in CI. What's next is in
+181 pgTAP checks in CI. What's next is in
 [docs/ROADMAP.md](docs/ROADMAP.md), and details are in
 [docs/STATUS.md](docs/STATUS.md).
 
@@ -56,8 +57,8 @@ Group isolation and the invite rules are enforced by Postgres RLS and database f
 | Stage | Scope |
 | --- | --- |
 | Foundation | ✅ Auth, groups, invites, Hangout Planner, Shared Money |
-| 1. Lighter and quicker | ⏳ Tidier Home, quick answers, WhatsApp sharing, comments, nudges |
-| 2. The group's own place | Who's around, spaces, polls, moods, disappearing photos, reactions |
+| 1. Lighter and quicker | ✅ Tidier Home, quick answers, WhatsApp sharing, comments, nudges |
+| 2. The group's own place | ⏳ Who's around, spaces, polls, moods, disappearing photos, reactions |
 | 3. Beyond the app | Notifications, photo widget, music sharing and widget (needs a new APK) |
 | 4. Memories | Memory Wall, photos on past hangouts |
 | 5. Demo mode | "Try demo" without an account |

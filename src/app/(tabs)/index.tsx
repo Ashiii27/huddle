@@ -8,10 +8,14 @@ import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useAnswer } from '@/hooks/use-answer';
+import { useGroupData } from '@/hooks/use-group-data';
 import { useMoney } from '@/hooks/use-money';
+import { useNudges } from '@/hooks/use-nudges';
 import { usePlans } from '@/hooks/use-plans';
-import { recentActivity } from '@/lib/activity';
+import { recentActivity, type Activity } from '@/lib/activity';
+import { loadRecentComments } from '@/lib/comments';
 import { formatInr } from '@/lib/money';
+import { askingMeToPay } from '@/lib/nudges';
 import { formatWhen } from '@/lib/plan-times';
 import { isVotingOpen, lastTime, type Plan } from '@/lib/plans';
 import { useSession } from '@/lib/session';
@@ -23,24 +27,37 @@ export default function HomeScreen() {
   const { session, profile, group } = useSession();
   const { money, error: moneyError, reload: reloadMoney } = useMoney(group?.id);
   const { plans, error: plansError, reload: reloadPlans } = usePlans(group?.id);
+  const { nudges, error: nudgesError, reload: reloadNudges } = useNudges(group?.id);
+  const { data: comments, error: commentsError, reload: reloadComments } = useGroupData(group?.id, loadRecentComments);
 
   const now = new Date();
   const me = session?.user.id ?? '';
-  const error = moneyError ?? plansError;
+  const error = moneyError ?? plansError ?? nudgesError ?? commentsError;
+  const loaded = money && plans && nudges && comments;
   const names = new Map(money?.people.map((person) => [person.userId, person.name]));
   const net = money?.balances.find((balance) => balance.userId === me)?.netPaise ?? 0;
-  const [answerNow, ...answerLater] = (plans ?? []).filter((plan) => isVotingOpen(plan, now) && !plan.answered.includes(me));
+  const nameOf = (userId: string) => names.get(userId) ?? 'Someone';
+  const nudgerOf = (plan: Plan) => {
+    const nudge = nudges?.find((candidate) => candidate.planId === plan.id && candidate.to === me);
+    return nudge ? nameOf(nudge.from) : null;
+  };
+  // Plans someone is waiting on come first.
+  const [answerNow, ...answerLater] = (plans ?? [])
+    .filter((plan) => isVotingOpen(plan, now) && !plan.answered.includes(me))
+    .sort((a, b) => Number(!!nudgerOf(b)) - Number(!!nudgerOf(a)));
+  const askers = net < 0 ? askingMeToPay(nudges ?? [], money?.settlements ?? [], me).map(nameOf) : [];
   const [next] = (plans ?? [])
     .filter((plan) => plan.confirmedTime && lastTime(plan) > now)
     .sort((a, b) => lastTime(a).getTime() - lastTime(b).getTime());
   const activity =
-    money && plans
+    loaded
       ? recentActivity({
           plans,
           expenses: money.expenses,
           settlements: money.settlements,
           me,
-          nameOf: (userId) => names.get(userId) ?? 'Someone',
+          comments,
+          nameOf,
           now,
           limit: ACTIVITY_SHOWN,
         })
@@ -49,6 +66,8 @@ export default function HomeScreen() {
   function reload() {
     reloadMoney();
     reloadPlans();
+    reloadNudges();
+    reloadComments();
   }
 
   return (
@@ -80,20 +99,24 @@ export default function HomeScreen() {
 
       <ErrorText>{error}</ErrorText>
       {error ? <Button title="Try again" variant="secondary" onPress={reload} /> : null}
-      {!error && (!money || !plans) ? <ThemedText themeColor="textSecondary">Loading…</ThemedText> : null}
+      {!error && !loaded ? <ThemedText themeColor="textSecondary">Loading…</ThemedText> : null}
 
-      {answerNow ? <QuickAnswer key={answerNow.id} plan={answerNow} me={me} onSaved={reloadPlans} /> : null}
+      {answerNow ? (
+        <QuickAnswer key={answerNow.id} plan={answerNow} nudger={nudgerOf(answerNow)} me={me} onSaved={reloadPlans} />
+      ) : null}
 
       {answerLater.length > 0 || net !== 0 ? (
         <Card title="Needs a look">
           {answerLater.map((plan) => (
             <RowLink key={plan.id} href={{ pathname: '/plan', params: { id: plan.id } }}>
               <ThemedText>When works for {plan.title}? ›</ThemedText>
+              <NudgedBy name={nudgerOf(plan)} />
             </RowLink>
           ))}
           {net !== 0 ? (
             <RowLink href="/money">
               <ThemedText>{net < 0 ? `You owe ${formatInr(-net)}` : `You're owed ${formatInr(net)}`} ›</ThemedText>
+              {askers.length > 0 ? <NudgedBy name={askers.join(' and ')} /> : null}
             </RowLink>
           ) : null}
         </Card>
@@ -114,14 +137,16 @@ export default function HomeScreen() {
       {activity.length > 0 ? (
         <Card title="Lately">
           {activity.map((item) => (
-            <RowLink key={item.key} href={item.planId ? { pathname: '/plan', params: { id: item.planId } } : '/money'}>
-              <ThemedText type="small">{item.text} ›</ThemedText>
+            <RowLink key={item.key} href={activityHref(item)}>
+              <ThemedText type="small" numberOfLines={2}>
+                {item.text} ›
+              </ThemedText>
             </RowLink>
           ))}
         </Card>
       ) : null}
 
-      {money && plans && !answerNow && net === 0 && !next && activity.length === 0 ? (
+      {loaded && !answerNow && net === 0 && !next && activity.length === 0 ? (
         <Card title="All quiet">
           <ThemedText type="small" themeColor="textSecondary">
             You&apos;re settled up and nothing is planned. Suggest something?
@@ -133,7 +158,7 @@ export default function HomeScreen() {
 }
 
 /** Answer a plan without leaving Home: tick what works, then send. */
-function QuickAnswer({ plan, me, onSaved }: { plan: Plan; me: string; onSaved: () => void }) {
+function QuickAnswer({ plan, nudger, me, onSaved }: { plan: Plan; nudger: string | null; me: string; onSaved: () => void }) {
   const { group } = useSession();
   const { picked, toggle, save, busy, error, noTimes, buttonTitle } = useAnswer(plan, me, onSaved);
   const choice = (id: string, label: string) => (
@@ -142,6 +167,7 @@ function QuickAnswer({ plan, me, onSaved }: { plan: Plan; me: string; onSaved: (
 
   return (
     <Card title={`When works for ${plan.title}?`}>
+      <NudgedBy name={nudger} />
       <View style={styles.wrap}>{plan.times.map((time) => choice(time.id, formatWhen(time.startsAt)))}</View>
       {plan.places.length > 0 ? (
         <>
@@ -161,6 +187,20 @@ function QuickAnswer({ plan, me, onSaved }: { plan: Plan; me: string; onSaved: (
       </RowLink>
     </Card>
   );
+}
+
+function NudgedBy({ name }: { name: string | null }) {
+  if (!name) return null;
+  return (
+    <ThemedText type="small" themeColor="textSecondary">
+      👋 {name} nudged you
+    </ThemedText>
+  );
+}
+
+function activityHref({ target }: Activity): Href {
+  if (!target) return '/money';
+  return { pathname: target.kind === 'plan' ? '/plan' : '/expense', params: { id: target.id } };
 }
 
 function RowLink({ href, children }: { href: Href; children: ReactNode }) {
