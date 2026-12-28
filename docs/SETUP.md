@@ -113,6 +113,7 @@ Migrations live in `supabase/migrations/` and must be applied **in filename orde
 | `20261228010000_statuses.sql` | `statuses`, `status_joins`; `set_status`, `clear_status`, `join_status` |
 | `20261228020000_polls.sql` | `polls`, `poll_options`, `poll_votes`; `create_poll`, `vote_poll`, `delete_poll` |
 | `20261228030000_spaces.sql` | `spaces`, `posts`; `create_space`, `delete_space`, `add_post`, `delete_post`; comments on posts |
+| `20261228040000_group_personality.sql` | Nicknames, titles and the group motto; `name_member`; owners can edit only how a group looks |
 
 Either way works:
 

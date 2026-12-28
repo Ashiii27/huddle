@@ -1,4 +1,4 @@
-import { loadPeople, type Person } from '@/lib/expenses';
+import { loadPeople, type Person } from '@/lib/people';
 import { supabase } from '@/lib/supabase';
 
 export type TimeOption = { id: string; startsAt: Date; voters: string[] };

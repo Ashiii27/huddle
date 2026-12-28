@@ -11,6 +11,7 @@ import type { GroupMoney } from '@/lib/expenses';
 import { successHaptic } from '@/lib/haptics';
 import { buildUpiLink, formatInr, isUpiId, simplifyDebts, type Payment } from '@/lib/money';
 import { nudgedToPay, nudgeToPay, type Nudge } from '@/lib/nudges';
+import type { Person } from '@/lib/people';
 import { useSession } from '@/lib/session';
 import { createSettlement, undoSettlement, type PaymentMethod, type Settlement } from '@/lib/settlements';
 
@@ -23,7 +24,7 @@ export function SettleUpCard({ money, nudges, me, nameOf, onChanged, onNudged }:
   const payments = simplifyDebts(money.balances);
   if (payments.length === 0) return null;
   const isMine = (payment: Payment) => payment.from === me || payment.to === me;
-  const upiIds = new Map(money.people.map((person) => [person.userId, person.upiId]));
+  const people = new Map(money.people.map((person) => [person.userId, person]));
 
   return (
     <Card title="Settle up">
@@ -31,7 +32,7 @@ export function SettleUpCard({ money, nudges, me, nameOf, onChanged, onNudged }:
         <MyPayment
           key={`${payment.from}-${payment.to}-${payment.amountPaise}`}
           payment={payment}
-          upiId={upiIds.get(payment.to) ?? null}
+          payee={people.get(payment.to)}
           me={me}
           nameOf={nameOf}
           onChanged={onChanged}
@@ -55,25 +56,26 @@ export function SettleUpCard({ money, nudges, me, nameOf, onChanged, onNudged }:
   );
 }
 
-type MyPaymentProps = Shared & { payment: Payment; upiId: string | null; nudged: boolean; onNudged: () => void };
+type MyPaymentProps = Shared & { payment: Payment; payee: Person | undefined; nudged: boolean; onNudged: () => void };
 
 /**
  * One payment to or from you. UPI apps don't report back whether a payment went through, so
  * paying and recording it are separate steps.
  */
-function MyPayment({ payment, upiId, me, nameOf, onChanged, nudged, onNudged }: MyPaymentProps) {
+function MyPayment({ payment, payee, me, nameOf, onChanged, nudged, onNudged }: MyPaymentProps) {
   const { group } = useSession();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<PaymentMethod | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const paying = payment.from === me;
+  const upiId = payee?.upiId;
   const other = nameOf(paying ? payment.to : payment.from);
 
   async function openUpiApp() {
-    if (!upiId) return;
+    if (!payee || !upiId) return;
     setError(null);
-    const link = buildUpiLink({ vpa: upiId, name: other, amountPaise: payment.amountPaise, note: 'Huddle' });
+    const link = buildUpiLink({ vpa: upiId, name: payee.realName, amountPaise: payment.amountPaise, note: 'Huddle' });
     try {
       // On the web, navigating keeps this page open and lets a phone hand the link to a UPI app.
       if (Platform.OS === 'web') window.location.href = link;
@@ -120,10 +122,10 @@ function MyPayment({ payment, upiId, me, nameOf, onChanged, nudged, onNudged }: 
       ) : null}
       {open ? (
         <>
-          {paying && upiId && isUpiId(upiId) ? (
+          {paying && payee && upiId && isUpiId(upiId) ? (
             <>
               <ThemedText type="small" themeColor="textSecondary" selectable>
-                UPI ID: {upiId}
+                UPI ID: {upiId} ({payee.realName})
               </ThemedText>
               <Button title="Pay with a UPI app" onPress={openUpiApp} color={group?.color} />
             </>

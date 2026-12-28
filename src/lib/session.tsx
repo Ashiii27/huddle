@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 export type Profile = { id: string; name: string; avatar_url: string | null; upi_id: string | null };
-export type Group = { id: string; name: string; emoji: string; color: string; created_by: string };
+export type Group = { id: string; name: string; emoji: string; color: string; motto: string | null; created_by: string };
 export type Role = 'owner' | 'member';
 
 type SessionState = {
@@ -28,7 +28,7 @@ async function loadUserData(userId: string): Promise<Loaded> {
     supabase.from('profiles').select('id, name, avatar_url, upi_id').eq('id', userId).maybeSingle(),
     supabase
       .from('memberships')
-      .select('role, joined_at, groups (id, name, emoji, color, created_by)')
+      .select('role, joined_at, groups (id, name, emoji, color, motto, created_by)')
       .eq('user_id', userId)
       .is('left_at', null)
       .order('joined_at', { ascending: false })

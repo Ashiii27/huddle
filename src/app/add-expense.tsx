@@ -6,7 +6,8 @@ import { Button, Choice, ErrorText, TextField } from '@/components/form';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { createExpense, equalShares, loadPeople, type Person, type Share } from '@/lib/expenses';
+import { createExpense, equalShares, type Share } from '@/lib/expenses';
+import { loadPeople, type Person } from '@/lib/people';
 import { formatInr, MAX_EXPENSE_PAISE, parseRupees } from '@/lib/money';
 import { useSession } from '@/lib/session';
 

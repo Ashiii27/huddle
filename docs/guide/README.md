@@ -30,6 +30,7 @@ To run the app while you read, follow [SETUP.md](../SETUP.md).
 | 12 | [Who's around](12-statuses.md) | Data that expires |
 | 13 | [Quick polls](13-polls.md) | Letting a primary key do the work, and sharing a pattern |
 | 14 | [Spaces](14-spaces.md) | Extending a table without breaking the live app |
+| 15 | [Nicknames and titles](15-nicknames.md) | One place for names, and thinking about misuse |
 | Last | [Testing and shipping](90-testing-and-shipping.md) | Proving it works, and releasing in the right order |
 
 ## Words you'll meet

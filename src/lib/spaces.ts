@@ -1,4 +1,4 @@
-import { loadPeople, type Person } from '@/lib/expenses';
+import { loadPeople, type Person } from '@/lib/people';
 import { supabase } from '@/lib/supabase';
 
 export type Space = { id: string; name: string; emoji: string; createdBy: string };

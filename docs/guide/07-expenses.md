@@ -82,9 +82,9 @@ That `security_invoker = true` is a trap worth remembering. By default a view ru
 
 ## The app's side
 
-[`expenses.ts`](../../src/lib/expenses.ts):
+[`expenses.ts`](../../src/lib/expenses.ts), with **`loadPeople`** in [`people.ts`](../../src/lib/people.ts), which gets
+everyone who is *or was* in the group, so old expenses still have names:
 
-- **`loadPeople`** gets everyone who is *or was* in the group, so old expenses still have names.
 - **`loadGroupMoney`** loads people, balances, expenses and payments at the same time.
 - **`loadExpense`** gets one expense, however old.
 - **`toExpense`** translates a database row (`amount_paise`) into the app's shape (`amountPaise`).

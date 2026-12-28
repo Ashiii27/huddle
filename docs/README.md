@@ -24,3 +24,4 @@ Decision records so far:
 - [ADR 0008](adr/0008-one-status-that-expires.md): one status per person, which expires and leaves no history
 - [ADR 0009](adr/0009-quick-polls.md): polls are one question, one vote each, and always close
 - [ADR 0010](adr/0010-spaces.md): spaces are boards with posts, not channels with chat
+- [ADR 0011](adr/0011-group-personality.md): friends name each other, but nobody can borrow a name

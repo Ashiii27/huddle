@@ -103,6 +103,12 @@ Members can read every space in their group; there are no private ones. Posts ar
 can post as someone else. Deleting a space with posts in it is the group owner's alone, because it removes other
 people's words ([ADR 0010](adr/0010-spaces.md)).
 
+## Names
+
+Any member can give any member a nickname, so names can't be proof of who someone is. A nickname can't match another
+member's name or nickname, and UPI payments always use the real name ([ADR 0011](adr/0011-group-personality.md)).
+Owners can edit a group's name, emoji, colour and motto, and no other column.
+
 ## Authentication
 
 Design record: [ADR 0003](adr/0003-sign-in-methods.md).

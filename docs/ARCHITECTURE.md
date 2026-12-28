@@ -161,6 +161,7 @@ Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_u
 `set_status(gid, icon, what, can_join, hours)`, `clear_status(gid)`, `join_status(sid, joining)`,
 `create_poll(gid, what, choices, days)`, `vote_poll(pid, choice)`, `delete_poll(pid)`,
 `create_space(gid, what, icon)`, `delete_space(sid)`, `add_post(sid, words)`, `delete_post(pid)`,
+`name_member(gid, who, nick, fun_title)`,
 plus internal helpers
 (`invite_code_hash`, `base32_encode`, `lookup_invite`, `invite_rate_limited`). What's
 planned next is in the [roadmap](ROADMAP.md).
