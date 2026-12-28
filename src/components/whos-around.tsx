@@ -5,8 +5,8 @@ import { Button, Choice, ErrorText, TextField } from '@/components/form';
 import { Card } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useAction } from '@/hooks/use-action';
 import { useGroupData } from '@/hooks/use-group-data';
-import { successHaptic } from '@/lib/haptics';
 import { useSession } from '@/lib/session';
 import {
   clearStatus,
@@ -27,29 +27,13 @@ import {
 export function WhosAround({ withMoods = false }: { withMoods?: boolean }) {
   const { session, group } = useSession();
   const { data, error: loadError, reload } = useGroupData(group?.id, loadGroupStatuses);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { run, busy, error } = useAction(reload);
   if (!group) return null;
 
   const me = session?.user.id ?? '';
   const names = new Map(data?.people.map((person) => [person.userId, person.name]));
   const nameOf = (userId: string) => names.get(userId) ?? 'Someone';
   const { mine, friends } = sortStatuses(data?.statuses ?? [], me, new Date());
-
-  async function run(action: () => Promise<void>) {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await action();
-      successHaptic();
-    } catch (actionError) {
-      setError((actionError as { message?: string }).message ?? 'Something went wrong. Try again.');
-    }
-    // Reload either way: a refusal usually means the status has just ended.
-    reload();
-    setBusy(false);
-  }
 
   return (
     <>

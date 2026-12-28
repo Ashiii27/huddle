@@ -22,3 +22,4 @@ Decision records so far:
 - [ADR 0006](adr/0006-hangout-plans.md): plans offer options, members tick what works, one person confirms
 - [ADR 0007](adr/0007-comments-and-nudges.md): comments hang off a plan or an expense, and nudges are limited by the database
 - [ADR 0008](adr/0008-one-status-that-expires.md): one status per person, which expires and leaves no history
+- [ADR 0009](adr/0009-quick-polls.md): polls are one question, one vote each, and always close

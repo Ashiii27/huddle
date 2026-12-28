@@ -20,6 +20,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/app/add-expense.tsx`](../../src/app/add-expense.tsx) | Add an expense. `AddExpenseScreen` | [7](07-expenses.md) |
 | [`src/app/expense.tsx`](../../src/app/expense.tsx) | One expense with its shares and comments. `ExpenseScreen` | [7](07-expenses.md) |
 | [`src/app/new-plan.tsx`](../../src/app/new-plan.tsx) | Make a plan. `NewPlanScreen` | [9](09-plans.md) |
+| [`src/app/new-poll.tsx`](../../src/app/new-poll.tsx) | Ask the group something. `NewPollScreen` | [13](13-polls.md) |
 | [`src/app/plan.tsx`](../../src/app/plan.tsx) | One plan: answer, confirm, share, comment. `PlanScreen` | [9](09-plans.md) |
 | [`src/app/privacy.tsx`](../../src/app/privacy.tsx) | The public privacy page Google asks for. `PrivacyScreen`, built from small `Section`s | [4](04-sign-in.md) |
 
@@ -39,6 +40,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/components/comments.tsx`](../../src/components/comments.tsx) | Comments on a plan or expense | [11](11-comments-and-nudges.md) |
 | [`src/components/nudge-button.tsx`](../../src/components/nudge-button.tsx) | The one-tap reminder | [11](11-comments-and-nudges.md) |
 | [`src/components/whos-around.tsx`](../../src/components/whos-around.tsx) | Statuses, joining, and the mood picker | [12](12-statuses.md) |
+| [`src/components/polls.tsx`](../../src/components/polls.tsx) | Polls on Home and Hangout | [13](13-polls.md) |
 | [`src/components/external-link.tsx`](../../src/components/external-link.tsx) | `ExternalLink`: opens a site in a new tab on the web, or an in-app browser on a phone | [5](05-app-shell.md) |
 
 ## Hooks
@@ -50,6 +52,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/hooks/use-plans.ts`](../../src/hooks/use-plans.ts) | `usePlans`: `useGroupData` for plans | [5](05-app-shell.md) |
 | [`src/hooks/use-nudges.ts`](../../src/hooks/use-nudges.ts) | `useNudges`: `useGroupData` for nudges | [11](11-comments-and-nudges.md) |
 | [`src/hooks/use-answer.ts`](../../src/hooks/use-answer.ts) | `useAnswer`: your ticks on a plan, and sending them | [9](09-plans.md) |
+| [`src/hooks/use-action.ts`](../../src/hooks/use-action.ts) | `useAction`: run one change at a time and show its error | [13](13-polls.md) |
 | [`src/hooks/use-theme.ts`](../../src/hooks/use-theme.ts) | `useTheme`: the current colours | [5](05-app-shell.md) |
 | [`src/hooks/use-color-scheme.ts`](../../src/hooks/use-color-scheme.ts) | Light or dark, on a phone | [5](05-app-shell.md) |
 | [`src/hooks/use-color-scheme.web.ts`](../../src/hooks/use-color-scheme.web.ts) | Light or dark, in a browser. `useColorScheme` starts as light to match the page that was built in advance, then `subscribe` tells it when the setting changes | [5](05-app-shell.md) |
@@ -73,6 +76,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/comments.ts`](../../src/lib/comments.ts) | Loading, threading and writing comments | [11](11-comments-and-nudges.md) |
 | [`src/lib/nudges.ts`](../../src/lib/nudges.ts) | Loading and sending nudges | [11](11-comments-and-nudges.md) |
 | [`src/lib/statuses.ts`](../../src/lib/statuses.ts) | Statuses, and the words shown for them | [12](12-statuses.md) |
+| [`src/lib/polls.ts`](../../src/lib/polls.ts) | Loading polls, voting, and who won | [13](13-polls.md) |
 | [`src/lib/haptics.ts`](../../src/lib/haptics.ts) | `successHaptic`: a small buzz when something works. Does nothing on the web | [5](05-app-shell.md) |
 
 ## Unit tests
@@ -87,6 +91,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/__tests__/activity.test.ts`](../../src/lib/__tests__/activity.test.ts) | Order, limits and what's left out | [10](10-home.md) |
 | [`src/lib/__tests__/comments-nudges.test.ts`](../../src/lib/__tests__/comments-nudges.test.ts) | Threads, daily limits, and nudges that clear | [11](11-comments-and-nudges.md) |
 | [`src/lib/__tests__/statuses.test.ts`](../../src/lib/__tests__/statuses.test.ts) | Sorting, ending and wording | [12](12-statuses.md) |
+| [`src/lib/__tests__/polls.test.ts`](../../src/lib/__tests__/polls.test.ts) | Closing time, your vote, ties | [13](13-polls.md) |
 | [`src/lib/__tests__/guide.test.js`](../../src/lib/__tests__/guide.test.js) | Keeps this course matching the code | [Intro](README.md) |
 
 ## Styles and types
@@ -110,6 +115,7 @@ Look up a file, then open its chapter for how it works.
 | [`supabase/migrations/20261227020000_plans.sql`](../../supabase/migrations/20261227020000_plans.sql) | Plans, options, answers and votes | [9](09-plans.md) |
 | [`supabase/migrations/20261228000000_comments_and_nudges.sql`](../../supabase/migrations/20261228000000_comments_and_nudges.sql) | Comments and nudges | [11](11-comments-and-nudges.md) |
 | [`supabase/migrations/20261228010000_statuses.sql`](../../supabase/migrations/20261228010000_statuses.sql) | Statuses and who joined them | [12](12-statuses.md) |
+| [`supabase/migrations/20261228020000_polls.sql`](../../supabase/migrations/20261228020000_polls.sql) | Polls, choices and votes | [13](13-polls.md) |
 
 ## Database tests
 
@@ -124,14 +130,15 @@ Look up a file, then open its chapter for how it works.
 | [`supabase/tests/plans.test.sql`](../../supabase/tests/plans.test.sql) | Answering, deadlines, confirming, isolation | [9](09-plans.md) |
 | [`supabase/tests/comments_nudges.test.sql`](../../supabase/tests/comments_nudges.test.sql) | Replies, deleting, daily limits, isolation | [11](11-comments-and-nudges.md) |
 | [`supabase/tests/statuses.test.sql`](../../supabase/tests/statuses.test.sql) | Replacing, expiring, joining, isolation | [12](12-statuses.md) |
+| [`supabase/tests/polls.test.sql`](../../supabase/tests/polls.test.sql) | Voting, closing, deleting, isolation | [13](13-polls.md) |
 
 ## Automation
 
 | File | What it does | Chapter |
 | --- | --- | --- |
-| [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | Checks every pull request | [13](13-testing-and-shipping.md) |
-| [`.github/workflows/deploy-web.yml`](../../.github/workflows/deploy-web.yml) | Publishes the website | [13](13-testing-and-shipping.md) |
-| [`.github/workflows/supabase-keepalive.yml`](../../.github/workflows/supabase-keepalive.yml) | Keeps the free database awake | [13](13-testing-and-shipping.md) |
+| [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | Checks every pull request | [Last](90-testing-and-shipping.md) |
+| [`.github/workflows/deploy-web.yml`](../../.github/workflows/deploy-web.yml) | Publishes the website | [Last](90-testing-and-shipping.md) |
+| [`.github/workflows/supabase-keepalive.yml`](../../.github/workflows/supabase-keepalive.yml) | Keeps the free database awake | [Last](90-testing-and-shipping.md) |
 
 ## Configuration
 

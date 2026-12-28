@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { GroupBadge } from '@/components/group-identity';
+import { Polls } from '@/components/polls';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { WhosAround } from '@/components/whos-around';
@@ -31,6 +32,7 @@ export default function HangoutScreen() {
         </Pressable>
       </Link>
       <WhosAround withMoods />
+      <Polls />
     </Screen>
   );
 }

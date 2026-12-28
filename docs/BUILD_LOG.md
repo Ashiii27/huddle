@@ -308,6 +308,7 @@ except for Windows line endings in three functions from the first migration, pas
 - The Group tab became **Hangout**. Members, invites and settings are one tap inside it.
 - **Who's around:** set "I'm free", "Up for chai" or "Gaming" in one tap from Home, and join a friend's
   with "I'm in". Moods share the same single status ([ADR 0008](adr/0008-one-status-that-expires.md)).
+- **Quick polls** ([ADR 0009](adr/0009-quick-polls.md)): one vote each, and they always close.
 
 ## Lessons learned
 

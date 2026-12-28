@@ -60,6 +60,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="add-expense" options={{ presentation: 'modal', headerShown: true, title: 'Add expense' }} />
         <Stack.Screen name="new-plan" options={{ presentation: 'modal', headerShown: true, title: 'New plan' }} />
+        <Stack.Screen name="new-poll" options={{ presentation: 'modal', headerShown: true, title: 'New poll' }} />
         <Stack.Screen name="group" options={{ headerShown: true, title: 'Group' }} />
         <Stack.Screen name="expense" options={{ headerShown: true, title: 'Expense' }} />
         <Stack.Screen name="plan" options={{ headerShown: true, title: 'Plan' }} />
