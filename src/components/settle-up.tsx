@@ -129,7 +129,7 @@ function MyPayment({ payment, upiId, me, nameOf, onChanged, nudged, onNudged }: 
             </>
           ) : paying ? (
             <ThemedText type="small" themeColor="textSecondary">
-              {other} hasn&apos;t added a UPI ID yet. They can add one in the Group tab.
+              {other} hasn&apos;t added a UPI ID yet. They can add one in the Hangout tab, under settings.
             </ThemedText>
           ) : null}
           <ThemedText type="small" themeColor="textSecondary">

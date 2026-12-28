@@ -109,6 +109,8 @@ Migrations live in `supabase/migrations/` and must be applied **in filename orde
 | `20261227000000_settlements.sql` | `settlements`, `create_settlement` and `undo_settlement`; `group_balances` now counts payments |
 | `20261227010000_fix_upi_id_check.sql` | Corrects the `profiles.upi_id` check, which refused every UPI ID |
 | `20261227020000_plans.sql` | `plans`, `plan_options`, `plan_answers`, `plan_votes`; `create_plan`, `answer_plan`, `confirm_plan`, `cancel_plan` |
+| `20261228000000_comments_and_nudges.sql` | `comments`, `nudges`; `add_comment`, `delete_comment`, `nudge_about_plan`, `nudge_to_pay` |
+| `20261228010000_statuses.sql` | `statuses`, `status_joins`; `set_status`, `clear_status`, `join_status` |
 
 Either way works:
 
@@ -120,8 +122,8 @@ Either way works:
   them as applied with `supabase migration repair --remote --status applied <version>`.
 
 Check that it worked: **Database → Functions** should list `create_invite`, `preview_invite`,
-`redeem_invite` and the expense, settlement and plan functions in the table above, and
-**Table Editor** should show RLS **enabled** on all 12 tables.
+`redeem_invite` and the other functions in the table above, and
+**Table Editor** should show RLS **enabled** on all 16 tables.
 
 ## 5. Configure Supabase Auth URLs
 
@@ -296,7 +298,7 @@ npm test                                  # Jest: money, invite-link and auth-li
 supabase db start && supabase test db     # pgTAP: RLS and invite tests (needs Docker)
 ```
 
-Expected: lint and typecheck clean, all Jest suites pass, and all 136 pgTAP checks pass.
+Expected: lint and typecheck clean, all Jest suites pass, and every pgTAP check passes.
 
 ## 10. Verify everything end to end
 
@@ -307,9 +309,12 @@ Expected: lint and typecheck clean, all Jest suites pass, and all 136 pgTAP chec
 3. **Google:** sign out, tap **Continue with Google**, pick an account. You should come back to
    the app signed in, with your Google name pre-filled.
 4. **Group:** create a group (name, emoji, colour). Home shows its identity.
-5. **Invite:** in the Group tab, tap **Create invite link**. Open it in a private window, sign
+5. **Invite:** in the Hangout tab, open **Members, invites and settings** and tap **Create invite link**. Open it in a private window, sign
    in as someone else, check the preview (emoji, name, member count) and tap **Join**.
-6. **Isolation:** the second account sees only that group. Revoke the link and confirm it no
+6. **Who's around:** on Home, tap **Up for chai**. The other account sees it and can tap **I'm in**.
+7. **Plan and pay:** make a plan and answer it from the other account's Home. Add an expense, then nudge
+   from the Money tab.
+8. **Isolation:** the second account sees only that group. Revoke the link and confirm it no
    longer works.
 
 ## 11. Troubleshooting

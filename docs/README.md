@@ -16,3 +16,8 @@ Decision records so far:
 - [ADR 0001](adr/0001-expo-over-pwa.md): React Native + Expo instead of a PWA
 - [ADR 0002](adr/0002-invites-as-database-functions.md): invites as database functions, not an Edge Function
 - [ADR 0003](adr/0003-sign-in-methods.md): passwordless email plus Google sign-in, with explicit redirects
+- [ADR 0004](adr/0004-expense-ledger.md): expenses as a ledger in whole paise
+- [ADR 0005](adr/0005-settlements.md): payments are recorded by the people in them, and can be undone
+- [ADR 0006](adr/0006-hangout-plans.md): plans offer options, members tick what works, one person confirms
+- [ADR 0007](adr/0007-comments-and-nudges.md): comments hang off a plan or an expense, and nudges are limited by the database
+- [ADR 0008](adr/0008-one-status-that-expires.md): one status per person, which expires and leaves no history

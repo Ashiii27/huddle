@@ -81,6 +81,17 @@ Design record: [ADR 0007](adr/0007-comments-and-nudges.md).
   delete a nudge to get around them.
 - A nudge about money is readable only by the two people involved.
 
+## Statuses
+
+Design record: [ADR 0008](adr/0008-one-status-that-expires.md).
+
+- A status says only what the person chose to say. No location is asked for, used or stored.
+- Only current members can read one, and only until it ends. The read policy checks the end time, so an
+  expired status is unreadable even to someone calling the API directly.
+- There's no history: setting or clearing a status deletes the last one and who joined it.
+- Writes go through `set_status`, `clear_status` and `join_status`, so nobody can set someone else's
+  status or join on their behalf.
+
 ## Authentication
 
 Design record: [ADR 0003](adr/0003-sign-in-methods.md).

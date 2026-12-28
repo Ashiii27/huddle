@@ -24,8 +24,8 @@ export default function AppTabs() {
           <TabTrigger name="money" href="/money" asChild>
             <TabButton>Money</TabButton>
           </TabTrigger>
-          <TabTrigger name="group" href="/group" asChild>
-            <TabButton>Group</TabButton>
+          <TabTrigger name="hangout" href="/hangout" asChild>
+            <TabButton>Hangout</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>

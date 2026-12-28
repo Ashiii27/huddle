@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorText } from '@/components/form';
-import { GroupBadge } from '@/components/group-identity';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { UpiIdCard } from '@/components/upi-id-card';
@@ -99,14 +98,7 @@ export default function GroupScreen() {
   if (!group) return null;
 
   return (
-    <Screen title="Group">
-      <View style={styles.identity}>
-        <GroupBadge emoji={group.emoji} color={group.color} size={64} />
-        <ThemedText type="subtitle" style={styles.groupName}>
-          {group.name}
-        </ThemedText>
-      </View>
-
+    <Screen title={`${group.emoji} ${group.name}`}>
       <Card title={members.length === 1 ? '1 member' : `${members.length} members`}>
         {members.map((member) => (
           <View key={member.user_id} style={styles.memberRow}>
@@ -179,8 +171,6 @@ export default function GroupScreen() {
 }
 
 const styles = StyleSheet.create({
-  identity: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  groupName: { flex: 1 },
   memberRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   inviteRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   inviteText: { flex: 1 },

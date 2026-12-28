@@ -23,7 +23,7 @@ flowchart LR
     RT[Realtime <i>planned</i>]
     ST[Storage, private buckets <i>planned</i>]
     FN[Edge Functions <i>planned</i><br/>push, track matching, demo login]
-    CRON[pg_cron <i>planned</i><br/>nudges, demo reset]
+    CRON[pg_cron <i>planned</i><br/>photo expiry, demo reset]
   end
   GOOG[Google OAuth]
   YT[YouTube Data API v3 <i>planned</i>]
@@ -110,7 +110,7 @@ Router `Stack.Protected` group that only exists while its guard holds:
 flowchart LR
   S[sign-in] -->|session| P[setup<br/>pick a name]
   P -->|profile| W[welcome<br/>start or join a group]
-  W -->|group| T["(tabs)<br/>Home, Plans, Money, Group"]
+  W -->|group| T["(tabs)<br/>Home, Plans, Money, Hangout"]
   J[join?code=...] -->|redeem| T
   PR[privacy<br/>public]
 ```
@@ -119,6 +119,9 @@ flowchart LR
   past a step and the public `/privacy` page never becomes the fallback.
 - An invite link opened before sign-in is saved (`src/lib/pending-link.ts`) and reopened
   once the person has a profile.
+- A shared plan link opened before sign-in works the same way, and opens the plan once the person is in
+  a group. Members of other groups only see that the plan doesn't exist.
+- `(tabs)` is the stack's anchor, so a screen opened straight from a link still leads back to Home.
 - The database enforces the real rules either way; the guards are UX.
 
 ## Data model (built)
@@ -140,6 +143,8 @@ Defined in `supabase/migrations/`. Every table has RLS on.
 | `plan_answers`, `plan_votes` | Who has answered, and which options they ticked | Members read; written only through `answer_plan` |
 | `comments` | `group_id`, `plan_id` or `expense_id`, `parent_id`, `author`, `body`, `deleted_at` | Members read; written only through `add_comment` and `delete_comment` |
 | `nudges` | `group_id`, `plan_id` (null: about money), `from_user`, `to_user` | Members read plan nudges; only the two people read money ones; written only through `nudge_about_plan` and `nudge_to_pay` |
+| `statuses` | `group_id`, `user_id` (one each), `emoji`, `words`, `joinable`, `ends_at` | Members read current ones; expired ones are hidden from everyone; written only through `set_status` and `clear_status` |
+| `status_joins` | `status_id`, `group_id`, `user_id` | Members read, while the status is current; written only through `join_status` |
 | `group_balances` (view) | `group_id`, `user_id`, `net_paise` | Runs with the caller's RLS (`security_invoker`); positive means owed money |
 
 Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_uses, valid_days)`,
@@ -147,21 +152,34 @@ Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_u
 `create_expense(gid, what, total_paise, payer, shares)`, `delete_expense(eid)`,
 `create_settlement(gid, payer, payee, total_paise, how)`, `undo_settlement(sid)`,
 `create_plan(gid, what, times, places, closes_at)`, `answer_plan(pid, option_ids)`,
-`confirm_plan(pid, time_option, place_option)`, `cancel_plan(pid)`, plus internal helpers
-(`invite_code_hash`, `base32_encode`, `lookup_invite`, `invite_rate_limited`). The full planned
-model (moods, memories, now playing, ...) is in the project
-context doc.
+`confirm_plan(pid, time_option, place_option)`, `cancel_plan(pid)`,
+`add_comment(words, on_plan, on_expense, reply_to)`, `delete_comment(cid)`,
+`nudge_about_plan(pid, who)`, `nudge_to_pay(gid, who)`,
+`set_status(gid, icon, what, can_join, hours)`, `clear_status(gid)`, `join_status(sid, joining)`,
+plus internal helpers
+(`invite_code_hash`, `base32_encode`, `lookup_invite`, `invite_rate_limited`). What's
+planned next is in the [roadmap](ROADMAP.md).
+
+## How a screen gets its data
+
+- `useGroupData(groupId, load)` runs a loader each time the screen gains focus, and again on `reload()`.
+  Each feature's loader and writes live in `src/lib/`, for example `statuses.ts`.
+- Reads go straight to the tables, filtered by RLS. Writes call a database function, then reload.
+- Nothing updates live yet. Someone else's change appears when you next open the screen.
+- Rules that need no network (who to list first, what counts as nudged today) are plain functions with
+  Jest tests.
 
 ## Repository layout
 
 | Path | What lives there |
 | --- | --- |
-| `src/app/` | Expo Router screens: `sign-in`, `setup`, `welcome`, `join`, `add-expense`, `new-plan`, `plan`, `privacy`, `(tabs)/` (Home, Plans, Money, Group) |
-| `src/components/` | Shared UI: `Screen`, `Card`, form controls, emoji and colour pickers, themed text |
-| `src/lib/` | Supabase client, session provider, auth-link parsing, invite-link parsing, pending invite, money helpers |
+| `src/app/` | Expo Router screens: `sign-in`, `setup`, `welcome`, `join`, `add-expense`, `expense`, `new-plan`, `plan`, `group` (members, invites, settings), `privacy`, `(tabs)/` (Home, Plans, Money, Hangout) |
+| `src/components/` | Shared UI: `Screen`, `Card`, form controls, comments, nudge button, who's around, settling up, emoji and colour pickers |
+| `src/hooks/` | Loading a group's data when a screen gains focus, and answering a plan |
+| `src/lib/` | Supabase client, session provider, one file per feature for its queries and rules, link parsing, pending links, money helpers |
 | `src/lib/__tests__/` | Jest tests for the helpers |
 | `supabase/migrations/` | SQL migrations: schema, RLS policies, invite functions |
-| `supabase/tests/` | pgTAP tests (cross-group RLS, invite lifecycle, expenses, settlements, plans) run in CI |
+| `supabase/tests/` | pgTAP tests (cross-group RLS, invite lifecycle, expenses, settlements, plans, comments, nudges, statuses) run in CI |
 | `supabase/config.jsonc` | Local Supabase CLI configuration |
 | `docs/` | This file, setup, configuration, status, build log, security, ADRs |
 | `.github/workflows/` | CI, web deploy, Supabase keep-alive |

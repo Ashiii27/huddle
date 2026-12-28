@@ -6,6 +6,7 @@ import { Button, Choice, ErrorText } from '@/components/form';
 import { GroupBadge } from '@/components/group-identity';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { WhosAround } from '@/components/whos-around';
 import { Spacing } from '@/constants/theme';
 import { useAnswer } from '@/hooks/use-answer';
 import { useGroupData } from '@/hooks/use-group-data';
@@ -100,6 +101,8 @@ export default function HomeScreen() {
       <ErrorText>{error}</ErrorText>
       {error ? <Button title="Try again" variant="secondary" onPress={reload} /> : null}
       {!error && !loaded ? <ThemedText themeColor="textSecondary">Loading…</ThemedText> : null}
+
+      <WhosAround />
 
       {answerNow ? (
         <QuickAnswer key={answerNow.id} plan={answerNow} nudger={nudgerOf(answerNow)} me={me} onSaved={reloadPlans} />
