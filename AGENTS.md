@@ -50,3 +50,5 @@ Docs: https://docs.expo.dev/eas/index.md
 - Record decisions that are expensive to reverse as a new ADR in `docs/adr/`.
 - Commits and pull requests are authored by the repo owner only. Never add `Co-Authored-By`,
   `Claude-Session` or "Generated with" attribution lines to commits or PR descriptions.
+- `docs/guide/` teaches the codebase. New files and functions get explained there in the same pull
+  request; `guide.test.js` fails otherwise.
