@@ -21,6 +21,7 @@ import { askingMeToPay } from '@/lib/nudges';
 import { formatWhen } from '@/lib/plan-times';
 import { isVotingOpen, lastTime, type Plan } from '@/lib/plans';
 import { useSession } from '@/lib/session';
+import { loadRecentPosts } from '@/lib/spaces';
 
 const ACTIVITY_SHOWN = 4;
 
@@ -31,11 +32,12 @@ export default function HomeScreen() {
   const { plans, error: plansError, reload: reloadPlans } = usePlans(group?.id);
   const { nudges, error: nudgesError, reload: reloadNudges } = useNudges(group?.id);
   const { data: comments, error: commentsError, reload: reloadComments } = useGroupData(group?.id, loadRecentComments);
+  const { data: posts, error: postsError, reload: reloadPosts } = useGroupData(group?.id, loadRecentPosts);
 
   const now = new Date();
   const me = session?.user.id ?? '';
-  const error = moneyError ?? plansError ?? nudgesError ?? commentsError;
-  const loaded = money && plans && nudges && comments;
+  const error = moneyError ?? plansError ?? nudgesError ?? commentsError ?? postsError;
+  const loaded = money && plans && nudges && comments && posts;
   const names = new Map(money?.people.map((person) => [person.userId, person.name]));
   const net = money?.balances.find((balance) => balance.userId === me)?.netPaise ?? 0;
   const nameOf = (userId: string) => names.get(userId) ?? 'Someone';
@@ -59,6 +61,7 @@ export default function HomeScreen() {
           settlements: money.settlements,
           me,
           comments,
+          posts,
           nameOf,
           now,
           limit: ACTIVITY_SHOWN,
@@ -70,6 +73,7 @@ export default function HomeScreen() {
     reloadPlans();
     reloadNudges();
     reloadComments();
+    reloadPosts();
   }
 
   return (
@@ -205,7 +209,7 @@ function NudgedBy({ name }: { name: string | null }) {
 
 function activityHref({ target }: Activity): Href {
   if (!target) return '/money';
-  return { pathname: target.kind === 'plan' ? '/plan' : '/expense', params: { id: target.id } };
+  return { pathname: `/${target.kind}`, params: { id: target.id } };
 }
 
 function RowLink({ href, children }: { href: Href; children: ReactNode }) {

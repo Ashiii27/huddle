@@ -15,7 +15,8 @@ A comment is on a plan or an expense. There are two ways to store that:
 | A | `target_type = 'plan'`, `target_id = …` | The database can't check that the id exists |
 | B | A `plan_id` column and an `expense_id` column, exactly one filled | A new column for each new kind |
 
-We chose B. Real foreign keys mean a comment can never point at nothing.
+We chose B. Real foreign keys mean a comment can never point at nothing. (Posts became a third column later. See
+[chapter 14](14-spaces.md).)
 
 <!-- from: supabase/migrations/20261228000000_comments_and_nudges.sql -->
 ```sql
@@ -69,6 +70,7 @@ create policy nudges_select on public.nudges for select to authenticated
 
 [`comments.ts`](../../src/lib/comments.ts):
 - **`loadComments`** loads one thing's comments, and **`loadRecentComments`** the group's newest for Home.
+- **`shorten`** cuts a long text for a one-line mention.
 - **`toThreads`** groups replies under their comment, and drops a deleted one once it has no replies.
 - **`addComment`** and **`deleteComment`** call the database.
 

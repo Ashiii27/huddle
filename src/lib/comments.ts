@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 
-/** What a comment is about: one plan or one expense. */
-export type CommentTarget = { kind: 'plan' | 'expense'; id: string };
+/** What a comment is about: one plan, expense or post. */
+export type CommentTarget = { kind: 'plan' | 'expense' | 'post'; id: string };
 export type Comment = {
   id: string;
   parentId: string | null;
@@ -21,7 +21,7 @@ export async function loadComments(target: CommentTarget): Promise<Comment[]> {
   const { data, error } = await supabase
     .from('comments')
     .select('id, parent_id, author, body, created_at')
-    .eq(target.kind === 'plan' ? 'plan_id' : 'expense_id', target.id)
+    .eq(`${target.kind}_id`, target.id)
     .order('created_at');
   if (error) throw error;
   return data.map((row) => ({
@@ -37,7 +37,7 @@ export async function loadComments(target: CommentTarget): Promise<Comment[]> {
 export async function loadRecentComments(groupId: string): Promise<RecentComment[]> {
   const { data, error } = await supabase
     .from('comments')
-    .select('id, author, body, created_at, plan_id, expense_id, plans (title, cancelled_at), expenses (description, deleted_at)')
+    .select('id, author, body, created_at, plan_id, expense_id, post_id, plans (title, cancelled_at), expenses (description, deleted_at), posts (body)')
     .eq('group_id', groupId)
     .is('deleted_at', null)
     .order('created_at', { ascending: false })
@@ -52,8 +52,10 @@ export async function loadRecentComments(groupId: string): Promise<RecentComment
     created_at: string;
     plan_id: string | null;
     expense_id: string | null;
+    post_id: string | null;
     plans: { title: string; cancelled_at: string | null } | null;
     expenses: { description: string; deleted_at: string | null } | null;
+    posts: { body: string } | null;
   }[];
   return rows.flatMap((row): RecentComment[] => {
     const base = { id: row.id, author: row.author, body: row.body, createdAt: new Date(row.created_at) };
@@ -63,8 +65,17 @@ export async function loadRecentComments(groupId: string): Promise<RecentComment
     if (row.expense_id && row.expenses && !row.expenses.deleted_at) {
       return [{ ...base, target: { kind: 'expense', id: row.expense_id }, about: row.expenses.description }];
     }
+    if (row.post_id && row.posts) {
+      return [{ ...base, target: { kind: 'post', id: row.post_id }, about: shorten(row.posts.body) }];
+    }
     return [];
   });
+}
+
+/** The start of a longer text, for one-line mentions. */
+export function shorten(text: string, length = 30): string {
+  const line = text.replace(/\s+/g, ' ').trim();
+  return line.length <= length ? line : `${line.slice(0, length).trimEnd()}…`;
 }
 
 /** Comments with their replies, oldest first. A deleted comment only stays while it has replies. */
@@ -83,6 +94,7 @@ export async function addComment(target: CommentTarget, body: string, replyTo: s
     words: body,
     on_plan: target.kind === 'plan' ? target.id : null,
     on_expense: target.kind === 'expense' ? target.id : null,
+    on_post: target.kind === 'post' ? target.id : null,
     reply_to: replyTo,
   });
   if (error) throw error;

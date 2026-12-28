@@ -309,6 +309,8 @@ except for Windows line endings in three functions from the first migration, pas
 - **Who's around:** set "I'm free", "Up for chai" or "Gaming" in one tap from Home, and join a friend's
   with "I'm in". Moods share the same single status ([ADR 0008](adr/0008-one-status-that-expires.md)).
 - **Quick polls** ([ADR 0009](adr/0009-quick-polls.md)): one vote each, and they always close.
+- **Spaces** ([ADR 0010](adr/0010-spaces.md)): topic boards with posts. Posts reuse the comments table, which was
+  designed with that in mind.
 
 ## Lessons learned
 

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { GroupBadge } from '@/components/group-identity';
 import { Polls } from '@/components/polls';
 import { Screen } from '@/components/screen';
+import { SpacesCard } from '@/components/spaces-card';
 import { ThemedText } from '@/components/themed-text';
 import { WhosAround } from '@/components/whos-around';
 import { Spacing } from '@/constants/theme';
@@ -32,6 +33,7 @@ export default function HangoutScreen() {
         </Pressable>
       </Link>
       <WhosAround withMoods />
+      <SpacesCard />
       <Polls />
     </Screen>
   );
