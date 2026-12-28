@@ -18,9 +18,11 @@ import {
 import { formatWhen } from '@/lib/plan-times';
 import { useSession } from '@/lib/session';
 
+const PLACEHOLDERS = { plan: 'Can we do 8 instead?', expense: 'What was this for?', post: 'Say something about it' };
+
 type CommentsProps = CommentTarget & { nameOf: (userId: string) => string };
 
-/** Short comments on one plan or expense, with replies one level deep. Not a chat. */
+/** Short comments on one plan, expense or post, with replies one level deep. Not a chat. */
 export function Comments({ kind, id, nameOf }: CommentsProps) {
   const { session, group, role } = useSession();
   const load = useCallback(() => loadComments({ kind, id }), [kind, id]);
@@ -84,7 +86,7 @@ export function Comments({ kind, id, nameOf }: CommentsProps) {
         label={replyTo ? 'Your reply' : 'Add a comment'}
         value={draft}
         onChangeText={setDraft}
-        placeholder={kind === 'plan' ? 'Can we do 8 instead?' : 'What was this for?'}
+        placeholder={PLACEHOLDERS[kind]}
         maxLength={MAX_COMMENT_LENGTH}
         multiline
       />

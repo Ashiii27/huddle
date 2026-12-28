@@ -33,10 +33,10 @@ export function Screen({ title, subtitle, children }: ScreenProps) {
 }
 
 /** A rounded card that groups one section of a screen. */
-export function Card({ title, children }: { title: string; children?: ReactNode }) {
+export function Card({ title, children }: { title?: string; children?: ReactNode }) {
   return (
     <ThemedView type="backgroundElement" style={styles.card}>
-      <ThemedText type="smallBold">{title}</ThemedText>
+      {title ? <ThemedText type="smallBold">{title}</ThemedText> : null}
       {children}
     </ThemedView>
   );

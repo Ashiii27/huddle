@@ -29,6 +29,7 @@ To run the app while you read, follow [SETUP.md](../SETUP.md).
 | 11 | [Comments and nudges](11-comments-and-nudges.md) | Conversation without a chat, limits people can't dodge |
 | 12 | [Who's around](12-statuses.md) | Data that expires |
 | 13 | [Quick polls](13-polls.md) | Letting a primary key do the work, and sharing a pattern |
+| 14 | [Spaces](14-spaces.md) | Extending a table without breaking the live app |
 | Last | [Testing and shipping](90-testing-and-shipping.md) | Proving it works, and releasing in the right order |
 
 ## Words you'll meet

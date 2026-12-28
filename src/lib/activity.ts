@@ -1,21 +1,23 @@
 /** What friends did lately, for Home. No network, so it's easy to test. */
-import type { CommentTarget, RecentComment } from '@/lib/comments';
+import { shorten, type CommentTarget, type RecentComment } from '@/lib/comments';
 import type { Expense } from '@/lib/expenses';
 import { formatInr } from '@/lib/money';
 import type { Plan } from '@/lib/plans';
 import type { Settlement } from '@/lib/settlements';
+import type { RecentPost } from '@/lib/spaces';
 
 export type Activity = { key: string; at: Date; text: string; target: CommentTarget | null };
 
 const DAYS_SHOWN = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Other people's plans, expenses, payments and comments from the last week, newest first. */
+/** Other people's plans, expenses, payments, comments and posts from the last week, newest first. */
 export function recentActivity(input: {
   plans: Plan[];
   expenses: Expense[];
   settlements: Settlement[];
   comments: RecentComment[];
+  posts: RecentPost[];
   me: string;
   nameOf: (userId: string) => string;
   now: Date;
@@ -54,6 +56,14 @@ export function recentActivity(input: {
         at: comment.createdAt,
         text: `${nameOf(comment.author)} on ${comment.about}: ${comment.body}`,
         target: comment.target,
+      })),
+    ...input.posts
+      .filter((post) => post.author !== me)
+      .map((post) => ({
+        key: `post-${post.id}`,
+        at: post.createdAt,
+        text: `${nameOf(post.author)} in ${post.spaceEmoji} ${post.spaceName}: ${shorten(post.body, 80)}`,
+        target: { kind: 'post' as const, id: post.id },
       })),
   ];
   return items

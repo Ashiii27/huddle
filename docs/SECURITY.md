@@ -97,6 +97,12 @@ Design record: [ADR 0008](adr/0008-one-status-that-expires.md).
 Members can read their group's polls and who voted for what. Votes go through `vote_poll`, so nobody can vote as
 someone else, twice, or after a poll closes ([ADR 0009](adr/0009-quick-polls.md)).
 
+## Spaces
+
+Members can read every space in their group; there are no private ones. Posts are written through `add_post`, so nobody
+can post as someone else. Deleting a space with posts in it is the group owner's alone, because it removes other
+people's words ([ADR 0010](adr/0010-spaces.md)).
+
 ## Authentication
 
 Design record: [ADR 0003](adr/0003-sign-in-methods.md).

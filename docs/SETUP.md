@@ -112,6 +112,7 @@ Migrations live in `supabase/migrations/` and must be applied **in filename orde
 | `20261228000000_comments_and_nudges.sql` | `comments`, `nudges`; `add_comment`, `delete_comment`, `nudge_about_plan`, `nudge_to_pay` |
 | `20261228010000_statuses.sql` | `statuses`, `status_joins`; `set_status`, `clear_status`, `join_status` |
 | `20261228020000_polls.sql` | `polls`, `poll_options`, `poll_votes`; `create_poll`, `vote_poll`, `delete_poll` |
+| `20261228030000_spaces.sql` | `spaces`, `posts`; `create_space`, `delete_space`, `add_post`, `delete_post`; comments on posts |
 
 Either way works:
 
@@ -124,7 +125,7 @@ Either way works:
 
 Check that it worked: **Database → Functions** should list `create_invite`, `preview_invite`,
 `redeem_invite` and the other functions in the table above, and
-**Table Editor** should show RLS **enabled** on all 19 tables.
+**Table Editor** should show RLS **enabled** on all 21 tables.
 
 ## 5. Configure Supabase Auth URLs
 
