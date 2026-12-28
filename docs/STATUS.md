@@ -38,7 +38,8 @@ builds are on hold until the owner asks for one.
 | Hangout tab, who's around and moods | Working. One status each, joinable or a mood, that expires by itself. | `(tabs)/hangout.tsx`, `whos-around.tsx`, `statuses.ts` |
 | Quick polls | Working. Vote from Home or Hangout, one vote each, closes after 1, 3 or 7 days. | `polls.tsx`, `new-poll.tsx`, `polls.ts` |
 | Spaces | Working. Up to 12 topic boards, with posts and comments. Text only for now. | `spaces-card.tsx`, `space.tsx`, `post.tsx`, `spaces.ts` |
-| Database tests | 270 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans, comments, nudges, statuses, polls, spaces | `supabase/tests/` |
+| Nicknames, titles, banner | Working. Any member can name any member; the owner sets the banner. | `members-card.tsx`, `group-banner.tsx`, `people.ts` |
+| Database tests | 292 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans, comments, nudges, statuses, polls, spaces, nicknames | `supabase/tests/` |
 | Android APK | Built with EAS and confirmed working on a phone by the owner | `eas.json` |
 | CI, web deploy, keep-alive | All running | `.github/workflows/` |
 
@@ -89,7 +90,7 @@ with replies, and people can be nudged to answer or pay, once a day.
 
 **Stage 2 has started:**
 
-- Done: the Hangout tab, who's around, moods, quick polls, and spaces.
+- Done: the Hangout tab, who's around, moods, quick polls, spaces, nicknames, titles and the group banner.
 - Left: group personality, disappearing photos, and reactions.
 
 Smaller jobs to fit in along the way:

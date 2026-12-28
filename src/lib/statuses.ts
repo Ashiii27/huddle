@@ -1,4 +1,4 @@
-import { loadPeople, type Person } from '@/lib/expenses';
+import { loadPeople, type Person } from '@/lib/people';
 import { formatTime } from '@/lib/plan-times';
 import { supabase } from '@/lib/supabase';
 

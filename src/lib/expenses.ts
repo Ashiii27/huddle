@@ -1,4 +1,5 @@
 import { splitEqually, type Balance } from '@/lib/money';
+import { loadPeople, type Person } from '@/lib/people';
 import { loadSettlements, type Settlement } from '@/lib/settlements';
 import { supabase } from '@/lib/supabase';
 
@@ -12,33 +13,10 @@ export type Expense = {
   createdAt: string;
   shares: Share[];
 };
-/** Everyone who is or was in the group, so old expenses still show a name. */
-export type Person = { userId: string; name: string; upiId: string | null; active: boolean };
 export type GroupMoney = { people: Person[]; balances: Balance[]; expenses: Expense[]; settlements: Settlement[] };
 
 /** How many recent expenses the Money tab lists. Balances always cover all of them. */
 export const RECENT_EXPENSES = 50;
-
-export async function loadPeople(groupId: string): Promise<Person[]> {
-  const { data: rows, error } = await supabase
-    .from('memberships')
-    .select('user_id, left_at')
-    .eq('group_id', groupId)
-    .order('joined_at');
-  if (error) throw error;
-
-  const ids = rows.map((row) => row.user_id as string);
-  const { data: profiles, error: profilesError } = await supabase.from('profiles').select('id, name, upi_id').in('id', ids);
-  if (profilesError) throw profilesError;
-
-  const byId = new Map(profiles.map((profile) => [profile.id as string, profile]));
-  return rows.map((row) => ({
-    userId: row.user_id,
-    name: byId.get(row.user_id)?.name ?? 'New member',
-    upiId: byId.get(row.user_id)?.upi_id ?? null,
-    active: row.left_at === null,
-  }));
-}
 
 const EXPENSE_COLUMNS =
   'id, description, amount_paise, paid_by, created_by, created_at, expense_shares (user_id, share_paise)';

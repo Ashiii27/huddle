@@ -311,6 +311,8 @@ except for Windows line endings in three functions from the first migration, pas
 - **Quick polls** ([ADR 0009](adr/0009-quick-polls.md)): one vote each, and they always close.
 - **Spaces** ([ADR 0010](adr/0010-spaces.md)): topic boards with posts. Posts reuse the comments table, which was
   designed with that in mind.
+- **Nicknames, titles and the banner** ([ADR 0011](adr/0011-group-personality.md)). While adding the motto we found
+  owners could update every column of their group, including who created it, and narrowed that.
 
 ## Lessons learned
 

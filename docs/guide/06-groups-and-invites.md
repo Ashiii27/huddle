@@ -84,8 +84,8 @@ the same instant, one waits, sees it's full, and is told so.
 
 [`group.tsx`](../../src/app/group.tsx) lists members and holds the owner's tools: **`createInvite`**,
 **`shareLink`**, **`revoke`** and **`leave`**. `leave` asks you to tap twice. That's our pattern for anything hard to
-undo: no pop-up, the button just changes to "Tap again to…". **`fetchGroupData`** loads members, and invites only if
-you're the owner.
+undo: no pop-up, the button just changes to "Tap again to…". The members have [their own card](15-nicknames.md).
+**`loadInvites`** gets the links that still work, for the owner only.
 
 [`setup.tsx`](../../src/app/setup.tsx) is the name step, and its **`save`** writes your profile.
 

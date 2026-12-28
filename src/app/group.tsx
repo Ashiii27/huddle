@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorText } from '@/components/form';
+import { GroupLookCard } from '@/components/group-banner';
+import { MembersCard } from '@/components/members-card';
 import { Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { UpiIdCard } from '@/components/upi-id-card';
@@ -10,7 +12,6 @@ import { inviteUrl } from '@/lib/invites';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
-type Member = { user_id: string; role: 'owner' | 'member'; name: string | null };
 type Invite = { id: string; expires_at: string; max_uses: number; uses: number };
 
 /** Who's in the group, invite links (owner), and account actions. */
@@ -18,7 +19,6 @@ export default function GroupScreen() {
   const { session, profile, group, role, refresh } = useSession();
   const isOwner = role === 'owner';
 
-  const [members, setMembers] = useState<Member[]>([]);
   const [invites, setInvites] = useState<Invite[]>([]);
   const [newLink, setNewLink] = useState<string | null>(null);
   const [shareNote, setShareNote] = useState<string | null>(null);
@@ -32,14 +32,10 @@ export default function GroupScreen() {
   const load = () => setReloadKey((key) => key + 1);
 
   useEffect(() => {
-    if (!groupId) return;
+    if (!groupId || !isOwner) return;
     let active = true;
-    fetchGroupData(groupId, isOwner)
-      .then((loaded) => {
-        if (!active) return;
-        setMembers(loaded.members);
-        setInvites(loaded.invites);
-      })
+    loadInvites(groupId)
+      .then((loaded) => active && setInvites(loaded))
       .catch((loadError: Error) => active && setError(loadError.message));
     return () => {
       active = false;
@@ -99,21 +95,8 @@ export default function GroupScreen() {
 
   return (
     <Screen title={`${group.emoji} ${group.name}`}>
-      <Card title={members.length === 1 ? '1 member' : `${members.length} members`}>
-        {members.map((member) => (
-          <View key={member.user_id} style={styles.memberRow}>
-            <ThemedText>
-              {member.name ?? 'New member'}
-              {member.user_id === session?.user.id ? ' (you)' : ''}
-            </ThemedText>
-            {member.role === 'owner' ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                Owner
-              </ThemedText>
-            ) : null}
-          </View>
-        ))}
-      </Card>
+      {isOwner ? <GroupLookCard /> : null}
+      <MembersCard />
 
       {isOwner ? (
         <Card title="Invite friends">
@@ -171,33 +154,19 @@ export default function GroupScreen() {
 }
 
 const styles = StyleSheet.create({
-  memberRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   inviteRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   inviteText: { flex: 1 },
 });
 
-async function fetchGroupData(groupId: string, isOwner: boolean): Promise<{ members: Member[]; invites: Invite[] }> {
-  const { data: rows, error } = await supabase
-    .from('memberships')
-    .select('user_id, role')
-    .eq('group_id', groupId)
-    .is('left_at', null)
-    .order('joined_at');
-  if (error) throw error;
-
-  const ids = (rows ?? []).map((row) => row.user_id as string);
-  const { data: profiles } = await supabase.from('profiles').select('id, name').in('id', ids);
-  const names = new Map((profiles ?? []).map((p) => [p.id as string, p.name as string]));
-  const members = (rows ?? []).map((row) => ({ user_id: row.user_id, role: row.role, name: names.get(row.user_id) ?? null }));
-
-  if (!isOwner) return { members, invites: [] };
-  const { data: active } = await supabase
+/** Links that still work: not cancelled, not expired, not used up. */
+async function loadInvites(groupId: string): Promise<Invite[]> {
+  const { data, error } = await supabase
     .from('invites')
     .select('id, expires_at, max_uses, uses')
     .eq('group_id', groupId)
     .is('revoked_at', null)
     .gt('expires_at', new Date().toISOString())
     .order('created_at', { ascending: false });
-  const invites = ((active ?? []) as Invite[]).filter((invite) => invite.uses < invite.max_uses);
-  return { members, invites };
+  if (error) throw error;
+  return (data as Invite[]).filter((invite) => invite.uses < invite.max_uses);
 }
