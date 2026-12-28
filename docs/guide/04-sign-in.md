@@ -87,7 +87,7 @@ Notice this shape inside the effects:
       if (active) setSession(stored);
       if (active && !stored) setReady(true);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
 ```
 
 If the component disappears before the answer arrives, `active` is false and the late answer is ignored. You'll
