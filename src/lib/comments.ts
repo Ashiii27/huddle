@@ -1,8 +1,8 @@
 import { toReactions, type Reaction } from '@/lib/reactions';
 import { supabase } from '@/lib/supabase';
 
-/** What a comment is about: one plan, expense or post. */
-export type CommentTarget = { kind: 'plan' | 'expense' | 'post'; id: string };
+/** What a comment is about: one plan, expense, post or photo. */
+export type CommentTarget = { kind: 'plan' | 'expense' | 'post' | 'photo'; id: string };
 export type Comment = {
   id: string;
   parentId: string | null;
@@ -40,7 +40,7 @@ export async function loadComments(target: CommentTarget): Promise<Comment[]> {
 export async function loadRecentComments(groupId: string): Promise<RecentComment[]> {
   const { data, error } = await supabase
     .from('comments')
-    .select('id, author, body, created_at, plan_id, expense_id, post_id, plans (title, cancelled_at), expenses (description, deleted_at), posts (body)')
+    .select('id, author, body, created_at, plan_id, expense_id, post_id, photo_id, plans (title, cancelled_at), expenses (description, deleted_at), posts (body)')
     .eq('group_id', groupId)
     .is('deleted_at', null)
     .order('created_at', { ascending: false })
@@ -56,6 +56,7 @@ export async function loadRecentComments(groupId: string): Promise<RecentComment
     plan_id: string | null;
     expense_id: string | null;
     post_id: string | null;
+    photo_id: string | null;
     plans: { title: string; cancelled_at: string | null } | null;
     expenses: { description: string; deleted_at: string | null } | null;
     posts: { body: string } | null;
@@ -71,6 +72,7 @@ export async function loadRecentComments(groupId: string): Promise<RecentComment
     if (row.post_id && row.posts) {
       return [{ ...base, target: { kind: 'post', id: row.post_id }, about: shorten(row.posts.body) }];
     }
+    if (row.photo_id) return [{ ...base, target: { kind: 'photo', id: row.photo_id }, about: 'a photo' }];
     return [];
   });
 }
@@ -98,6 +100,7 @@ export async function addComment(target: CommentTarget, body: string, replyTo: s
     on_plan: target.kind === 'plan' ? target.id : null,
     on_expense: target.kind === 'expense' ? target.id : null,
     on_post: target.kind === 'post' ? target.id : null,
+    on_photo: target.kind === 'photo' ? target.id : null,
     reply_to: replyTo,
   });
   if (error) throw error;

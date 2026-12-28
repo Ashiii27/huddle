@@ -32,6 +32,7 @@ To run the app while you read, follow [SETUP.md](../SETUP.md).
 | 14 | [Spaces](14-spaces.md) | Extending a table without breaking the live app |
 | 15 | [Nicknames and titles](15-nicknames.md) | One place for names, and thinking about misuse |
 | 16 | [Reactions](16-reactions.md) | One small component used in four places |
+| 17 | [Photos that disappear](17-photos.md) | Private files, secrets on a server, and keeping a promise |
 | Last | [Testing and shipping](90-testing-and-shipping.md) | Proving it works, and releasing in the right order |
 
 ## Words you'll meet

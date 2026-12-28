@@ -21,6 +21,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/app/expense.tsx`](../../src/app/expense.tsx) | One expense with its shares and comments. `ExpenseScreen` | [7](07-expenses.md) |
 | [`src/app/new-plan.tsx`](../../src/app/new-plan.tsx) | Make a plan. `NewPlanScreen` | [9](09-plans.md) |
 | [`src/app/new-poll.tsx`](../../src/app/new-poll.tsx) | Ask the group something. `NewPollScreen` | [13](13-polls.md) |
+| [`src/app/photo.tsx`](../../src/app/photo.tsx) | One photo with reactions and comments. `PhotoScreen` | [17](17-photos.md) |
 | [`src/app/space.tsx`](../../src/app/space.tsx) | One space and its posts. `SpaceScreen` | [14](14-spaces.md) |
 | [`src/app/post.tsx`](../../src/app/post.tsx) | One post and its comments. `PostScreen` | [14](14-spaces.md) |
 | [`src/app/plan.tsx`](../../src/app/plan.tsx) | One plan: answer, confirm, share, comment. `PlanScreen` | [9](09-plans.md) |
@@ -47,6 +48,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/components/members-card.tsx`](../../src/components/members-card.tsx) | The member list, and naming people | [15](15-nicknames.md) |
 | [`src/components/group-banner.tsx`](../../src/components/group-banner.tsx) | The group's banner and its editor | [15](15-nicknames.md) |
 | [`src/components/reactions.tsx`](../../src/components/reactions.tsx) | The emoji under things, and the picker | [16](16-reactions.md) |
+| [`src/components/photos-card.tsx`](../../src/components/photos-card.tsx) | The last 24 hours in photos, and adding one | [17](17-photos.md) |
 | [`src/components/external-link.tsx`](../../src/components/external-link.tsx) | `ExternalLink`: opens a site in a new tab on the web, or an in-app browser on a phone | [5](05-app-shell.md) |
 
 ## Hooks
@@ -86,6 +88,8 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/spaces.ts`](../../src/lib/spaces.ts) | Spaces and posts | [14](14-spaces.md) |
 | [`src/lib/people.ts`](../../src/lib/people.ts) | Everyone's name, nickname, title and role | [15](15-nicknames.md) |
 | [`src/lib/reactions.ts`](../../src/lib/reactions.ts) | Grouping reactions, and reacting | [16](16-reactions.md) |
+| [`src/lib/photos.ts`](../../src/lib/photos.ts) | Loading, sharing and deleting photos | [17](17-photos.md) |
+| [`src/lib/photo-files.ts`](../../src/lib/photo-files.ts) | Choosing, taking and shrinking a photo | [17](17-photos.md) |
 | [`src/lib/haptics.ts`](../../src/lib/haptics.ts) | `successHaptic`: a small buzz when something works. Does nothing on the web | [5](05-app-shell.md) |
 
 ## Unit tests
@@ -104,6 +108,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/__tests__/spaces.test.ts`](../../src/lib/__tests__/spaces.test.ts) | Suggested spaces | [14](14-spaces.md) |
 | [`src/lib/__tests__/people.test.ts`](../../src/lib/__tests__/people.test.ts) | Which name is shown | [15](15-nicknames.md) |
 | [`src/lib/__tests__/reactions.test.ts`](../../src/lib/__tests__/reactions.test.ts) | Order and summary | [16](16-reactions.md) |
+| [`src/lib/__tests__/photos.test.ts`](../../src/lib/__tests__/photos.test.ts) | Time left | [17](17-photos.md) |
 | [`src/lib/__tests__/guide.test.js`](../../src/lib/__tests__/guide.test.js) | Keeps this course matching the code | [Intro](README.md) |
 
 ## Styles and types
@@ -131,6 +136,7 @@ Look up a file, then open its chapter for how it works.
 | [`supabase/migrations/20261228030000_spaces.sql`](../../supabase/migrations/20261228030000_spaces.sql) | Spaces, posts, and comments on posts | [14](14-spaces.md) |
 | [`supabase/migrations/20261228040000_group_personality.sql`](../../supabase/migrations/20261228040000_group_personality.sql) | Nicknames, titles, the motto | [15](15-nicknames.md) |
 | [`supabase/migrations/20261228050000_reactions.sql`](../../supabase/migrations/20261228050000_reactions.sql) | Reactions | [16](16-reactions.md) |
+| [`supabase/migrations/20261228060000_photos.sql`](../../supabase/migrations/20261228060000_photos.sql) | The bucket, photos, and clean-up | [17](17-photos.md) |
 
 ## Database tests
 
@@ -149,6 +155,13 @@ Look up a file, then open its chapter for how it works.
 | [`supabase/tests/spaces.test.sql`](../../supabase/tests/spaces.test.sql) | Posting, commenting, deleting, limits, isolation | [14](14-spaces.md) |
 | [`supabase/tests/group_personality.test.sql`](../../supabase/tests/group_personality.test.sql) | Naming, borrowing names, the banner, isolation | [15](15-nicknames.md) |
 | [`supabase/tests/reactions.test.sql`](../../supabase/tests/reactions.test.sql) | One each, replacing, disappearing, isolation | [16](16-reactions.md) |
+| [`supabase/tests/photos.test.sql`](../../supabase/tests/photos.test.sql) | Uploading, sharing, expiring, clean-up, isolation | [17](17-photos.md) |
+
+## Server functions
+
+| File | What it does | Chapter |
+| --- | --- | --- |
+| [`supabase/functions/clean-photos/index.ts`](../../supabase/functions/clean-photos/index.ts) | Deletes the files of photos that are gone | [17](17-photos.md) |
 
 ## Automation
 
@@ -156,6 +169,7 @@ Look up a file, then open its chapter for how it works.
 | --- | --- | --- |
 | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | Checks every pull request | [Last](90-testing-and-shipping.md) |
 | [`.github/workflows/deploy-web.yml`](../../.github/workflows/deploy-web.yml) | Publishes the website | [Last](90-testing-and-shipping.md) |
+| [`.github/workflows/clean-photos.yml`](../../.github/workflows/clean-photos.yml) | Calls the clean-up function every hour | [17](17-photos.md) |
 | [`.github/workflows/supabase-keepalive.yml`](../../.github/workflows/supabase-keepalive.yml) | Keeps the free database awake | [Last](90-testing-and-shipping.md) |
 
 ## Configuration

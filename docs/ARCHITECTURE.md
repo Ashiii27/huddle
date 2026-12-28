@@ -141,14 +141,15 @@ Defined in `supabase/migrations/`. Every table has RLS on.
 | `plans` | `group_id`, `title`, `created_by`, `votes_close_at`, `confirmed_time`, `confirmed_place`, `cancelled_at` | Members read; written only through the plan functions |
 | `plan_options` | `plan_id`, `group_id`, `starts_at` or `place` | Members read; written only through `create_plan` |
 | `plan_answers`, `plan_votes` | Who has answered, and which options they ticked | Members read; written only through `answer_plan` |
-| `comments` | `group_id`, `plan_id`, `expense_id` or `post_id`, `parent_id`, `author`, `body`, `deleted_at` | Members read; written only through `add_comment` and `delete_comment` |
+| `comments` | `group_id`, `plan_id`, `expense_id`, `post_id` or `photo_id`, `parent_id`, `author`, `body`, `deleted_at` | Members read; written only through `add_comment` and `delete_comment` |
 | `nudges` | `group_id`, `plan_id` (null: about money), `from_user`, `to_user` | Members read plan nudges; only the two people read money ones; written only through `nudge_about_plan` and `nudge_to_pay` |
 | `statuses` | `group_id`, `user_id` (one each), `emoji`, `words`, `joinable`, `ends_at` | Members read current ones; expired ones are hidden from everyone; written only through `set_status` and `clear_status` |
 | `status_joins` | `status_id`, `group_id`, `user_id` | Members read, while the status is current; written only through `join_status` |
 | `polls`, `poll_options`, `poll_votes` | The question and `closes_at`; the choices in order; one vote per person | Members read; written only through `create_poll`, `vote_poll` and `delete_poll` |
 | `spaces` | `group_id`, `name`, `emoji`, `created_by` | Members read; written only through `create_space` and `delete_space` |
 | `posts` | `space_id`, `group_id`, `author`, `body` | Members read; written only through `add_post` and `delete_post` |
-| `reactions` | `post_id`, `comment_id` or `status_id`, `user_id`, `emoji` | Members read, until a status expires; written only through `react` |
+| `reactions` | `post_id`, `comment_id`, `status_id` or `photo_id`, `user_id`, `emoji` | Members read, until a status expires; written only through `react` |
+| `photos` | `group_id`, `author`, `path` in the private bucket, `expires_at` | Members read until it expires; written only through `add_photo` and `delete_photo` |
 | `group_balances` (view) | `group_id`, `user_id`, `net_paise` | Runs with the caller's RLS (`security_invoker`); positive means owed money |
 
 Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_uses, valid_days)`,
@@ -157,12 +158,13 @@ Database functions: `is_member(gid)`, `is_owner(gid)`, `create_invite(gid, max_u
 `create_settlement(gid, payer, payee, total_paise, how)`, `undo_settlement(sid)`,
 `create_plan(gid, what, times, places, closes_at)`, `answer_plan(pid, option_ids)`,
 `confirm_plan(pid, time_option, place_option)`, `cancel_plan(pid)`,
-`add_comment(words, on_plan, on_expense, reply_to, on_post)`, `delete_comment(cid)`,
+`add_comment(words, on_plan, on_expense, reply_to, on_post, on_photo)`, `delete_comment(cid)`,
 `nudge_about_plan(pid, who)`, `nudge_to_pay(gid, who)`,
 `set_status(gid, icon, what, can_join, hours)`, `clear_status(gid)`, `join_status(sid, joining)`,
 `create_poll(gid, what, choices, days)`, `vote_poll(pid, choice)`, `delete_poll(pid)`,
 `create_space(gid, what, icon)`, `delete_space(sid)`, `add_post(sid, words)`, `delete_post(pid)`,
-`name_member(gid, who, nick, fun_title)`, `react(icon, on_post, on_comment, on_status)`,
+`name_member(gid, who, nick, fun_title)`, `react(icon, on_post, on_comment, on_status, on_photo)`,
+`add_photo(gid, file, words)`, `delete_photo(pid)`,
 plus internal helpers
 (`invite_code_hash`, `base32_encode`, `lookup_invite`, `invite_rate_limited`). What's
 planned next is in the [roadmap](ROADMAP.md).
@@ -180,7 +182,7 @@ planned next is in the [roadmap](ROADMAP.md).
 
 | Path | What lives there |
 | --- | --- |
-| `src/app/` | Expo Router screens: `sign-in`, `setup`, `welcome`, `join`, `add-expense`, `expense`, `new-plan`, `plan`, `new-poll`, `space`, `post`, `group` (members, invites, settings), `privacy`, `(tabs)/` (Home, Plans, Money, Hangout) |
+| `src/app/` | Expo Router screens: `sign-in`, `setup`, `welcome`, `join`, `add-expense`, `expense`, `new-plan`, `plan`, `new-poll`, `space`, `post`, `photo`, `group` (members, invites, settings), `privacy`, `(tabs)/` (Home, Plans, Money, Hangout) |
 | `src/components/` | Shared UI: `Screen`, `Card`, form controls, comments, nudge button, who's around, settling up, emoji and colour pickers |
 | `src/hooks/` | Loading a group's data when a screen gains focus, and answering a plan |
 | `src/lib/` | Supabase client, session provider, one file per feature for its queries and rules, link parsing, pending links, money helpers |

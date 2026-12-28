@@ -314,6 +314,8 @@ except for Windows line endings in three functions from the first migration, pas
 - **Nicknames, titles and the banner** ([ADR 0011](adr/0011-group-personality.md)). While adding the motto we found
   owners could update every column of their group, including who created it, and narrowed that.
 - **Reactions** ([ADR 0012](adr/0012-reactions.md)): one each, from six emoji.
+- **Photos** ([ADR 0013](adr/0013-photos-that-disappear.md)): the first files, and the first Edge Function, because SQL can
+  hide a file but not delete it.
 
 ## Lessons learned
 

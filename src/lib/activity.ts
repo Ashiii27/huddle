@@ -2,6 +2,7 @@
 import { shorten, type CommentTarget, type RecentComment } from '@/lib/comments';
 import type { Expense } from '@/lib/expenses';
 import { formatInr } from '@/lib/money';
+import type { RecentPhoto } from '@/lib/photos';
 import type { Plan } from '@/lib/plans';
 import type { Settlement } from '@/lib/settlements';
 import type { RecentPost } from '@/lib/spaces';
@@ -11,13 +12,14 @@ export type Activity = { key: string; at: Date; text: string; target: CommentTar
 const DAYS_SHOWN = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Other people's plans, expenses, payments, comments and posts from the last week, newest first. */
+/** Other people's plans, expenses, payments, comments, posts and photos from the last week, newest first. */
 export function recentActivity(input: {
   plans: Plan[];
   expenses: Expense[];
   settlements: Settlement[];
   comments: RecentComment[];
   posts: RecentPost[];
+  photos: RecentPhoto[];
   me: string;
   nameOf: (userId: string) => string;
   now: Date;
@@ -64,6 +66,14 @@ export function recentActivity(input: {
         at: post.createdAt,
         text: `${nameOf(post.author)} in ${post.spaceEmoji} ${post.spaceName}: ${shorten(post.body, 80)}`,
         target: { kind: 'post' as const, id: post.id },
+      })),
+    ...input.photos
+      .filter((photo) => photo.author !== me)
+      .map((photo) => ({
+        key: `photo-${photo.id}`,
+        at: photo.createdAt,
+        text: `${nameOf(photo.author)} shared a photo${photo.caption ? `: ${shorten(photo.caption, 80)}` : ''}`,
+        target: { kind: 'photo' as const, id: photo.id },
       })),
   ];
   return items
