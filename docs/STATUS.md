@@ -43,6 +43,7 @@ builds are on hold until the owner asks for one.
 | Photos | Working on the website. Gone after 24 hours, files deleted hourly. Phones need a new build. | `photos-card.tsx`, `photo.tsx`, `photos.ts`, `photo-files.ts`, `clean-photos` |
 | Memory Wall | Working on the website. Keep your own photos, and add some to past plans. | `memories.tsx`, `photo-grid.tsx`, `plan-photos.tsx`, `add-photo.tsx` |
 | Demo | Working. A made-up group with no account, kept in memory. | `demo.ts`, `demo-data.ts`, `demo-bar.tsx` |
+| Money history | Who added, deleted, paid and undid what, and when. | `money-history.tsx`, `money-history.ts` |
 | Database tests | 370 pgTAP checks: cross-group, invites, ending a membership, expenses, settlements, UPI IDs, plans, comments, nudges, statuses, polls, spaces, nicknames, reactions, photos | `supabase/tests/` |
 | Android APK | Built with EAS and confirmed working on a phone by the owner | `eas.json` |
 | CI, web deploy, keep-alive | All running | `.github/workflows/` |
@@ -102,7 +103,7 @@ Smaller jobs to fit in along the way:
 1. **Email sending:** chase Brevo support, or set up Gmail SMTP. Then add codes back to the
    emails and raise the hourly limit.
 2. Receipt photos in a private `receipts` bucket with `{group_id}/` paths, with cross-group tests
-   for the bucket, and the money audit log.
+   for the bucket.
 3. Pay a real bill with GPay, PhonePe and Paytm when the next APK is built.
 4. Avatar in the profile.
 5. `db-deploy` workflow so merged migrations reach Supabase automatically.

@@ -68,6 +68,7 @@ function RootNavigator() {
         <Stack.Screen name="post" options={{ headerShown: true, title: 'Post' }} />
         <Stack.Screen name="group" options={{ headerShown: true, title: 'Group' }} />
         <Stack.Screen name="expense" options={{ headerShown: true, title: 'Expense' }} />
+        <Stack.Screen name="money-history" options={{ headerShown: true, title: 'Money history' }} />
         <Stack.Screen name="plan" options={{ headerShown: true, title: 'Plan' }} />
       </Stack.Protected>
       <Stack.Protected redirectTo={home} guard={!!session && !!profile}>

@@ -322,6 +322,7 @@ except for Windows line endings in three functions from the first migration, pas
   no account.
 - **Fixed: Home stuck on "Loading…" after creating or joining a group.** It waited for a focus event it had already missed.
   Building the demo exposed it.
+- **Money history.** No database change: expenses and payments already kept who added and removed them, and when.
 
 ## Lessons learned
 

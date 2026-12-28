@@ -19,6 +19,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/app/group.tsx`](../../src/app/group.tsx) | Members, invites, UPI ID, sign out, leave. `GroupScreen` | [6](06-groups-and-invites.md) |
 | [`src/app/add-expense.tsx`](../../src/app/add-expense.tsx) | Add an expense. `AddExpenseScreen` | [7](07-expenses.md) |
 | [`src/app/expense.tsx`](../../src/app/expense.tsx) | One expense with its shares and comments. `ExpenseScreen` | [7](07-expenses.md) |
+| [`src/app/money-history.tsx`](../../src/app/money-history.tsx) | Who changed what, and when. `MoneyHistoryScreen` | [20](20-money-history.md) |
 | [`src/app/new-plan.tsx`](../../src/app/new-plan.tsx) | Make a plan. `NewPlanScreen` | [9](09-plans.md) |
 | [`src/app/new-poll.tsx`](../../src/app/new-poll.tsx) | Ask the group something. `NewPollScreen` | [13](13-polls.md) |
 | [`src/app/memories.tsx`](../../src/app/memories.tsx) | The Memory Wall. `MemoriesScreen` | [18](18-memory-wall.md) |
@@ -79,6 +80,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/auth-links.ts`](../../src/lib/auth-links.ts) | Reads tokens and errors from a sign-in link | [4](04-sign-in.md) |
 | [`src/lib/pending-link.ts`](../../src/lib/pending-link.ts) | Remembers a link that arrived too early | [5](05-app-shell.md) |
 | [`src/lib/invites.ts`](../../src/lib/invites.ts) | Making and reading invite links | [6](06-groups-and-invites.md) |
+| [`src/lib/money-history.ts`](../../src/lib/money-history.ts) | Everything done to the group's money, from rows we already keep | [20](20-money-history.md) |
 | [`src/lib/money.ts`](../../src/lib/money.ts) | Rupees, splitting, simplifying debts, UPI links | [7](07-expenses.md) |
 | [`src/lib/expenses.ts`](../../src/lib/expenses.ts) | People, expenses and balances | [7](07-expenses.md) |
 | [`src/lib/settlements.ts`](../../src/lib/settlements.ts) | Payments between friends | [8](08-settling-up.md) |
@@ -103,6 +105,7 @@ Look up a file, then open its chapter for how it works.
 
 | File | What it does | Chapter |
 | --- | --- | --- |
+| [`src/lib/__tests__/money-history.test.ts`](../../src/lib/__tests__/money-history.test.ts) | Paging that never skips a change | [20](20-money-history.md) |
 | [`src/lib/__tests__/money.test.ts`](../../src/lib/__tests__/money.test.ts) | Rupees, splitting, debts, UPI links | [7](07-expenses.md) |
 | [`src/lib/__tests__/invites.test.ts`](../../src/lib/__tests__/invites.test.ts) | Every odd way a friend might paste an invite | [6](06-groups-and-invites.md) |
 | [`src/lib/__tests__/auth-links.test.ts`](../../src/lib/__tests__/auth-links.test.ts) | Tokens and errors in links | [4](04-sign-in.md) |

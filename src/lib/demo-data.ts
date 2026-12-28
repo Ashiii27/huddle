@@ -89,10 +89,11 @@ export function demoTables(now: Date): Tables {
       mine({ id: 'demo-exp-cab', description: 'Airport cab', amount_paise: 180_000, paid_by: DEMO_USER, created_by: DEMO_USER, created_at: at(-28 * DAY), deleted_at: null, expense_shares: even(180_000, EVERYONE) }),
       mine({ id: 'demo-exp-film', description: 'Film tickets', amount_paise: 140_000, paid_by: ASHA, created_by: ASHA, created_at: at(-2 * DAY), deleted_at: null, expense_shares: even(140_000, [DEMO_USER, ASHA, DEV, MEERA]) }),
       mine({ id: 'demo-exp-chai', description: 'Chai and samosas', amount_paise: 42_000, paid_by: DEMO_USER, created_by: DEMO_USER, created_at: at(-20 * HOUR), deleted_at: null, expense_shares: even(42_000, [DEMO_USER, DEV, MEERA]) }),
+      mine({ id: 'demo-exp-twice', description: 'Film tickets again', amount_paise: 140_000, paid_by: ASHA, created_by: DEV, created_at: at(-47 * HOUR), deleted_at: at(-46 * HOUR), deleted_by: DEV, expense_shares: even(140_000, [DEMO_USER, ASHA, DEV, MEERA]) }),
     ],
     settlements: [
-      mine({ id: 'demo-pay-1', paid_by: ASHA, paid_to: RAVI, amount_paise: 250_000, method: 'upi', created_at: at(-20 * DAY), deleted_by: null }),
-      mine({ id: 'demo-pay-2', paid_by: MEERA, paid_to: RAVI, amount_paise: 250_000, method: 'cash', created_at: at(-6 * DAY), deleted_by: null }),
+      mine({ id: 'demo-pay-1', paid_by: ASHA, paid_to: RAVI, amount_paise: 250_000, method: 'upi', created_by: ASHA, created_at: at(-20 * DAY), deleted_by: null }),
+      mine({ id: 'demo-pay-2', paid_by: MEERA, paid_to: RAVI, amount_paise: 250_000, method: 'cash', created_by: RAVI, created_at: at(-6 * DAY), deleted_by: null }),
     ],
     statuses: [
       mine({ id: 'demo-status-dev', user_id: DEV, emoji: '☕', words: 'Up for chai', joinable: true, ends_at: at(2 * HOUR), status_joins: voters(MEERA) }),

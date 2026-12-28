@@ -107,7 +107,8 @@ stage.
 ## Smaller jobs to fit in along the way
 
 - Reliable sign-in emails (Google sign-in covers this for now).
-- Receipt photos and a history of money changes.
+- Receipt photos.
+- A history of money changes. **Built**
 - Profile pictures, which will matter more from stage 2.
 - Applying database changes automatically, and choosing a license.
 
