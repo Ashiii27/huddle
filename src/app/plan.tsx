@@ -3,46 +3,57 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
+import { Avatar, Faces } from '@/components/avatar';
 import { Comments } from '@/components/comments';
 import { Button, Choice, ErrorText } from '@/components/form';
+import { Ledger } from '@/components/ledger';
+import { Loading } from '@/components/loading';
 import { NudgeButton } from '@/components/nudge-button';
 import { PlanPhotos } from '@/components/plan-photos';
-import { Card, Screen } from '@/components/screen';
+import { PlanVotes } from '@/components/plan-slip';
+import { Card, Screen, Section, Tear } from '@/components/screen';
+import { Stamp } from '@/components/stamp';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
-import { useAnswer } from '@/hooks/use-answer';
+import { DateStub } from '@/components/ticket';
+import { MinTap, Spacing } from '@/constants/theme';
 import { useNudges } from '@/hooks/use-nudges';
 import { usePlans } from '@/hooks/use-plans';
 import { successHaptic } from '@/lib/haptics';
 import { nudgeAboutPlan, nudgedAboutPlan } from '@/lib/nudges';
+import { listNames, type Person } from '@/lib/people';
 import { planMessage, whatsAppUrl } from '@/lib/plan-share';
-import { bestOption, formatWhen } from '@/lib/plan-times';
-import { cancelPlan, confirmPlan, isVotingOpen, lastTime, type Plan } from '@/lib/plans';
+import { bestOption, formatTime, formatWhen } from '@/lib/plan-times';
+import { cancelPlan, confirmPlan, isVotingOpen, lastTime, stillToAnswer, type Plan } from '@/lib/plans';
 import { useSession } from '@/lib/session';
 
-type Shared = { plan: Plan; me: string; nameOf: (userId: string) => string; onChanged: () => void };
+const WAITING_SHOWN = 5;
+const FACES_SHOWN = 6;
 
-/** One plan: answer it, see what everyone said, and confirm or cancel it. */
+/** One plan: answer it, see who hasn't, and confirm or cancel it. */
 export default function PlanScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session, group, role } = useSession();
   const { people, plans, error, reload } = usePlans(group?.id);
   const { nudges, reload: reloadNudges } = useNudges(group?.id);
+  const [confirmedHere, setConfirmedHere] = useState(false);
 
   const me = session?.user.id ?? '';
+  const everyone = people ?? [];
   const plan = plans?.find((candidate) => candidate.id === id);
-  const names = new Map(people?.map((person) => [person.userId, person.name]));
-  const nameOf = (userId: string) => (userId === me ? 'You' : (names.get(userId) ?? 'Someone'));
+  const nameOf = (userId: string) => (userId === me ? 'You' : (everyone.find((person) => person.userId === userId)?.name ?? 'Someone'));
 
   if (!plan) {
     return (
       <Screen title="Plan">
         <ErrorText>{error}</ErrorText>
-        {error ? (
-          <Button title="Try again" variant="secondary" onPress={reload} />
-        ) : (
-          <ThemedText themeColor="textSecondary">{plans ? 'This plan was cancelled or no longer exists.' : 'Loading…'}</ThemedText>
-        )}
+        {error ? <Button title="Try again" icon="refresh" variant="secondary" onPress={reload} /> : null}
+        {!plans && !error ? <Loading /> : null}
+        {plans ? (
+          <>
+            <ThemedText>This plan was cancelled or no longer exists.</ThemedText>
+            <Button title="See all plans" variant="secondary" onPress={() => router.replace('/plans')} />
+          </>
+        ) : null}
       </Screen>
     );
   }
@@ -50,98 +61,189 @@ export default function PlanScreen() {
   const now = new Date();
   const open = isVotingOpen(plan, now);
   const upcoming = lastTime(plan) > now;
-  const waiting = (people ?? []).filter((person) => person.active && !plan.answered.includes(person.userId));
+  // The slip above already asks you, so this is about everyone else.
+  const waiting = stillToAnswer(plan, everyone).filter((person) => person.userId !== me);
   const canManage = upcoming && (plan.createdBy === me || role === 'owner');
-  const shared = { plan, me, nameOf, onChanged: reload };
 
   return (
     <Screen title={plan.title} subtitle={`${nameOf(plan.createdBy)} made this plan.`}>
       <ErrorText>{error}</ErrorText>
       {plan.confirmedTime ? (
-        <Card title={upcoming ? "It's on" : 'Been and gone'}>
-          <ThemedText>{formatWhen(plan.confirmedTime.startsAt)}</ThemedText>
-          {plan.confirmedPlace ? <ThemedText>{plan.confirmedPlace.place}</ThemedText> : null}
-          <ThemedText type="small" themeColor="textSecondary">
-            {plan.confirmedTime.voters.length > 0
-              ? `Said this works: ${plan.confirmedTime.voters.map(nameOf).join(', ')}`
-              : 'Nobody has said this time works.'}
-          </ThemedText>
-        </Card>
+        <Ticket plan={plan} people={everyone} nameOf={nameOf} upcoming={upcoming} justConfirmed={confirmedHere} />
       ) : (
         <>
-          <ThemedText type="small" themeColor="textSecondary">
-            {!open
-              ? 'Voting has closed.'
-              : plan.votesCloseAt
-                ? `Voting closes ${formatWhen(plan.votesCloseAt)}.`
-                : 'Voting is open until the plan is confirmed.'}
-          </ThemedText>
-          <Answers {...shared} open={open} />
-          <Card title={waiting.length === 0 ? 'Everyone has answered' : 'Waiting for'}>
-            {waiting.map(({ userId }) => (
-              <View key={userId} style={styles.waiting}>
-                <ThemedText style={styles.grow}>{nameOf(userId)}</ThemedText>
-                {open && userId !== me ? (
-                  <NudgeButton
-                    name={nameOf(userId)}
-                    nudged={nudgedAboutPlan(nudges ?? [], plan.id, userId, now)}
-                    onNudge={() => nudgeAboutPlan(plan.id, userId)}
-                    onDone={reloadNudges}
-                  />
-                ) : null}
-              </View>
-            ))}
+          <Card>
+            <PlanVotes plan={plan} people={everyone} me={me} title={open ? 'When works for you?' : 'Voting has closed'} named onSaved={reload} />
           </Card>
+          {waiting.length > 0 ? (
+            <Section title={open ? 'Waiting for' : "Didn't answer"}>
+              <Ledger items={waiting} keyOf={(person) => person.userId} show={WAITING_SHOWN} what="people">
+                {(person) => (
+                  <View style={styles.person}>
+                    <Avatar person={person} size={36} />
+                    <ThemedText style={styles.grow}>{person.name}</ThemedText>
+                    {open ? (
+                      <NudgeButton
+                        name={person.name}
+                        nudged={nudgedAboutPlan(nudges ?? [], plan.id, person.userId, now)}
+                        onNudge={() => nudgeAboutPlan(plan.id, person.userId)}
+                        onDone={reloadNudges}
+                      />
+                    ) : null}
+                  </View>
+                )}
+              </Ledger>
+            </Section>
+          ) : null}
+          {canManage ? (
+            <Finalise
+              plan={plan}
+              members={everyone.filter((person) => person.active).length}
+              main={plan.answered.includes(me) || !open}
+              onConfirmed={() => {
+                setConfirmedHere(true);
+                reload();
+              }}
+            />
+          ) : null}
         </>
       )}
       {upcoming ? <ShareToWhatsApp plan={plan} /> : null}
       {plan.confirmedTime && !upcoming ? <PlanPhotos planId={plan.id} nameOf={nameOf} /> : null}
-      <Comments kind="plan" id={plan.id} people={people ?? []} nameOf={nameOf} />
-      {canManage ? <Manage {...shared} /> : null}
+      <Comments kind="plan" id={plan.id} people={everyone} nameOf={nameOf} />
+      {canManage ? <CancelPlan plan={plan} /> : null}
     </Screen>
   );
 }
 
-/** The options with everyone's votes. While voting is open, tick what works for you. */
-function Answers({ plan, me, nameOf, onChanged, open }: Shared & { open: boolean }) {
-  const { picked, toggle, save, busy, error, changed, buttonTitle } = useAnswer(plan, me, onChanged);
+type TicketProps = { plan: Plan; people: Person[]; nameOf: (userId: string) => string; upcoming: boolean; justConfirmed: boolean };
 
-  const bestTime = bestOption(plan.times)?.id;
-  const bestPlace = bestOption(plan.places)?.id;
-  const row = (option: { id: string; voters: string[] }, label: string, best: boolean) => (
-    <View key={option.id} style={styles.option}>
-      {open ? (
-        <Choice role="checkbox" label={label} selected={picked.includes(option.id)} onPress={() => toggle(option.id)} />
-      ) : (
-        <ThemedText>{label}</ThemedText>
-      )}
-      <ThemedText type="small" themeColor="textSecondary">
-        {option.voters.length === 0 ? 'Nobody yet' : `${option.voters.length}: ${option.voters.map(nameOf).join(', ')}`}
-        {best ? ' · best so far' : ''}
-      </ThemedText>
-    </View>
+/** What was decided: the date on the stub, then when, where and who can make it. Stamped until the day has passed. */
+function Ticket({ plan, people, nameOf, upcoming, justConfirmed }: TicketProps) {
+  const when = lastTime(plan);
+  const voters = people.filter((person) => plan.confirmedTime?.voters.includes(person.userId));
+  const names = listNames(voters.map((person) => nameOf(person.userId)));
+  const works = voters.length > 0 ? `${names} said this works.` : 'Nobody has said this time works.';
+  const status = upcoming ? "It's on" : 'Been and gone';
+  const day = when.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  return (
+    <Card>
+      <View
+        style={styles.ticket}
+        accessible
+        accessibilityLabel={[`${status}. ${day}`, formatTime(when), plan.confirmedPlace?.place].filter(Boolean).join(', ') + `. ${works}`}>
+        <DateStub at={when} />
+        <View style={[styles.grow, styles.ticketWords, upcoming && styles.stampRoom]}>
+          {upcoming ? null : <ThemedText type="smallBold">{status}</ThemedText>}
+          <ThemedText type="headline">{formatTime(when)}</ThemedText>
+          {plan.confirmedPlace ? <ThemedText type="strong">{plan.confirmedPlace.place}</ThemedText> : null}
+          <View style={styles.voters}>
+            <Faces people={voters.slice(0, FACES_SHOWN)} size={30} />
+            <ThemedText type="small">{works}</ThemedText>
+          </View>
+          {upcoming ? <Stamp still={!justConfirmed}>It&apos;s on</Stamp> : null}
+        </View>
+      </View>
+    </Card>
   );
+}
+
+type FinaliseProps = {
+  plan: Plan;
+  members: number;
+  /** Whether this is the thing to do now. It isn't while your own answer is missing. */
+  main: boolean;
+  onConfirmed: () => void;
+};
+
+/** For whoever made the plan and the group's owner. Starts from the most popular choices, so it's usually one tap. */
+function Finalise({ plan, members, main, onConfirmed }: FinaliseProps) {
+  const [timeId, setTimeId] = useState<string | null>(null);
+  const [placeId, setPlaceId] = useState<string | null>(null);
+  const [changing, setChanging] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const now = new Date();
+  const times = plan.times.filter((time) => time.startsAt > now);
+  const time = times.find((option) => option.id === timeId) ?? bestOption(times) ?? times[0];
+  const place = plan.places.find((option) => option.id === placeId) ?? bestOption(plan.places) ?? plan.places[0] ?? null;
+
+  async function confirm() {
+    setBusy(true);
+    setError(null);
+    try {
+      await confirmPlan(plan.id, time.id, place?.id ?? null);
+      successHaptic();
+      onConfirmed();
+    } catch (confirmError) {
+      setError((confirmError as { message?: string }).message ?? 'Something went wrong. Try again.');
+    }
+    setBusy(false);
+  }
 
   return (
-    <>
-      <Card title={open ? 'When works for you?' : 'When'}>
-        {plan.times.map((time) => row(time, formatWhen(time.startsAt), time.id === bestTime))}
-      </Card>
-      {plan.places.length > 0 ? (
-        <Card title={open ? 'Where would you go?' : 'Where'}>
-          {plan.places.map((place) => row(place, place.place, place.id === bestPlace))}
-        </Card>
+    <Card title="Make it final">
+      <View style={styles.choice}>
+        <View style={styles.grow}>
+          <ThemedText type="strong">{formatWhen(time.startsAt)}</ThemedText>
+          {place ? <ThemedText>{place.place}</ThemedText> : null}
+          <ThemedText type="small">
+            Works for {time.voters.length} of {members}.
+          </ThemedText>
+        </View>
+        {!changing && (times.length > 1 || plan.places.length > 1) ? (
+          <Button title="Change" compact variant="secondary" onPress={() => setChanging(true)} disabled={busy} />
+        ) : null}
+      </View>
+      {changing ? (
+        <>
+          <Tear />
+          <View style={styles.wrap}>
+            {times.map((option) => (
+              <Choice key={option.id} role="radio" label={formatWhen(option.startsAt)} selected={option.id === time.id} onPress={() => setTimeId(option.id)} />
+            ))}
+          </View>
+          {plan.places.length > 1 ? (
+            <View style={[styles.wrap, styles.places]}>
+              {plan.places.map((option) => (
+                <Choice key={option.id} role="radio" label={option.place} selected={option.id === place?.id} onPress={() => setPlaceId(option.id)} />
+              ))}
+            </View>
+          ) : null}
+        </>
       ) : null}
       <ErrorText>{error}</ErrorText>
-      {open ? (
-        <Button
-          title={buttonTitle}
-          onPress={save}
-          busy={busy}
-          disabled={!changed}
-        />
-      ) : null}
-    </>
+      <Button title="Confirm plan" icon="check" variant={main ? 'primary' : 'secondary'} onPress={confirm} busy={busy} />
+    </Card>
+  );
+}
+
+/** Calls the whole thing off, in two taps. */
+function CancelPlan({ plan }: { plan: Plan }) {
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function cancel() {
+    if (!confirming) return setConfirming(true);
+    setBusy(true);
+    setError(null);
+    try {
+      await cancelPlan(plan.id);
+      if (router.canGoBack()) router.back();
+      else router.replace('/plans');
+    } catch (cancelError) {
+      setError((cancelError as { message?: string }).message ?? 'Something went wrong. Try again.');
+    }
+    setBusy(false);
+  }
+
+  return (
+    <View style={styles.cancel}>
+      <ErrorText>{error}</ErrorText>
+      <Button title={confirming ? 'Tap again to cancel it' : 'Cancel plan'} variant="danger" onPress={cancel} busy={busy} />
+    </View>
   );
 }
 
@@ -163,95 +265,23 @@ function ShareToWhatsApp({ plan }: { plan: Plan }) {
 
   return (
     <>
-      <Button title="Share to WhatsApp" variant="secondary" onPress={share} />
+      <Button title="Share to WhatsApp" icon="share" variant={plan.confirmedTime ? 'primary' : 'secondary'} onPress={share} />
       <ErrorText>{error}</ErrorText>
     </>
   );
 }
 
-/** For the person who made the plan and the group owner. Starts from the most popular options. */
-function Manage({ plan, onChanged }: Shared) {
-  const [timeId, setTimeId] = useState<string | null>(null);
-  const [placeId, setPlaceId] = useState<string | null>(null);
-  const [confirmingCancel, setConfirmingCancel] = useState(false);
-  const [busy, setBusy] = useState<'confirm' | 'cancel' | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const now = new Date();
-  const times = plan.times.filter((time) => time.startsAt > now);
-  const time = times.find((option) => option.id === timeId) ?? bestOption(times) ?? times[0];
-  const place = plan.places.find((option) => option.id === placeId) ?? bestOption(plan.places) ?? plan.places[0] ?? null;
-
-  async function run(kind: 'confirm' | 'cancel', action: () => Promise<void>, done: () => void) {
-    setBusy(kind);
-    setError(null);
-    try {
-      await action();
-      done();
-    } catch (actionError) {
-      setError((actionError as { message?: string }).message ?? 'Something went wrong. Try again.');
-    }
-    setBusy(null);
-  }
-
-  function confirm() {
-    run('confirm', () => confirmPlan(plan.id, time.id, place?.id ?? null), () => {
-      successHaptic();
-      onChanged();
-    });
-  }
-
-  function cancel() {
-    if (!confirmingCancel) return setConfirmingCancel(true);
-    run('cancel', () => cancelPlan(plan.id), () => (router.canGoBack() ? router.back() : router.replace('/plans')));
-  }
-
-  return (
-    <Card title={plan.confirmedTime ? 'Change of plan?' : 'Make it final'}>
-      {!plan.confirmedTime ? (
-        <>
-          <View style={styles.wrap}>
-            {times.map((option) => (
-              <Choice
-                key={option.id}
-                role="radio"
-                label={formatWhen(option.startsAt)}
-                selected={option.id === time.id}
-                onPress={() => setTimeId(option.id)}
-              />
-            ))}
-          </View>
-          {plan.places.length > 0 ? (
-            <View style={styles.wrap}>
-              {plan.places.map((option) => (
-                <Choice
-                  key={option.id}
-                  role="radio"
-                  label={option.place}
-                  selected={option.id === place?.id}
-                  onPress={() => setPlaceId(option.id)}
-                />
-              ))}
-            </View>
-          ) : null}
-          <Button title="Confirm plan" variant="secondary" onPress={confirm} busy={busy === 'confirm'} disabled={busy !== null} />
-        </>
-      ) : null}
-      <ErrorText>{error}</ErrorText>
-      <Button
-        title={confirmingCancel ? 'Tap again to cancel it' : 'Cancel plan'}
-        variant="danger"
-        onPress={cancel}
-        busy={busy === 'cancel'}
-        disabled={busy !== null}
-      />
-    </Card>
-  );
-}
-
 const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  waiting: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.two },
   grow: { flex: 1 },
-  option: { gap: Spacing.one, alignItems: 'flex-start' },
+  person: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two + Spacing.half, minHeight: MinTap },
+  ticket: { flexDirection: 'row', gap: Spacing.two + Spacing.half },
+  ticketWords: { gap: Spacing.half },
+  // The stamp lands in the corner, under the words.
+  stampRoom: { paddingBottom: 60 },
+  voters: { gap: Spacing.one, paddingTop: Spacing.two, alignItems: 'flex-start' },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  places: { paddingTop: Spacing.one },
+  choice: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  // Well away from everything else.
+  cancel: { gap: Spacing.two, paddingTop: Spacing.four },
 });

@@ -14,9 +14,10 @@ const land = {
 
 /**
  * A rubber stamp that lands on a slip: something is finished. The only showy movement in the app, so keep it for that.
- * It lands in the bottom right corner of its parent, so leave room there. Say the same thing in words nearby.
+ * It sits in the bottom right corner of its parent, so leave room there, and say the same thing in words nearby.
+ * `still` is for something that was finished earlier: the stamp is already there.
  */
-export function Stamp({ children }: { children: string }) {
+export function Stamp({ children, still = false }: { children: string; still?: boolean }) {
   const theme = useTheme();
   const { move } = useMotion();
   return (
@@ -26,7 +27,7 @@ export function Stamp({ children }: { children: string }) {
       style={[
         styles.stamp,
         { borderColor: theme.ink },
-        move > 0 && { animationName: land, animationDuration: move, animationTimingFunction: cubicBezier(0.3, 0, 0.2, 1) },
+        !still && move > 0 && { animationName: land, animationDuration: move, animationTimingFunction: cubicBezier(0.3, 0, 0.2, 1) },
       ]}>
       <ThemedText type="headline" themeColor="ink" allowFontScaling={false}>
         {children}

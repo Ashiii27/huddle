@@ -1,6 +1,6 @@
 # Redesign: where it stands
 
-Updated on 29 December 2026. **Now: Money and settling up.** The phone version is built and tried on an Android phone, waiting for the owner's opinion.
+Updated on 29 December 2026. **Now: Hangout.**
 **Phone first:** wide screens and browser checks wait for one pass over the web at the end.
 
 The work is on the branch `redesign/chits`. It isn't merged, so the live site still has the old design. Merging to `main` deploys
@@ -27,29 +27,24 @@ Plans, debts, polls and photos are slips of paper on a desk. The reasons are in 
 1. Three directions mocked up, and Chits chosen.
 2. The shared pieces: colours, fonts, icons, spacing, motion, buttons, fields, avatars and both tab bars.
 3. Home: one pile of what needs you, then who's around, the next plan, today's photos and what happened lately.
+4. Money and settling up: bills on pink paper, everyone's balance as a table, and the "Settled" stamp.
+5. Plans: the ones waiting for you, tickets for what's on, who's holding up the rest, and the "It's on" stamp.
 
 ## Left, in this order
 
-1. **Money and settling up** (phone version built and tried on a phone)
-   - A pink bill, "You pay Captain", with the amount very large. A tear line, then pay with a UPI app, then record it.
-   - Payments between other people, shown face to face.
-   - Everyone's balance as a table: friend, is owed, owes. Never colour alone.
-   - Expenses as ruled rows.
-   - Signature moment: a "Settled" stamp lands on the bill.
-2. **Plans, a plan, and making one:** which time is winning and who hasn't answered, at a glance. Signature moment: an "It's on"
-   stamp when a plan is confirmed.
-3. **Hangout:** people and faces lead, not forms.
-4. **Photos and the Memory Wall:** photos lead and the interface recedes.
-5. **Sign-in, setup, welcome and join:** a friend opening an invite feels welcomed by this group.
-6. **Everything else.**
-7. **The web:** Money in two columns on a computer, then every screen in a browser. After that, a new APK.
+1. **Hangout:** people and faces lead, not forms.
+2. **Photos and the Memory Wall:** photos lead and the interface recedes.
+3. **Sign-in, setup, welcome and join:** a friend opening an invite feels welcomed by this group.
+4. **Everything else.**
+5. **The web:** Money in two columns on a computer, then every screen in a browser. After that, a new APK.
 
 Known leftovers to fix along the way:
 
 - Unfinished screens still show "›", "⌃" and "Loading…". Use `RowLink`, `Icon` and `Loading`.
 - The back arrow on inner pages is 30px in a browser. It has to be at least 44px.
 - The app icon and splash screen are still the template's blue.
-- Home and Money have been tried on one Android 16 phone with Expo Go. Plans, Hangout, photos, TalkBack and large text haven't. Neither has
+- Home and Money have been tried on one Android 16 phone with Expo Go. Everything since was only drawn at that phone's size, from the real
+  screens and fonts, because the phone wasn't connected. TalkBack hasn't been tried. Neither has
   the keyboard fix in an installed APK, where Android may treat the keyboard differently.
 
 ## Rules

@@ -78,6 +78,11 @@ export function isVotingOpen(plan: Plan, now: Date): boolean {
   return !plan.confirmedTime && lastTime(plan) > now && (!plan.votesCloseAt || plan.votesCloseAt > now);
 }
 
+/** Members who haven't said anything yet, not even "none of these work". */
+export function stillToAnswer(plan: Plan, people: Person[]): Person[] {
+  return people.filter((person) => person.active && !plan.answered.includes(person.userId));
+}
+
 export async function createPlan(input: {
   groupId: string;
   title: string;

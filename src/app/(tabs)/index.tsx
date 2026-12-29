@@ -8,13 +8,14 @@ import { Button, ErrorText } from '@/components/form';
 import { GroupBadge } from '@/components/group-identity';
 import { Loading } from '@/components/loading';
 import { Pile, type Slip } from '@/components/pile';
-import { PlanSlip } from '@/components/plan-slip';
+import { planSlip } from '@/components/plan-slip';
 import { PollSlip } from '@/components/polls';
 import { RowLink } from '@/components/row-link';
 import { Card, Columns, Screen, Section, Tear, useIsDesktop } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { PlanTicket } from '@/components/ticket';
 import { WhosAround } from '@/components/whos-around';
-import { MaxContentWidth, PaperPadding, Radius, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useGroupData } from '@/hooks/use-group-data';
 import { useMoney } from '@/hooks/use-money';
 import { useNudges } from '@/hooks/use-nudges';
@@ -25,10 +26,9 @@ import { loadRecentComments } from '@/lib/comments';
 import { formatInr, simplifyDebts, type Payment } from '@/lib/money';
 import { needsMe, type Need } from '@/lib/needs-me';
 import { askingMeToPay } from '@/lib/nudges';
-import type { Person } from '@/lib/people';
+import { listNames, type Person } from '@/lib/people';
 import { loadPhotos, loadRecentPhotos, timeLeft, type Photo } from '@/lib/photos';
-import { formatTime } from '@/lib/plan-times';
-import { lastTime, type Plan } from '@/lib/plans';
+import { lastTime } from '@/lib/plans';
 import { loadGroupPolls } from '@/lib/polls';
 import { useSession } from '@/lib/session';
 import { loadRecentPosts } from '@/lib/spaces';
@@ -133,28 +133,16 @@ export default function HomeScreen() {
 
   function slipFor(need: Need): Slip {
     if (need.kind === 'plan') {
-      const { plan, nudger, key } = need;
-      const asker = nudger ?? plan.createdBy;
-      return {
-        key,
-        paper: 'white',
-        from: faces([asker]),
-        why: `${asker === me ? 'You' : nameOf(asker)} ${nudger ? 'nudged you' : 'suggested this'}`,
-        chased: nudger !== null,
-        title: `When works for ${plan.title}?`,
-        more: { label: 'See the plan', href: { pathname: '/plan', params: { id: plan.id } } },
-        front: (
-          <PlanSlip
-            plan={plan}
-            people={people}
-            me={me}
-            onSaved={() => {
-              setAnswered(key);
-              reloadPlans();
-            }}
-          />
-        ),
-      };
+      return planSlip({
+        plan: need.plan,
+        nudger: need.nudger,
+        people,
+        me,
+        onSaved: () => {
+          setAnswered(need.key);
+          reloadPlans();
+        },
+      });
     }
     if (need.kind === 'poll') {
       const { poll, key } = need;
@@ -200,7 +188,11 @@ export default function HomeScreen() {
           </View>,
           <View key="around" style={styles.stack}>
             <WhosAround />
-            {next ? <NextPlan plan={next} /> : null}
+            {next ? (
+              <Section title="Next plan">
+                <PlanTicket plan={next} />
+              </Section>
+            ) : null}
           </View>,
           <View key="lately" style={styles.stack}>
             {prints.length > 0 ? <TodaysPhotos photos={prints} nameOf={(id) => (id === me ? 'You' : nameOf(id))} now={now} /> : null}
@@ -223,11 +215,6 @@ export default function HomeScreen() {
       </Columns>
     </Screen>
   );
-}
-
-/** "Dev", "Dev and Asha", or "Dev, Asha and Ravi". */
-function listNames(names: string[]): string {
-  return names.length < 2 ? (names[0] ?? 'someone') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
 /** What you owe, when that's the most urgent thing. Paying happens in Money. */
@@ -269,39 +256,6 @@ function AllClear({ alone }: { alone: boolean }) {
   );
 }
 
-/** The next confirmed plan, as a ticket: the date on the stub, the rest beside it. */
-function NextPlan({ plan }: { plan: Plan }) {
-  const theme = useTheme();
-  const when = lastTime(plan);
-  const place = plan.confirmedPlace?.place;
-  const detail = [formatTime(when), place].filter(Boolean).join(' · ');
-  return (
-    <Section title="Next plan">
-      <Card>
-        <RowLink
-          href={{ pathname: '/plan', params: { id: plan.id } }}
-          label={`${plan.title}, ${when.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}, ${detail}`}
-          lead={
-            <View style={[styles.stub, { backgroundColor: theme.spot }]}>
-              <ThemedText type="smallBold" themeColor="onSpot">
-                {when.toLocaleDateString('en-IN', { weekday: 'short' })}
-              </ThemedText>
-              <ThemedText type="title" themeColor="onSpot" style={styles.day}>
-                {when.getDate()}
-              </ThemedText>
-              <ThemedText type="smallBold" themeColor="onSpot">
-                {when.toLocaleDateString('en-IN', { month: 'short' })}
-              </ThemedText>
-            </View>
-          }>
-          <ThemedText type="strong">{plan.title}</ThemedText>
-          <ThemedText type="small">{detail}</ThemedText>
-        </RowLink>
-      </Card>
-    </Section>
-  );
-}
-
 /** The newest photos from the last 24 hours, as prints. */
 function TodaysPhotos({ photos, nameOf, now }: { photos: Photo[]; nameOf: (userId: string) => string; now: Date }) {
   const theme = useTheme();
@@ -339,9 +293,6 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: Spacing.two },
   action: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  // The torn-off end of the ticket, right up to the edges of the paper.
-  stub: { width: 72, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch', margin: -PaperPadding, marginRight: Spacing.one, paddingVertical: PaperPadding, borderTopLeftRadius: Radius.paper, borderBottomLeftRadius: Radius.paper },
-  day: { lineHeight: 34 },
   prints: { flexDirection: 'row', gap: Spacing.three, paddingTop: Spacing.one },
   // Half the width each, so a single photo doesn't take over the page.
   printSpace: { width: '48%' },

@@ -4,9 +4,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { Button, ErrorText, TextField } from '@/components/form';
 import { Reactions } from '@/components/reactions';
-import { Card } from '@/components/screen';
+import { Section } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { MinTap, Spacing } from '@/constants/theme';
 import { useGroupData } from '@/hooks/use-group-data';
 import {
   addComment,
@@ -22,6 +22,8 @@ import { formatWhen } from '@/lib/plan-times';
 import { useSession } from '@/lib/session';
 
 const PLACEHOLDERS = { plan: 'Can we do 8 instead?', expense: 'What was this for?', post: 'Say something about it', photo: 'Say something about it' };
+
+const FACE = 30;
 
 type CommentsProps = CommentTarget & { people: Person[]; nameOf: (userId: string) => string };
 
@@ -71,7 +73,7 @@ export function Comments({ kind, id, people, nameOf }: CommentsProps) {
   );
 
   return (
-    <Card title="Comments">
+    <Section title="Comments">
       <ErrorText>{loadError}</ErrorText>
       {threads.map((thread) => (
         <View key={thread.id} style={styles.thread}>
@@ -80,8 +82,8 @@ export function Comments({ kind, id, people, nameOf }: CommentsProps) {
         </View>
       ))}
       {replyTo ? (
-        <View style={styles.actions}>
-          <ThemedText type="small" themeColor="textSecondary">
+        <View style={styles.replying}>
+          <ThemedText type="small" style={styles.grow} numberOfLines={1}>
             Replying to {nameOf(replyTo.author)}
           </ThemedText>
           <TextAction title="Cancel" onPress={() => setReplyTo(null)} />
@@ -97,7 +99,7 @@ export function Comments({ kind, id, people, nameOf }: CommentsProps) {
       />
       <ErrorText>{error}</ErrorText>
       {draft.trim() !== '' ? <Button title="Send" variant="secondary" onPress={send} busy={busy} /> : null}
-    </Card>
+    </Section>
   );
 }
 
@@ -117,9 +119,12 @@ function CommentRow({ comment, author, nameOf, onReply, canDelete, onDeleted, on
 
   if (comment.body === null) {
     return (
-      <ThemedText type="small" themeColor="textSecondary">
-        Comment deleted
-      </ThemedText>
+      <View style={styles.comment}>
+        <View style={styles.noFace} />
+        <ThemedText type="small" themeColor="textSecondary">
+          Comment deleted
+        </ThemedText>
+      </View>
     );
   }
 
@@ -135,28 +140,31 @@ function CommentRow({ comment, author, nameOf, onReply, canDelete, onDeleted, on
   }
 
   return (
-    <View>
-      <View style={styles.author}>
-        <Avatar person={author} size={24} />
-        <ThemedText type="small" themeColor="textSecondary">
-          {nameOf(comment.author)} · {formatWhen(comment.createdAt)}
-        </ThemedText>
+    <View style={styles.comment}>
+      <Avatar person={author} size={FACE} />
+      <View style={styles.grow}>
+        <View style={styles.author}>
+          <ThemedText type="smallBold">{nameOf(comment.author)}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {formatWhen(comment.createdAt)}
+          </ThemedText>
+        </View>
+        <ThemedText>{comment.body}</ThemedText>
+        <Reactions kind="comment" id={comment.id} reactions={comment.reactions} nameOf={nameOf} onChanged={onReacted}>
+          {onReply ? <TextAction title="Reply" onPress={onReply} /> : null}
+          {canDelete ? <TextAction title={confirming ? 'Tap again to delete' : 'Delete'} onPress={remove} /> : null}
+        </Reactions>
+        <ErrorText>{error}</ErrorText>
       </View>
-      <ThemedText>{comment.body}</ThemedText>
-      <Reactions kind="comment" id={comment.id} reactions={comment.reactions} nameOf={nameOf} onChanged={onReacted} />
-      <View style={styles.actions}>
-        {onReply ? <TextAction title="Reply" onPress={onReply} /> : null}
-        {canDelete ? <TextAction title={confirming ? 'Tap again to delete' : 'Delete'} onPress={remove} /> : null}
-      </View>
-      <ErrorText>{error}</ErrorText>
     </View>
   );
 }
 
+/** A quiet button that's only a word, for things you rarely do. */
 function TextAction({ title, onPress }: { title: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} hitSlop={Spacing.two} style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
-      <ThemedText type="smallBold" themeColor="textSecondary">
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
+      <ThemedText type="smallBold">
         {title}
       </ThemedText>
     </Pressable>
@@ -164,10 +172,14 @@ function TextAction({ title, onPress }: { title: string; onPress: () => void }) 
 }
 
 const styles = StyleSheet.create({
-  thread: { gap: Spacing.two },
-  replies: { gap: Spacing.two, paddingLeft: Spacing.four },
-  author: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  textAction: { minHeight: 32, justifyContent: 'center' },
-  pressed: { opacity: 0.7 },
+  thread: { gap: Spacing.one },
+  // Lined up with the words of the comment they answer.
+  replies: { gap: Spacing.one, paddingLeft: FACE + Spacing.two },
+  comment: { flexDirection: 'row', gap: Spacing.two },
+  noFace: { width: FACE },
+  grow: { flex: 1 },
+  author: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.two },
+  replying: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  textAction: { minHeight: MinTap, minWidth: MinTap, paddingRight: Spacing.two, justifyContent: 'center' },
+  pressed: { opacity: 0.6 },
 });

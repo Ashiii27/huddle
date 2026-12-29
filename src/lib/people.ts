@@ -23,6 +23,11 @@ export const MAX_TITLE = 40;
 export const MAX_GROUP_NAME = 60;
 export const MAX_MOTTO = 80;
 
+/** "Dev", "Dev and Asha", or "Dev, Asha and Ravi". */
+export function listNames(names: string[]): string {
+  return names.length < 2 ? (names[0] ?? 'someone') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
 type MemberRow = { user_id: string; role: 'owner' | 'member'; left_at: string | null; nickname: string | null; title: string | null };
 type ProfileRow = { id: string; name: string; upi_id: string | null; avatar_url?: string | null };
 

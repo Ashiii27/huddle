@@ -9,7 +9,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/app/_layout.tsx`](../../src/app/_layout.tsx) | The root. Wraps the app in theme and session, decides which screens exist, and reopens links that arrived too early | [5](05-app-shell.md) |
 | [`src/app/(tabs)/_layout.tsx`](../../src/app/(tabs)/_layout.tsx) | Shows the tab bar. `TabsLayout` | [5](05-app-shell.md) |
 | [`src/app/(tabs)/index.tsx`](../../src/app/(tabs)/index.tsx) | Home. `HomeScreen` | [10](10-home.md) |
-| [`src/app/(tabs)/plans.tsx`](../../src/app/(tabs)/plans.tsx) | The list of plans. `PlansScreen` | [9](09-plans.md) |
+| [`src/app/(tabs)/plans.tsx`](../../src/app/(tabs)/plans.tsx) | Every plan, the ones waiting for you first. `PlansScreen` | [9](09-plans.md) |
 | [`src/app/(tabs)/money.tsx`](../../src/app/(tabs)/money.tsx) | Balances, settling up, expenses and payments. `MoneyScreen` | [7](07-expenses.md) |
 | [`src/app/(tabs)/hangout.tsx`](../../src/app/(tabs)/hangout.tsx) | Who's around and moods, with a way into the group screen. `HangoutScreen` | [12](12-statuses.md) |
 | [`src/app/sign-in.tsx`](../../src/app/sign-in.tsx) | Email link, code and Google. `SignInScreen` | [4](04-sign-in.md) |
@@ -37,7 +37,8 @@ Look up a file, then open its chapter for how it works.
 | [`src/components/app-tabs.web.tsx`](../../src/components/app-tabs.web.tsx) | The tab bar in a browser | [5](05-app-shell.md) |
 | [`src/components/screen.tsx`](../../src/components/screen.tsx) | `Screen`, the frame of every page, with paper (`Card`), headings and columns to put in it | [5](05-app-shell.md) |
 | [`src/components/pile.tsx`](../../src/components/pile.tsx) | `Pile`: the slips that need you, one on top | [23](23-design.md) |
-| [`src/components/plan-slip.tsx`](../../src/components/plan-slip.tsx) | `PlanSlip`: a plan you can answer on Home | [10](10-home.md) |
+| [`src/components/plan-slip.tsx`](../../src/components/plan-slip.tsx) | `planSlip` and `PlanVotes`: a plan you can answer in place | [10](10-home.md) |
+| [`src/components/ticket.tsx`](../../src/components/ticket.tsx) | `PlanTicket`: a plan that's on, with its date on a stub | [9](09-plans.md) |
 | [`src/components/vote-row.tsx`](../../src/components/vote-row.tsx) | `VoteRow`: a choice, who picked it, and whether it's winning | [23](23-design.md) |
 | [`src/components/row-link.tsx`](../../src/components/row-link.tsx) | `RowLink`: a row that opens a screen | [23](23-design.md) |
 | [`src/components/loading.tsx`](../../src/components/loading.tsx) | `Loading`: blank slips while the real ones load | [23](23-design.md) |

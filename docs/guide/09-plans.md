@@ -61,14 +61,25 @@ midnight.
 [`new-plan.tsx`](../../src/app/new-plan.tsx) has **`toggleTime`**, **`addPlace`** and **`save`**. Times are kept as
 numbers, because two `Date` objects for the same moment aren't `===` equal.
 
-[`plans.tsx`](../../src/app/(tabs)/plans.tsx) lists them. **`decidingStatus`** and **`whenAndWhere`** write the small
-line under each, and **`PlanRow`** draws one.
+**`DayTile`** is one day to pick. Its dots count the times you've already offered on it, so you can see your whole offer
+without scrolling. **`Offered`** is one line of that offer, with a cross to take it off.
+
+[`plans.tsx`](../../src/app/(tabs)/plans.tsx) lists them, most urgent first: waiting for you, on, still deciding, been and gone.
+**`DecidingRow`** answers the two questions people open it for: which time is ahead, and who hasn't answered.
+**`stillToAnswer`**, in `plans.ts`, finds those people. Someone who said "none of these work" isn't one of them.
 
 [`plan.tsx`](../../src/app/plan.tsx) is one plan:
 
-- **`Answers`** shows the options and everyone's votes.
-- **`Manage`** confirms or cancels, starting from the most popular option.
+- **`PlanVotes`** shows the options and everyone's votes. Home uses the same one, so it lives in
+  [`plan-slip.tsx`](../../src/components/plan-slip.tsx).
+- **`Finalise`** confirms. It starts from the most popular time and place, so deciding is usually one tap.
+- **`Ticket`** is what the plan becomes: the date on a stub, then when, where and who can make it. Confirm a plan and "It's on"
+  is stamped across it. Open it later and the stamp is already there, because it only *happens* once.
+- **`CancelPlan`** is at the very bottom and takes two taps.
 - **`ShareToWhatsApp`** is in the next chapter.
+
+[`ticket.tsx`](../../src/components/ticket.tsx) has **`PlanTicket`**, the small ticket in lists and on Home, and **`DateStub`**,
+the calendar leaf at the end of both.
 
 [`use-answer.ts`](../../src/hooks/use-answer.ts) holds your ticks before you send them. It began inside `plan.tsx`. When
 Home needed the same thing, it moved into a hook. **Share code the second time you need it, not the first.**

@@ -33,12 +33,13 @@ without a line of code to say it.
   [chapter 23](23-design.md).
   It asks for eight things at once, but the pile waits for only four of them. If photos are slow, or fail, you can still answer
   a plan. **Wait for what you need, not for everything.**
-- **`OweSlip`** is what you owe, when that's on top. **`listNames`** writes "Dev, Asha and Ravi".
+- **`OweSlip`** is what you owe, when that's on top. **`listNames`** writes "Dev, Asha and Ravi". Plans need it too, so it's in
+  [`people.ts`](../../src/lib/people.ts).
 - **`AllClear`** is for when nothing needs you. In a new group with only you in it, it helps you invite someone instead.
-- **`NextPlan`** is the next confirmed plan, and **`TodaysPhotos`** the two newest photos.
+- The next confirmed plan is a `PlanTicket`, from [chapter 9](09-plans.md). **`TodaysPhotos`** is the two newest photos.
 - **`activityHref`** decides where tapping an item goes.
 
-[`plan-slip.tsx`](../../src/components/plan-slip.tsx) has **`PlanSlip`**, a plan you can answer in place. One detail:
+[`plan-slip.tsx`](../../src/components/plan-slip.tsx) has **`planSlip`**, a plan you can answer in place. One detail:
 
 <!-- from: src/components/plan-slip.tsx -->
 ```tsx

@@ -86,6 +86,8 @@ create policy nudges_select on public.nudges for select to authenticated
 [`nudge-button.tsx`](../../src/components/nudge-button.tsx) has **`NudgeButton`**. It reloads even when the nudge is
 *refused*, because that usually means someone else got there first.
 
+Comments sit on the desk, not on paper. They're people talking about the slip, not another slip.
+
 ## Exercise
 
 "Once a day" here means 24 hours, not "since midnight". Write down one advantage of each.

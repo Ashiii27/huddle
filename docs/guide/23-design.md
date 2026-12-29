@@ -73,7 +73,7 @@ being passed down.
 - **`Edge`** is a strip sticking out from underneath.
 
 [`vote-row.tsx`](../../src/components/vote-row.tsx) has **`VoteRow`**: a choice, the faces that picked it, how many, and whether it's
-winning. Plans and polls both use it. Look at its `accessibilityLabel`: a screen reader hears who voted, not only the number.
+winning. Plans and polls both use it. The words for that sit under the count, so the eye runs down one edge to find the winner. Look at its `accessibilityLabel`: a screen reader hears who voted, not only the number.
 It says whether it's ticked with `aria-checked`, because browsers ignore React Native's older `accessibilityState`. We only noticed
 when a test asked a ticked box if it was ticked.
 
@@ -98,9 +98,12 @@ Home. It tells you two things: it's sent, and there's more.
 The two halves are made differently. Leaving uses Reanimated's `exiting`. Coming up is a plain style animation, because in a browser
 `entering` left the slip floating over the page once it finished. **Test what's there after a movement, not only during it.**
 
-Money has the one showy moment. When you settle a bill, **`Stamp`** in [`stamp.tsx`](../../src/components/stamp.tsx) drops
+Money has the first of two showy moments. When you settle a bill, **`Stamp`** in [`stamp.tsx`](../../src/components/stamp.tsx) drops
 "Settled" on it: big and faint, then a little too small, then right. That's the thud. It takes 300 ms, and it only works because
 nothing else in Money moves. Screen readers skip the stamp, so the sentence under it says the same thing.
+
+Plans have the other one: "It's on", when somebody confirms. `still` skips the landing for a plan that was confirmed earlier.
+A stamp that lands every time you open the page would be decoration.
 
 Some people feel ill when screens move, and phones have a setting for that.
 [`use-motion.ts`](../../src/hooks/use-motion.ts) has **`useMotion`**, which returns zero for every duration when it's on.

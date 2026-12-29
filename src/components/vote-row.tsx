@@ -32,7 +32,6 @@ export function VoteRow({ label, note, voters, me, named, selected, leading, rol
   const theme = useTheme();
   const names = voters.map((person) => (person.userId === me ? 'You' : person.name)).join(', ');
   const votes = voters.length === 0 ? 'nobody yet' : `${voters.length}: ${names}`;
-  const below = [note, named ? names : null, leading].filter(Boolean).join(' · ');
   return (
     <Pressable
       accessibilityRole={onPress ? role : undefined}
@@ -41,27 +40,40 @@ export function VoteRow({ label, note, voters, me, named, selected, leading, rol
       disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => pressed && styles.pressed}>
-      <View style={[styles.row, { borderBottomColor: theme.line }]}>
+      <View style={[styles.option, { borderBottomColor: theme.line }]}>
         {leading ? <View style={[styles.leading, { backgroundColor: theme.spot }]} /> : null}
+        <View style={styles.row}>
         {onPress ? <Mark role={role} selected={selected} outline={selected ? 'text' : 'box'} /> : null}
         <View style={styles.words}>
           <ThemedText type="strong">{label}</ThemedText>
-          {below ? <ThemedText type="small">{below}</ThemedText> : null}
+          {note ? <ThemedText type="small">{note}</ThemedText> : null}
         </View>
-        <Faces people={voters.slice(0, FACES_SHOWN)} />
-        <ThemedText type="figure" style={styles.count}>
-          {voters.length}
-        </ThemedText>
+        <View style={styles.votes}>
+          <View style={styles.faces}>
+            <Faces people={voters.slice(0, FACES_SHOWN)} />
+            <ThemedText type="figure" style={styles.count}>
+              {voters.length}
+            </ThemedText>
+          </View>
+          {leading ? <ThemedText type="smallBold">{leading}</ThemedText> : null}
+        </View>
+        </View>
+        {named && names ? <ThemedText type="small" style={onPress && styles.underWords}>{names}</ThemedText> : null}
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two + Spacing.half, minHeight: 52, paddingVertical: Spacing.one, borderBottomWidth: 1 },
+  option: { justifyContent: 'center', minHeight: 52, paddingVertical: Spacing.two - 2, borderBottomWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two + Spacing.half },
   // Out in the margin, where someone would mark it with a pen.
   leading: { position: 'absolute', left: -PaperPadding, top: 0, bottom: -1, width: 7 },
   words: { flex: 1 },
+  votes: { alignItems: 'flex-end' },
+  faces: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two + Spacing.half },
+  // Past the box to tick.
+  underWords: { paddingLeft: 20 + Spacing.two + Spacing.half },
   count: { minWidth: 14, textAlign: 'right' },
   pressed: { opacity: 0.6 },
 });
