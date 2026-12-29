@@ -80,6 +80,10 @@ when a test asked a ticked box if it was ticked.
 [`row-link.tsx`](../../src/components/row-link.tsx) has **`RowLink`**, a row that opens a screen.
 [`loading.tsx`](../../src/components/loading.tsx) has **`Loading`**: blank slips where the real ones will be, so the page doesn't jump.
 
+[`ledger.tsx`](../../src/components/ledger.tsx) has **`Ledger`**: ruled rows like a page in an account book, with **`DayMark`** for
+the date in the margin. Expenses, payments and the money history all use it. A long list stops after a few rows with a button for
+the rest, so on a phone you can still reach what comes after it.
+
 ## Icons are letters
 
 **`Icon`** in [`icon.tsx`](../../src/components/icon.tsx) draws one letter of a font we trimmed to the icons in
@@ -93,6 +97,10 @@ Home. It tells you two things: it's sent, and there's more.
 
 The two halves are made differently. Leaving uses Reanimated's `exiting`. Coming up is a plain style animation, because in a browser
 `entering` left the slip floating over the page once it finished. **Test what's there after a movement, not only during it.**
+
+Money has the one showy moment. When you settle a bill, **`Stamp`** in [`stamp.tsx`](../../src/components/stamp.tsx) drops
+"Settled" on it: big and faint, then a little too small, then right. That's the thud. It takes 300 ms, and it only works because
+nothing else in Money moves. Screen readers skip the stamp, so the sentence under it says the same thing.
 
 Some people feel ill when screens move, and phones have a setting for that.
 [`use-motion.ts`](../../src/hooks/use-motion.ts) has **`useMotion`**, which returns zero for every duration when it's on.

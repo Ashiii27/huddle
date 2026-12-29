@@ -12,17 +12,22 @@ const EVERYONE = [DEMO_USER, ASHA, DEV, RAVI, MEERA];
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
+/** Written as Base64, because Android can't show a picture inside a link any other way. Plain letters only. */
+function drawing(svg: string): string {
+  return `data:image/svg+xml;base64,${btoa(svg)}`;
+}
+
 /** A drawn picture, so the demo needs no real photos of anyone. */
 function picture(sky: string, ground: string, sun: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"><rect width="800" height="800" fill="${sky}"/><circle cx="560" cy="240" r="90" fill="${sun}"/><path d="M0 560 Q200 440 420 560 T800 520 V800 H0Z" fill="${ground}"/></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  return drawing(svg);
 }
 
 /** A drawn bill. */
 function bill(title: string, lines: [string, string][]): string {
   const rows = lines.map(([what, price], index) => `<text x="40" y="${190 + index * 60}">${what}</text><text x="560" y="${190 + index * 60}" text-anchor="end">${price}</text>`);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="${220 + lines.length * 60}" font-family="monospace" font-size="26"><rect width="100%" height="100%" fill="#fffdf5"/><text x="300" y="90" text-anchor="middle" font-size="36">${title}</text>${rows.join('')}</svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  return drawing(svg);
 }
 
 /** A made-up group with something on every screen. Every time is relative to now, so it never looks old. */

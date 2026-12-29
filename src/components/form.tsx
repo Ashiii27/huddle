@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -9,12 +9,23 @@ import { Fonts, MinTap, Radius, Spacing, type ThemeColor } from '@/constants/the
 import { useMotion } from '@/hooks/use-motion';
 import { useSurface, useTheme } from '@/hooks/use-theme';
 
-export function TextField({ label, style, onFocus, onBlur, ...props }: TextInputProps & { label: string }) {
+type TextFieldProps = TextInputProps & {
+  label: string;
+  /** Something to show before the label, such as a face. Puts the label and a short box on one line. */
+  lead?: ReactNode;
+  /** To move here from the field before it. */
+  ref?: Ref<ComponentRef<typeof TextInput>>;
+};
+
+export function TextField({ label, lead, style, onFocus, onBlur, ...props }: TextFieldProps) {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
   return (
-    <View style={styles.field}>
-      <ThemedText type="smallBold">{label}</ThemedText>
+    <View style={lead ? styles.fieldRow : styles.field}>
+      {lead}
+      <ThemedText type="smallBold" style={lead ? styles.choiceText : undefined}>
+        {label}
+      </ThemedText>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={theme.textSecondary}
@@ -32,6 +43,7 @@ export function TextField({ label, style, onFocus, onBlur, ...props }: TextInput
           // The box itself shows where you are, so the browser's own ring would be a second one.
           Platform.OS === 'web' && styles.noRing,
           { color: theme.text, backgroundColor: theme.white, borderColor: focused ? theme.ink : theme.box, borderWidth: focused ? 2 : 1, padding: focused ? 11 : 12 },
+          lead ? styles.shortInput : null,
           style,
         ]}
         {...props}
@@ -46,11 +58,13 @@ type ButtonProps = {
   /** `primary` is the one thing to do here, in the group's colour. Everything else is `secondary`. */
   variant?: 'primary' | 'secondary' | 'danger';
   icon?: IconName;
+  /** Less space around the words, so two fit side by side on a small phone. */
+  compact?: boolean;
   busy?: boolean;
   disabled?: boolean;
 };
 
-export function Button({ title, onPress, variant = 'primary', icon, busy, disabled }: ButtonProps) {
+export function Button({ title, onPress, variant = 'primary', icon, compact, busy, disabled }: ButtonProps) {
   const theme = useTheme();
   const surface = useSurface();
   const motion = useMotion();
@@ -81,6 +95,7 @@ export function Button({ title, onPress, variant = 'primary', icon, busy, disabl
       <Animated.View
         style={[
           styles.button,
+          compact && styles.compact,
           look,
           { opacity: disabled && !busy ? 0.5 : 1, transform: [{ translateY: pressed ? 2 : 0 }], transitionProperty: 'transform', transitionDuration: motion.quick },
         ]}>
@@ -179,6 +194,8 @@ export function ErrorText({ children }: { children?: string | null }) {
 
 const styles = StyleSheet.create({
   field: { gap: Spacing.one },
+  fieldRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two + Spacing.half },
+  shortInput: { width: 116, marginLeft: 'auto', textAlign: 'right' },
   // No line height: Android cuts letters off in a box that also has one.
   input: { borderRadius: Radius.control, minHeight: 48, fontSize: 17, fontFamily: Fonts.regular },
   noRing: { outlineStyle: 'none' } as object,
@@ -193,6 +210,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  compact: { paddingHorizontal: Spacing.two },
   buttonText: { fontFamily: Fonts.bold, textAlign: 'center', flexShrink: 1 },
   iconButton: { width: MinTap, height: MinTap, alignItems: 'center', justifyContent: 'center' },
   choice: {

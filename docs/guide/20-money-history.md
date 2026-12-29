@@ -51,7 +51,7 @@ The `+ 1` is a small trick: ask for one more than you'll show, and if it arrives
 - **`changeText`** writes the sentence. Only "You" at the start gets a capital letter.
 
 [`money-history.tsx`](../../src/app/money-history.tsx) is **`MoneyHistoryScreen`**, and **`ChangeRow`** is one line of it,
-crossed out if something was taken back.
+crossed out if something was taken back. The rows are a `Ledger`, the same as on the Money tab.
 
 ## Testing "never skips anything"
 

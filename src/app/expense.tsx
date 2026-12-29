@@ -2,12 +2,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Avatar } from '@/components/avatar';
 import { Comments } from '@/components/comments';
 import { Button, ErrorText } from '@/components/form';
+import { Loading } from '@/components/loading';
 import { ReceiptCard } from '@/components/receipt-card';
-import { Card, Screen } from '@/components/screen';
+import { Card, Rule, Screen, Tear } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { MinTap, Spacing } from '@/constants/theme';
 import { useGroupData } from '@/hooks/use-group-data';
 import { deleteExpense, loadExpense } from '@/lib/expenses';
 import { formatInr } from '@/lib/money';
@@ -34,9 +36,11 @@ export default function ExpenseScreen() {
       <Screen title="Expense">
         <ErrorText>{loadError}</ErrorText>
         {loadError ? (
-          <Button title="Try again" variant="secondary" onPress={reload} />
+          <Button title="Try again" icon="refresh" variant="secondary" onPress={reload} />
+        ) : data ? (
+          <ThemedText themeColor="textSecondary">This expense was deleted.</ThemedText>
         ) : (
-          <ThemedText themeColor="textSecondary">{data ? 'This expense was deleted.' : 'Loading…'}</ThemedText>
+          <Loading />
         )}
       </Screen>
     );
@@ -59,17 +63,24 @@ export default function ExpenseScreen() {
 
   return (
     <Screen title={expense.description} subtitle={`${nameOf(expense.paidBy)} paid · ${formatDay(new Date(expense.createdAt))}`}>
-      <Card title={formatInr(expense.amountPaise)}>
-        {expense.shares.map((share) => (
-          <View key={share.userId} style={styles.row}>
-            <ThemedText type="small" themeColor="textSecondary" style={styles.grow}>
-              {nameOf(share.userId)}
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {formatInr(share.sharePaise)}
-            </ThemedText>
-          </View>
-        ))}
+      <Card>
+        <ThemedText type="amount" adjustsFontSizeToFit numberOfLines={1}>
+          {formatInr(expense.amountPaise)}
+        </ThemedText>
+        <Tear />
+        <ThemedText type="smallBold">Who shares it</ThemedText>
+        <View>
+          {expense.shares.map((share, index) => (
+            <View key={share.userId}>
+              {index > 0 ? <Rule /> : null}
+              <View style={styles.row} accessible accessibilityLabel={`${nameOf(share.userId)}, ${formatInr(share.sharePaise)}`}>
+                <Avatar person={data.people.find((person) => person.userId === share.userId)} size={28} />
+                <ThemedText style={styles.grow}>{nameOf(share.userId)}</ThemedText>
+                <ThemedText type="figure">{formatInr(share.sharePaise)}</ThemedText>
+              </View>
+            </View>
+          ))}
+        </View>
       </Card>
       <ReceiptCard
         expenseId={expense.id}
@@ -80,13 +91,13 @@ export default function ExpenseScreen() {
       <Comments kind="expense" id={expense.id} people={data.people} nameOf={nameOf} />
       <ErrorText>{error}</ErrorText>
       {role === 'owner' || expense.createdBy === me ? (
-        <Button title={confirming ? 'Tap again to delete' : 'Delete expense'} variant="danger" onPress={remove} busy={busy} />
+        <Button title={confirming ? 'Tap again to delete' : 'Delete expense'} icon="delete" variant="danger" onPress={remove} busy={busy} />
       ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two + Spacing.half, minHeight: MinTap },
   grow: { flex: 1 },
 });

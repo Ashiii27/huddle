@@ -27,13 +27,14 @@ function toneOf(person: Face | undefined): (typeof TONES)[number] {
 /** Someone's picture, or their initial. Their name is always written next to it, so screen readers skip this. */
 export function Avatar({ person, size = 40 }: AvatarProps) {
   const round = { width: size, height: size, borderRadius: size / 2 };
-  if (person?.avatar) return <Image source={person.avatar} style={round} contentFit="cover" accessible={false} aria-hidden />;
   const [background, letter] = toneOf(person);
   return (
     <View style={[styles.initial, round, { backgroundColor: background }]} aria-hidden>
       <Text allowFontScaling={false} style={{ fontFamily: Fonts.bold, fontSize: size * 0.46, lineHeight: size * 0.7, color: letter }}>
         {[...(person?.name ?? '?')][0].toUpperCase()}
       </Text>
+      {/* On top of the initial, which is still there if the picture is slow or never arrives. */}
+      {person?.avatar ? <Image source={person.avatar} style={[styles.picture, round]} contentFit="cover" accessible={false} /> : null}
     </View>
   );
 }
@@ -57,6 +58,7 @@ export function Faces({ people, size = 26 }: { people: Face[]; size?: number }) 
 
 const styles = StyleSheet.create({
   initial: { alignItems: 'center', justifyContent: 'center' },
+  picture: { position: 'absolute', top: 0, left: 0 },
   faces: { flexDirection: 'row' },
   ring: { padding: 2 },
 });

@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
+import { billsFor } from '../bills';
 import { addComment, loadComments, loadRecentComments } from '../comments';
 import { createDemoClient } from '../demo';
 import { DEMO_USER } from '../demo-data';
 import { createExpense, equalShares, loadExpense, loadGroupMoney } from '../expenses';
+import { simplifyDebts } from '../money';
 import { loadNudges } from '../nudges';
 import { loadPeople, saveGroupLook } from '../people';
 import { deletePhoto, loadKeptPhotos, loadPhoto, loadPhotos, loadPlanPhotos } from '../photos';
@@ -11,6 +13,7 @@ import { answerPlan, loadGroupPlans } from '../plans';
 import { loadGroupPolls, myChoice, votePoll } from '../polls';
 import { react } from '../reactions';
 import { removeReceipt } from '../receipts';
+import { createSettlement, undoSettlement } from '../settlements';
 import { createSpace, loadRecentPosts, loadSpace, loadSpaces } from '../spaces';
 import { joinStatus, loadGroupStatuses } from '../statuses';
 
@@ -52,6 +55,25 @@ describe('the demo', () => {
     await createExpense({ groupId: GROUP, description: 'Auto', amountPaise: 10_001, paidBy: DEMO_USER, shares: equalShares(10_001, everyone) });
     expect((await loadGroupMoney(GROUP)).expenses[0].description).toBe('Auto');
     expect(await total()).toBe(0);
+  });
+
+  it('stamps a bill you pay, and asks for it again when you undo it', async () => {
+    const before = await loadGroupMoney(GROUP);
+    const [payment] = billsFor(simplifyDebts(before.balances), before.settlements, DEMO_USER, null).mine;
+    expect(payment).toEqual({ from: DEMO_USER, to: 'demo-ravi', amountPaise: 113_000 });
+    const justPaid = { payment, method: 'upi' as const, known: before.settlements.map((settlement) => settlement.id) };
+    const bills = async () => {
+      const { balances, settlements } = await loadGroupMoney(GROUP);
+      return billsFor(simplifyDebts(balances), settlements, DEMO_USER, justPaid);
+    };
+
+    await createSettlement({ groupId: GROUP, paidBy: payment.from, paidTo: payment.to, amountPaise: payment.amountPaise, method: 'upi' });
+    const paid = await bills();
+    expect(paid.mine).toEqual([]);
+    expect(paid.settled?.id).toBeTruthy();
+
+    await undoSettlement(paid.settled!.id!);
+    expect(await bills()).toMatchObject({ mine: [payment], settled: null });
   });
 
   it('remembers what you do until you leave', async () => {

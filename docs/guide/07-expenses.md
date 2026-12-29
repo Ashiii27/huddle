@@ -92,6 +92,7 @@ everyone who is *or was* in the group, so old expenses still have names:
 
 [`add-expense.tsx`](../../src/app/add-expense.tsx) works out `shares` and `problem` *while rendering*, from what you've
 typed. They aren't in state. **If you can calculate something, don't store it**, or one day the two will disagree.
+**`SharerRow`** is one friend in the split. You can tap anywhere on it, not only the little box.
 
 [`expense.tsx`](../../src/app/expense.tsx) shows one expense, and **`remove`** deletes it after a second tap.
 [`money.tsx`](../../src/app/(tabs)/money.tsx) is the tab, with **`ExpenseRow`** for each line.

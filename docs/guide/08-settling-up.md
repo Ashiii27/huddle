@@ -77,9 +77,38 @@ applied migrations are never edited.
 
 [`settle-up.tsx`](../../src/components/settle-up.tsx):
 
-- **`SettleUpCard`** lists the suggested payments, yours first.
-- **`MyPayment`** is one you're part of. **`openUpiApp`** opens the payment app, and **`record`** saves it.
-- **`PaymentsCard`** and **`PaymentRow`** show history, with **`undo`**.
+- **`MyBills`** is the pile of what you pay or are paid, one pink slip for each friend. It's the same `Pile` as on Home.
+- **`Bill`** is one of them: an **`Amount`**, a tear line, then what to do. **`openUpiApp`** opens the payment app, and
+  **`record`** saves it.
+- **`SettledBill`** is the same slip once it's paid, with a stamp on it.
+- **`OtherPayments`** lists what other friends pay each other. You can't do anything about those, so they aren't paper.
+- **`PastPayments`** and **`PaymentRow`** show history. **`UndoButton`** asks twice, because the debt comes back for both people.
+
+[`balance-table.tsx`](../../src/components/balance-table.tsx) has **`BalanceTable`**, with a column for "is owed" and one for
+"owes". Red and green would be shorter, but about 1 in 12 men can't tell them apart.
+
+## The bill that has to stay
+
+You tap "I paid by UPI". The new balances load, you owe nothing, and the bill disappears. Did it work? Did you tap the wrong
+thing? You'd want to *see* it settled, and to undo it right there.
+
+So **`billsFor`** in [`bills.ts`](../../src/lib/bills.ts) keeps the bill you've just paid. To undo it, we need to know which saved
+payment it is, and there's a trap: last week you may have paid the same friend the same amount. Undo that one, and the money is
+wrong in a way nobody would notice for a while.
+
+<!-- from: src/lib/bills.ts -->
+```ts
+  const saved = settlements.find(
+    (settlement) =>
+      !known.includes(settlement.id) &&
+      settlement.paidBy === payment.from &&
+      settlement.paidTo === payment.to &&
+      settlement.amountPaise === payment.amountPaise,
+  );
+```
+
+`known` is the list of payments from *before* you tapped. Whatever isn't on it is new. Until the new one has loaded, the undo
+button waits.
 
 [`settlements.ts`](../../src/lib/settlements.ts) has **`loadSettlements`**, **`createSettlement`** and
 **`undoSettlement`**. [`upi-id-card.tsx`](../../src/components/upi-id-card.tsx) lets you save your own ID.

@@ -37,7 +37,8 @@ and open it, the same attack as in the last chapter. Again there's a test, "Or o
 - [`receipts.ts`](../../src/lib/receipts.ts): **`loadReceipt`** gets a link, **`saveReceipt`** uploads and attaches,
   **`removeReceipt`** detaches, and both of those use **`setReceipt`**.
 - [`receipt-card.tsx`](../../src/components/receipt-card.tsx): **`ReceiptCard`**. If there's no receipt and you can't add one,
-  it shows nothing, instead of an empty box you can do nothing about.
+  it shows nothing, instead of an empty box you can do nothing about. **`Receipt`** shows the bill small first, always the same
+  height. It used to grow when the picture arrived, and push the button you were about to tap out from under your thumb.
 - [`whole-picture.tsx`](../../src/components/whole-picture.tsx): **`WholePicture`** came out of the photo screen, because a tall
   bill needs exactly what a tall photo needs.
 
@@ -49,7 +50,8 @@ allow 50 a day, receipts shouldn't change with them.
 
 **Share code that changes for the same reason. Repeat code that only looks the same today.**
 
-The demo has a receipt too, drawn by **`bill`** in [`demo-data.ts`](../../src/lib/demo-data.ts).
+The demo has a receipt too, drawn by **`bill`** in [`demo-data.ts`](../../src/lib/demo-data.ts). **`drawing`** turns it into
+Base64, because Android can't show a picture inside a link any other way. Browsers can, so nobody noticed until we used a phone.
 
 ## Exercise
 

@@ -1,6 +1,7 @@
 # Redesign: where it stands
 
-Paused on 29 December 2026. **Next: Money and settling up.** Start here when picking it up again.
+Updated on 29 December 2026. **Now: Money and settling up.** The phone version is built and tried on an Android phone, waiting for the owner's opinion.
+**Phone first:** wide screens and browser checks wait for one pass over the web at the end.
 
 The work is on the branch `redesign/chits`. It isn't merged, so the live site still has the old design. Merging to `main` deploys
 it.
@@ -29,26 +30,27 @@ Plans, debts, polls and photos are slips of paper on a desk. The reasons are in 
 
 ## Left, in this order
 
-1. **Money and settling up**
+1. **Money and settling up** (phone version built and tried on a phone)
    - A pink bill, "You pay Captain", with the amount very large. A tear line, then pay with a UPI app, then record it.
    - Payments between other people, shown face to face.
    - Everyone's balance as a table: friend, is owed, owes. Never colour alone.
-   - Expenses as ruled rows. Two columns on a computer.
+   - Expenses as ruled rows.
    - Signature moment: a "Settled" stamp lands on the bill.
 2. **Plans, a plan, and making one:** which time is winning and who hasn't answered, at a glance. Signature moment: an "It's on"
    stamp when a plan is confirmed.
 3. **Hangout:** people and faces lead, not forms.
 4. **Photos and the Memory Wall:** photos lead and the interface recedes.
 5. **Sign-in, setup, welcome and join:** a friend opening an invite feels welcomed by this group.
-6. **Everything else**, then a new APK.
+6. **Everything else.**
+7. **The web:** Money in two columns on a computer, then every screen in a browser. After that, a new APK.
 
 Known leftovers to fix along the way:
 
 - Unfinished screens still show "›", "⌃" and "Loading…". Use `RowLink`, `Icon` and `Loading`.
 - The back arrow on inner pages is 30px in a browser. It has to be at least 44px.
-- The receipt page seems to jump as the bill loads, so a tap can miss. Keep its space free from the start.
 - The app icon and splash screen are still the template's blue.
-- Nothing here has been tried on a real Android phone: tab bar, fonts, smoothness and TalkBack.
+- Home and Money have been tried on one Android 16 phone with Expo Go. Plans, Hangout, photos, TalkBack and large text haven't. Neither has
+  the keyboard fix in an installed APK, where Android may treat the keyboard differently.
 
 ## Rules
 
@@ -64,7 +66,8 @@ Known leftovers to fix along the way:
 
 ## Before calling a screen done
 
-Run lint, the type check and the tests. Open `/sign-in?demo=1` at 375, 768 and 1280px in light and dark. Fix the five weakest things
+Run lint, the type check and the tests. Open the demo on a phone in light and dark, using Expo Go. For the web pass, open
+`/sign-in?demo=1` at 375, 768 and 1280px. Fix the five weakest things
 and look again. Say plainly what couldn't be checked.
 
 Check only the screen being changed while working, then run everything once at the end, one heavy job at a time.

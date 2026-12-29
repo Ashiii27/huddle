@@ -120,11 +120,13 @@ function Band({ slip }: { slip: Slip }) {
   );
   if (!slip.more) return band;
   return (
-    <Link href={slip.more.href} asChild>
-      <Pressable accessibilityRole="link" accessibilityLabel={`${slip.why}. ${slip.more.label}`}>
-        {band}
-      </Pressable>
-    </Link>
+    <View style={styles.over}>
+      <Link href={slip.more.href} asChild>
+        <Pressable accessibilityRole="link" accessibilityLabel={`${slip.why}. ${slip.more.label}`}>
+          {band}
+        </Pressable>
+      </Link>
+    </View>
   );
 }
 
@@ -151,13 +153,15 @@ function Edge({ paper, depth, label, onPress, opens, children }: EdgeProps) {
 
 const styles = StyleSheet.create({
   top: { zIndex: 10 },
+  over: { zIndex: 1 },
   band: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
     // The last bit is tucked under the paper, and the rest is still big enough to tap.
     minHeight: MinTap + Radius.paper,
-    paddingBottom: Radius.paper,
+    paddingTop: Spacing.one,
+    paddingBottom: Radius.paper + Spacing.one,
     paddingLeft: PaperPadding,
     paddingRight: Spacing.two + Spacing.one,
     borderTopLeftRadius: Radius.paper,

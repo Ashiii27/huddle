@@ -1,11 +1,12 @@
 import { HeaderHeightContext } from 'expo-router/react-navigation';
 import { useContext, type ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Breakpoints, MaxContentWidth, PaperPadding, Radius, Spacing, type Paper } from '@/constants/theme';
+import { useKeyboardOverlap } from '@/hooks/use-keyboard-overlap';
 import { SurfaceProvider, useSurface, useTheme } from '@/hooks/use-theme';
 
 type ScreenProps = {
@@ -23,12 +24,13 @@ const LONG_TITLE = 22;
 
 /** Shared page shell: the desk, safe area, a sensible width, title and subtitle. */
 export function Screen({ title, subtitle, action, maxWidth = MaxContentWidth, children }: ScreenProps) {
-  // Android draws edge to edge, so nothing moves out of the keyboard's way by itself.
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  const { ref, onLayout, overlap } = useKeyboardOverlap();
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={headerHeight > 0 ? ['left', 'right', 'bottom'] : undefined}>
-        <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={headerHeight} style={styles.fill}>
+      {/* Never the bottom: some phones count the keyboard as part of it. The page ends with more space than it needs anyway. */}
+      <SafeAreaView style={styles.safeArea} edges={headerHeight > 0 ? ['left', 'right'] : ['top', 'left', 'right']}>
+        <View ref={ref} onLayout={onLayout} collapsable={false} style={[styles.fill, { paddingBottom: overlap }]}>
           <ScrollView contentContainerStyle={[styles.content, { maxWidth }, headerHeight === 0 && styles.top]} keyboardShouldPersistTaps="handled">
             <View style={styles.header}>
               <View style={styles.fill}>
@@ -41,7 +43,7 @@ export function Screen({ title, subtitle, action, maxWidth = MaxContentWidth, ch
             </View>
             {children}
           </ScrollView>
-        </KeyboardAvoidingView>
+        </View>
       </SafeAreaView>
     </ThemedView>
   );

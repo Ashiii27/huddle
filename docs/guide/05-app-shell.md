@@ -56,7 +56,10 @@ when there's more room. Both export `AppTabs`, so the rest of the app doesn't ca
 
 **[`screen.tsx`](../../src/components/screen.tsx)**
 - **`Screen`** is the frame every page uses: safe area, scrolling, title, a sensible width on big monitors, and
-  moving out of the keyboard's way.
+  moving out of the keyboard's way. **`useKeyboardOverlap`** in [`use-keyboard-overlap.ts`](../../src/hooks/use-keyboard-overlap.ts)
+  measures how much the keyboard covers. The guides say Android draws it on top of the app, so we used to add its whole height
+  as space. On the first real phone we tried, the page had already shrunk, and the bottom margin grew by the keyboard's height as
+  well. The form was squeezed to a thin line. **Measure what's there instead of assuming**, and try it on a real phone.
 - **`Card`** is a piece of paper, and **`Section`** is a heading straight on the desk. [Chapter 23](23-design.md) says when
   to use which, and explains the rest of this file.
 

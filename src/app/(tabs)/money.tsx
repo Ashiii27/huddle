@@ -1,106 +1,131 @@
-import { Link, router } from 'expo-router';
+import { Link, router, useIsFocused } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { BalanceTable } from '@/components/balance-table';
 import { Button, ErrorText } from '@/components/form';
-import { Card, Screen } from '@/components/screen';
-import { PaymentsCard, SettleUpCard } from '@/components/settle-up';
+import { Icon } from '@/components/icon';
+import { DayMark, Ledger } from '@/components/ledger';
+import { Loading } from '@/components/loading';
+import { RowLink } from '@/components/row-link';
+import { Card, Screen, Section, Tear } from '@/components/screen';
+import { MyBills, OtherPayments, PastPayments } from '@/components/settle-up';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { useMoney } from '@/hooks/use-money';
 import { useNudges } from '@/hooks/use-nudges';
+import { billsFor, type JustPaid } from '@/lib/bills';
 import { RECENT_EXPENSES, type Expense } from '@/lib/expenses';
-import { formatInr } from '@/lib/money';
+import { formatInr, simplifyDebts } from '@/lib/money';
 import { useSession } from '@/lib/session';
 
-/** Shared Money: balances, who should pay whom, expenses and past payments. */
+/** How many expenses to show before the rest wait behind a button. */
+const EXPENSES_SHOWN = 8;
+
+/** Shared Money: your bills first, then who else pays whom, where everyone stands, and what it was all for. */
 export default function MoneyScreen() {
   const { session, group } = useSession();
   const { money, error, reload } = useMoney(group?.id);
   const { nudges, reload: reloadNudges } = useNudges(group?.id);
+  const [justPaid, setJustPaid] = useState<JustPaid | null>(null);
+  // A stamped bill is cleared away once you've looked at something else.
+  const inView = useIsFocused();
+  if (!inView && justPaid) setJustPaid(null);
 
-  const me = session?.user.id;
+  const me = session?.user.id ?? '';
   const names = new Map(money?.people.map((person) => [person.userId, person.name]));
   const nameOf = (userId: string) => (userId === me ? 'You' : (names.get(userId) ?? 'Someone'));
-  const myNet = money?.balances.find((balance) => balance.userId === me)?.netPaise ?? 0;
-  const others = (money?.balances ?? []).filter((balance) => balance.userId !== me && balance.netPaise !== 0);
+  const net = money?.balances.find((balance) => balance.userId === me)?.netPaise ?? 0;
+  const bills = money ? billsFor(simplifyDebts(money.balances), money.settlements, me, justPaid) : null;
+  const isNew = !!money && money.expenses.length === 0 && money.settlements.length === 0;
+
+  // One bill says it all by itself. Several need adding up.
+  let subtitle = group?.name;
+  if (isNew) subtitle = 'Split bills without the awkward maths.';
+  else if (money && net === 0) subtitle = "You're all settled up.";
+  else if (bills && bills.mine.length > 1) subtitle = `${net < 0 ? 'You owe' : "You're owed"} ${formatInr(Math.abs(net))} in all.`;
+
+  const history = (
+    <Link href="/money-history" asChild>
+      <Pressable accessibilityRole="link" accessibilityLabel="Money history">
+        <View style={styles.history}>
+          <Icon name="history" />
+          <ThemedText type="smallBold">History</ThemedText>
+        </View>
+      </Pressable>
+    </Link>
+  );
+  const nothingToPay = !!bills && bills.mine.length === 0 && !bills.settled;
+  const addExpense = (
+    <Button title="Add expense" icon="receipt_long" variant={nothingToPay ? 'primary' : 'secondary'} onPress={() => router.push('/add-expense')} />
+  );
 
   return (
-    <Screen title="Money" subtitle="Split bills without the awkward maths.">
+    <Screen title="Money" subtitle={subtitle} action={history}>
       <ErrorText>{error}</ErrorText>
-      {money ? (
+      {error ? <Button title="Try again" icon="refresh" variant="secondary" onPress={reload} /> : null}
+      {!money && !error ? <Loading /> : null}
+      {isNew ? (
+        <Card>
+          <ThemedText type="headline" accessibilityRole="header">
+            Nothing to split yet
+          </ThemedText>
+          <ThemedText>Add what someone paid, and Huddle works out who owes whom.</ThemedText>
+          <Tear />
+          {addExpense}
+        </Card>
+      ) : null}
+      {money && bills && !isNew ? (
         <>
-          <Card title="Your balance">
-            <ThemedText type="amount">{formatInr(Math.abs(myNet))}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {myNet === 0 ? "You're all settled up." : myNet < 0 ? 'You owe this in total.' : "You're owed this in total."}
-            </ThemedText>
-          </Card>
-
-          <Button title="Add expense" onPress={() => router.push('/add-expense')} />
-
-          {me ? (
-            <SettleUpCard money={money} nudges={nudges ?? []} me={me} nameOf={nameOf} onChanged={reload} onNudged={reloadNudges} />
-          ) : null}
-
-          {others.length > 0 ? (
-            <Card title="Everyone else">
-              {others.map(({ userId, netPaise }) => (
-                <View key={userId} style={styles.row}>
-                  <ThemedText style={styles.grow}>{nameOf(userId)}</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {netPaise < 0 ? `owes ${formatInr(-netPaise)}` : `is owed ${formatInr(netPaise)}`}
-                  </ThemedText>
-                </View>
-              ))}
-            </Card>
-          ) : null}
-
-          <Card title={money.expenses.length === RECENT_EXPENSES ? `Last ${RECENT_EXPENSES} expenses` : 'Expenses'}>
+          <MyBills
+            bills={bills}
+            money={money}
+            nudges={nudges ?? []}
+            me={me}
+            nameOf={nameOf}
+            onChanged={reload}
+            onNudged={reloadNudges}
+            onPaid={setJustPaid}
+          />
+          {addExpense}
+          <OtherPayments payments={bills.others} people={money.people} nameOf={nameOf} />
+          <BalanceTable balances={money.balances} me={me} nameOf={nameOf} />
+          <Section title={money.expenses.length === RECENT_EXPENSES ? `Last ${RECENT_EXPENSES} expenses` : 'Expenses'}>
             {money.expenses.length === 0 ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                No expenses yet. Add the first one.
-              </ThemedText>
-            ) : null}
-            {money.expenses.map((expense) => (
-              <ExpenseRow key={expense.id} expense={expense} nameOf={nameOf} />
-            ))}
-          </Card>
-
-          {me ? <PaymentsCard settlements={money.settlements} me={me} nameOf={nameOf} onChanged={reload} /> : null}
-          <Button title="Money history" variant="secondary" onPress={() => router.push('/money-history')} />
+              <ThemedText themeColor="textSecondary">No expenses yet. Add the first one.</ThemedText>
+            ) : (
+              <Ledger items={money.expenses} keyOf={(expense) => expense.id} show={EXPENSES_SHOWN} what="expenses">
+                {(expense) => <ExpenseRow expense={expense} nameOf={nameOf} />}
+              </Ledger>
+            )}
+          </Section>
+          <PastPayments settlements={money.settlements} me={me} nameOf={nameOf} onChanged={reload} />
         </>
-      ) : error ? (
-        <Button title="Try again" variant="secondary" onPress={reload} />
-      ) : (
-        <ThemedText themeColor="textSecondary">Loading…</ThemedText>
-      )}
+      ) : null}
     </Screen>
   );
 }
 
 /** One expense. Tapping it opens who shares it and the comments. */
 function ExpenseRow({ expense, nameOf }: { expense: Expense; nameOf: (userId: string) => string }) {
-  const date = new Date(expense.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  const at = new Date(expense.createdAt);
+  const payer = `${nameOf(expense.paidBy)} paid`;
+  const amount = formatInr(expense.amountPaise);
   return (
-    <Link href={{ pathname: '/expense', params: { id: expense.id } }} asChild>
-      <Pressable accessibilityRole="link" style={({ pressed }) => pressed && styles.pressed}>
-        <View style={[styles.row, styles.expense]}>
-          <View style={styles.grow}>
-            <ThemedText>{expense.description}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {nameOf(expense.paidBy)} paid · {date}
-            </ThemedText>
-          </View>
-          <ThemedText>{formatInr(expense.amountPaise)} ›</ThemedText>
-        </View>
-      </Pressable>
-    </Link>
+    <RowLink
+      href={{ pathname: '/expense', params: { id: expense.id } }}
+      label={`${expense.description}, ${amount}, ${payer}, ${at.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}`}
+      lead={<DayMark at={at} />}
+      end={<ThemedText type="figure">{amount}</ThemedText>}
+      arrow={false}>
+      <ThemedText numberOfLines={2}>{expense.description}</ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        {payer}
+      </ThemedText>
+    </RowLink>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  grow: { flex: 1 },
-  expense: { minHeight: 44, paddingVertical: Spacing.one },
-  pressed: { opacity: 0.7 },
+  // An icon with its name under it, the same size as the Group button on Home.
+  history: { alignItems: 'center', minWidth: 48 },
 });
