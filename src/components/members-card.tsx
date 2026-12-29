@@ -42,6 +42,7 @@ export function MembersCard() {
             <>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={[mine ? `${person.name}, you` : person.name, person.role === 'owner' ? 'Owner' : null, below || 'No title yet'].filter(Boolean).join(', ')}
                 aria-expanded={open}
                 onPress={() => setEditing(open ? null : person.userId)}
                 style={({ pressed }) => [styles.row, pressed && styles.pressed]}>

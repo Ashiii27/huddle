@@ -10,10 +10,11 @@ import { ThemedText } from '@/components/themed-text';
 import { VoteRow } from '@/components/vote-row';
 import { MinTap, Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
+import { useChoice } from '@/hooks/use-choice';
 import { useGroupData } from '@/hooks/use-group-data';
 import type { Person } from '@/lib/people';
 import { formatWhen } from '@/lib/plan-times';
-import { deletePoll, isPollOpen, loadGroupPolls, myChoice, votePoll, winners, type Poll } from '@/lib/polls';
+import { deletePoll, isPollOpen, loadGroupPolls, myChoice, votePoll, winners, withMyVote, type Poll } from '@/lib/polls';
 import { useSession } from '@/lib/session';
 
 const CLOSED_SHOWN = 3;
@@ -40,27 +41,27 @@ export function Polls() {
       {open.length > 0 ? <View style={styles.slips}>{open.map(slip)}</View> : null}
       <Button title="Ask the group something" icon="how_to_vote" variant="secondary" onPress={() => router.push('/new-poll')} />
       {closed.length > 0 ? (
-      <Ledger items={closed} keyOf={(poll) => poll.id} show={CLOSED_SHOWN} what="answers">
-        {(poll) => (
-          <>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${poll.question} ${pollResult(winners(poll))}`}
-              aria-expanded={showing === poll.id}
-              onPress={() => setShowing(showing === poll.id ? null : poll.id)}
-              style={({ pressed }) => [styles.closed, pressed && styles.pressed]}>
-              <View style={styles.grow}>
-                <ThemedText type="strong">{poll.question}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {pollResult(winners(poll))}
-                </ThemedText>
-              </View>
-              <Icon name={showing === poll.id ? 'expand_less' : 'expand_more'} color="textSecondary" />
-            </Pressable>
-            {showing === poll.id ? <View style={styles.shown}>{slip(poll)}</View> : null}
-          </>
-        )}
-      </Ledger>
+        <Ledger items={closed} keyOf={(poll) => poll.id} show={CLOSED_SHOWN} what="answers">
+          {(poll) => (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${poll.question} ${pollResult(winners(poll))}`}
+                aria-expanded={showing === poll.id}
+                onPress={() => setShowing(showing === poll.id ? null : poll.id)}
+                style={({ pressed }) => [styles.closed, pressed && styles.pressed]}>
+                <View style={styles.grow}>
+                  <ThemedText type="strong">{poll.question}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {pollResult(winners(poll))}
+                  </ThemedText>
+                </View>
+                <Icon name={showing === poll.id ? 'expand_less' : 'expand_more'} color="textSecondary" />
+              </Pressable>
+              {showing === poll.id ? <View style={styles.shown}>{slip(poll)}</View> : null}
+            </>
+          )}
+        </Ledger>
       ) : null}
     </Section>
   );
@@ -76,20 +77,23 @@ type PollSlipProps = {
 };
 
 /** What's written on one poll. Tap a choice to vote, tap it again to take the vote back. */
-export function PollSlip({ poll, people, onChanged, onVoted, asker = true }: PollSlipProps) {
+export function PollSlip({ poll: saved, people, onChanged, onVoted, asker = true }: PollSlipProps) {
   const { session, role } = useSession();
   const { run, busy, error } = useAction(onChanged);
+  const vote = useChoice(myChoice(saved, session?.user.id ?? ''), onChanged);
   const [confirming, setConfirming] = useState(false);
 
   const me = session?.user.id ?? '';
   const nameOf = (userId: string) => (userId === me ? 'You' : (people.find((person) => person.userId === userId)?.name ?? 'Someone'));
-  const open = isPollOpen(poll, new Date());
-  const mine = myChoice(poll, me);
+  const open = isPollOpen(saved, new Date());
+  const mine = vote.value;
+  const poll = withMyVote(saved, me, mine);
   const won = winners(poll);
 
-  function vote(optionId: string) {
+  function choose(optionId: string) {
     onVoted?.();
-    run(() => votePoll(poll.id, optionId === mine ? null : optionId));
+    const next = optionId === mine ? null : optionId;
+    vote.choose(next, () => votePoll(poll.id, next));
   }
 
   function remove() {
@@ -120,15 +124,14 @@ export function PollSlip({ poll, people, onChanged, onVoted, asker = true }: Pol
             named
             selected={option.id === mine}
             leading={won.includes(option.label) ? (won.length > 1 ? 'tied' : open ? 'winning' : 'won') : undefined}
-            onPress={open ? () => vote(option.id) : undefined}
+            onPress={open ? () => choose(option.id) : undefined}
           />
         ))}
       </View>
-      <ErrorText>{error}</ErrorText>
-      {confirming || !open ? (
-        role === 'owner' || poll.createdBy === me ? (
-          <Button title={confirming ? 'Tap again to delete' : 'Delete poll'} variant="danger" onPress={remove} busy={busy} />
-        ) : null
+      <ErrorText>{vote.error ?? error}</ErrorText>
+      {/* Home's slips are for answering, so there's no deleting there. */}
+      {asker && (role === 'owner' || poll.createdBy === me) ? (
+        <Button title={confirming ? 'Tap again to delete' : 'Delete poll'} variant="danger" compact onPress={remove} busy={busy} />
       ) : null}
     </>
   );

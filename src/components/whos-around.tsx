@@ -9,6 +9,7 @@ import { Card, Section } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { MinTap, Radius, Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
+import { useChoice } from '@/hooks/use-choice';
 import { useGroupData } from '@/hooks/use-group-data';
 import { useTheme } from '@/hooks/use-theme';
 import type { Person } from '@/lib/people';
@@ -55,14 +56,7 @@ export function WhosAround({ withMoods = false }: { withMoods?: boolean }) {
         <ErrorText>{loadError ?? error}</ErrorText>
         {friends.map((status) => (
           <StatusSlip key={status.id} status={status} person={personOf(status.userId)} nameOf={nameOf} joined={joinedText(status.joined, me, nameOf)} onReacted={reload}>
-            {status.joinable ? (
-              <Choice
-                role="checkbox"
-                label="I'm in"
-                selected={status.joined.includes(me)}
-                onPress={() => run(() => joinStatus(status.id, !status.joined.includes(me)))}
-              />
-            ) : null}
+            {status.joinable ? <JoinChoice status={status} me={me} onChanged={reload} /> : null}
           </StatusSlip>
         ))}
         {mine ? (
@@ -79,6 +73,17 @@ export function WhosAround({ withMoods = false }: { withMoods?: boolean }) {
           </View>
         ) : null}
       </Section>
+    </>
+  );
+}
+
+/** Saying you're coming, or that you can't after all. */
+function JoinChoice({ status, me, onChanged }: { status: Status; me: string; onChanged: () => void }) {
+  const { value: joining, choose, error } = useChoice(status.joined.includes(me), onChanged);
+  return (
+    <>
+      <Choice role="checkbox" label="I'm in" selected={joining} onPress={() => choose(!joining, () => joinStatus(status.id, !joining))} />
+      <ErrorText>{error}</ErrorText>
     </>
   );
 }

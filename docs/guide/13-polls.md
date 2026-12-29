@@ -64,7 +64,20 @@ That's the second use, so it became a hook, [`use-action.ts`](../../src/hooks/us
 ```
 
 **`useAction`** takes what to do *after*, and gives back `run`, `busy` and `error`. A button is now one line:
-`run(() => votePoll(...))`.
+`run(() => deletePoll(...))`.
+
+## When dropping a tap is wrong
+
+`if (busy) return;` is right for "Delete" and wrong for a vote. A run-through with three made-up friends caught it: tap Pizza, then
+Dosa a moment later, and the second tap was **thrown away without a word**. On slow mobile data that moment lasts seconds.
+
+So votes, reactions and "I'm in" use [`use-choice.ts`](../../src/hooks/use-choice.ts) instead:
+
+- **`useChoice`** shows your tap at once and saves behind it. If saving fails, it goes back to what the server says and tells you.
+- **`latestOnly`**, in [`latest-only.ts`](../../src/lib/latest-only.ts), saves one at a time and, of the taps that came meanwhile, only the
+  newest. Tap Pizza, Idli, Dosa, and Idli is never sent. Your last tap wins, which is what you meant.
+
+`useChoice` changes the ticked box. **`withMyVote`** and **`withMyReaction`** move your name to match, so the counts never disagree with it.
 
 ## The app's side
 
@@ -77,7 +90,8 @@ That's the second use, so it became a hook, [`use-action.ts`](../../src/hooks/us
 [`polls.tsx`](../../src/components/polls.tsx):
 - **`Polls`** shows all of them on Hangout. Open ones are yellow slips. Closed ones shrink to a line each, and open again when tapped. Home puts the ones waiting for you in [its pile](10-home.md), where `votedHere`
   keeps a poll after you vote. Without it, the poll vanished the moment you tapped, and you never saw the result.
-- **`PollSlip`** is what's written on one poll, wherever it is, and **`pollResult`** writes the ending.
+- **`PollSlip`** is what's written on one poll, wherever it is, and **`pollResult`** writes the ending. Whoever asked can delete it on
+  Hangout, even while it's open: a typo shouldn't stay up for a week.
 
 [`new-poll.tsx`](../../src/app/new-poll.tsx) is **`NewPollScreen`**. Its `change` function adds an empty box as you fill
 the last one, so there's no "add choice" button to look for.

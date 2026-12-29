@@ -5,9 +5,9 @@ import { ErrorText } from '@/components/form';
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { MinTap, Radius, Spacing } from '@/constants/theme';
-import { useAction } from '@/hooks/use-action';
+import { useChoice } from '@/hooks/use-choice';
 import { useTheme } from '@/hooks/use-theme';
-import { groupReactions, react, REACTIONS, type Reaction, type ReactionTarget } from '@/lib/reactions';
+import { groupReactions, react, REACTIONS, withMyReaction, type Reaction, type ReactionTarget } from '@/lib/reactions';
 import { useSession } from '@/lib/session';
 
 type ReactionsProps = ReactionTarget & { reactions: Reaction[]; nameOf: (userId: string) => string; onChanged: () => void; children?: ReactNode };
@@ -15,16 +15,16 @@ type ReactionsProps = ReactionTarget & { reactions: Reaction[]; nameOf: (userId:
 /** The emoji on something, and a button to add yours, next to any `children`. Tap one to join in, tap your own to take it back. */
 export function Reactions({ kind, id, reactions, nameOf, onChanged, children }: ReactionsProps) {
   const { session } = useSession();
-  const { run, busy, error } = useAction(onChanged);
   const [picking, setPicking] = useState(false);
 
   const me = session?.user.id;
-  const mine = reactions.find((reaction) => reaction.userId === me)?.emoji;
-  const used = groupReactions(reactions);
+  const { value: mine, choose: save, error } = useChoice(reactions.find((reaction) => reaction.userId === me)?.emoji ?? null, onChanged);
+  const used = groupReactions(withMyReaction(reactions, me, mine));
 
   function choose(emoji: string) {
     setPicking(false);
-    run(() => react({ kind, id }, emoji === mine ? null : emoji));
+    const next = emoji === mine ? null : emoji;
+    save(next, () => react({ kind, id }, next));
   }
 
   return (
@@ -38,7 +38,6 @@ export function Reactions({ kind, id, reactions, nameOf, onChanged, children }: 
             label={`${emoji} from ${users.map(nameOf).join(', ')}`}
             selected={emoji === mine}
             onPress={() => choose(emoji)}
-            disabled={busy}
           />
         ))}
         <Pressable
@@ -46,7 +45,6 @@ export function Reactions({ kind, id, reactions, nameOf, onChanged, children }: 
           accessibilityLabel={picking ? 'Close reactions' : 'React'}
           aria-expanded={picking}
           onPress={() => setPicking(!picking)}
-          disabled={busy}
           style={({ pressed }) => [styles.add, !children && used.length === 0 && styles.first, pressed && styles.pressed]}>
           <Icon name={picking ? 'close' : 'add_reaction'} size={22} />
         </Pressable>
@@ -54,7 +52,7 @@ export function Reactions({ kind, id, reactions, nameOf, onChanged, children }: 
       {picking ? (
         <View style={styles.row}>
           {REACTIONS.map((emoji) => (
-            <EmojiButton key={emoji} text={emoji} label={`React with ${emoji}`} selected={emoji === mine} onPress={() => choose(emoji)} disabled={busy} />
+            <EmojiButton key={emoji} text={emoji} label={`React with ${emoji}`} selected={emoji === mine} onPress={() => choose(emoji)} />
           ))}
         </View>
       ) : null}
@@ -68,18 +66,16 @@ export function Reactions({ kind, id, reactions, nameOf, onChanged, children }: 
   );
 }
 
-type EmojiButtonProps = { text: string; label: string; selected: boolean; onPress: () => void; disabled: boolean };
+type EmojiButtonProps = { text: string; label: string; selected: boolean; onPress: () => void };
 
-function EmojiButton({ text, label, selected, onPress, disabled }: EmojiButtonProps) {
+function EmojiButton({ text, label, selected, onPress }: EmojiButtonProps) {
   const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       aria-selected={selected}
-      aria-disabled={disabled}
       onPress={onPress}
-      disabled={disabled}
       style={({ pressed }) => [styles.tap, pressed && styles.pressed]}>
       <View style={[styles.chip, selected ? { backgroundColor: theme.spot, borderColor: theme.spot } : { borderColor: theme.box }]}>
         <ThemedText type="smallBold" themeColor={selected ? 'onSpot' : 'text'}>

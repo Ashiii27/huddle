@@ -11,6 +11,14 @@ export function toReactions(rows: ReactionRow[]): Reaction[] {
   return rows.map((row) => ({ emoji: row.emoji, userId: row.user_id }));
 }
 
+/** The reactions as they will be once mine is saved. Changing mine keeps its place, so nothing jumps. */
+export function withMyReaction(reactions: Reaction[], me: string | undefined, emoji: string | null): Reaction[] {
+  const mine = reactions.find((reaction) => reaction.userId === me);
+  if (!me || (mine?.emoji ?? null) === emoji) return reactions;
+  if (emoji === null) return reactions.filter((reaction) => reaction !== mine);
+  return mine ? reactions.map((reaction) => (reaction === mine ? { ...mine, emoji } : reaction)) : [...reactions, { userId: me, emoji }];
+}
+
 /** Who used each emoji, in the picker's order, leaving out unused ones. */
 export function groupReactions(reactions: Reaction[]): { emoji: string; users: string[] }[] {
   return REACTIONS.map((emoji) => ({

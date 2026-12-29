@@ -82,6 +82,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/hooks/use-plans.ts`](../../src/hooks/use-plans.ts) | `usePlans`: `useGroupData` for plans | [5](05-app-shell.md) |
 | [`src/hooks/use-nudges.ts`](../../src/hooks/use-nudges.ts) | `useNudges`: `useGroupData` for nudges | [11](11-comments-and-nudges.md) |
 | [`src/hooks/use-answer.ts`](../../src/hooks/use-answer.ts) | `useAnswer`: your ticks on a plan, and sending them | [9](09-plans.md) |
+| [`src/hooks/use-choice.ts`](../../src/hooks/use-choice.ts) | `useChoice`: a tap that shows at once and saves behind it | [13](13-polls.md) |
 | [`src/hooks/use-action.ts`](../../src/hooks/use-action.ts) | `useAction`: run one change at a time and show its error | [13](13-polls.md) |
 | [`src/hooks/use-keyboard-overlap.ts`](../../src/hooks/use-keyboard-overlap.ts) | `useKeyboardOverlap`: how much of a page the keyboard covers | [5](05-app-shell.md) |
 | [`src/hooks/use-theme.tsx`](../../src/hooks/use-theme.tsx) | `useTheme`: the current colours, in the group's ink. `useSurface`: which paper you're on | [23](23-design.md) |
@@ -108,6 +109,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/plan-share.ts`](../../src/lib/plan-share.ts) | Plan links and the WhatsApp message | [10](10-home.md) |
 | [`src/lib/activity.ts`](../../src/lib/activity.ts) | What friends did lately | [10](10-home.md) |
 | [`src/lib/needs-me.ts`](../../src/lib/needs-me.ts) | What's waiting for me, most urgent first | [10](10-home.md) |
+| [`src/lib/latest-only.ts`](../../src/lib/latest-only.ts) | `latestOnly`: one save at a time, and the newest tap wins | [13](13-polls.md) |
 | [`src/lib/ink.ts`](../../src/lib/ink.ts) | Readable colours from any group colour | [23](23-design.md) |
 | [`src/lib/comments.ts`](../../src/lib/comments.ts) | Loading, threading and writing comments | [11](11-comments-and-nudges.md) |
 | [`src/lib/nudges.ts`](../../src/lib/nudges.ts) | Loading and sending nudges | [11](11-comments-and-nudges.md) |
@@ -142,6 +144,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/lib/__tests__/comments-nudges.test.ts`](../../src/lib/__tests__/comments-nudges.test.ts) | Threads, daily limits, and nudges that clear | [11](11-comments-and-nudges.md) |
 | [`src/lib/__tests__/statuses.test.ts`](../../src/lib/__tests__/statuses.test.ts) | Sorting, ending and wording | [12](12-statuses.md) |
 | [`src/lib/__tests__/polls.test.ts`](../../src/lib/__tests__/polls.test.ts) | Closing time, your vote, ties | [13](13-polls.md) |
+| [`src/lib/__tests__/latest-only.test.ts`](../../src/lib/__tests__/latest-only.test.ts) | Your last tap wins | [13](13-polls.md) |
 | [`src/lib/__tests__/spaces.test.ts`](../../src/lib/__tests__/spaces.test.ts) | Suggested spaces | [14](14-spaces.md) |
 | [`src/lib/__tests__/people.test.ts`](../../src/lib/__tests__/people.test.ts) | Which name is shown | [15](15-nicknames.md) |
 | [`src/lib/__tests__/reactions.test.ts`](../../src/lib/__tests__/reactions.test.ts) | Order and summary | [16](16-reactions.md) |

@@ -59,6 +59,16 @@ export function winners(poll: Poll): string[] {
   return most === 0 ? [] : poll.options.filter((option) => option.voters.length === most).map((option) => option.label);
 }
 
+/** The poll as it will be once my vote is saved. */
+export function withMyVote(poll: Poll, me: string, optionId: string | null): Poll {
+  if (myChoice(poll, me) === optionId) return poll;
+  const options = poll.options.map((option) => {
+    const others = option.voters.filter((voter) => voter !== me);
+    return { ...option, voters: option.id === optionId ? [...others, me] : others };
+  });
+  return { ...poll, options };
+}
+
 export async function createPoll(input: { groupId: string; question: string; choices: string[]; days: number }): Promise<void> {
   const { error } = await supabase.rpc('create_poll', {
     gid: input.groupId,
