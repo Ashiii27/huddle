@@ -55,9 +55,7 @@ export function WhosAround({ withMoods = false }: { withMoods?: boolean }) {
       <Section title="Who's around">
         <ErrorText>{loadError ?? error}</ErrorText>
         {friends.map((status) => (
-          <StatusSlip key={status.id} status={status} person={personOf(status.userId)} nameOf={nameOf} joined={joinedText(status.joined, me, nameOf)} onReacted={reload}>
-            {status.joinable ? <JoinChoice status={status} me={me} onChanged={reload} /> : null}
-          </StatusSlip>
+          <FriendSlip key={status.id} status={status} person={personOf(status.userId)} me={me} nameOf={nameOf} onChanged={reload} />
         ))}
         {mine ? (
           <StatusSlip status={mine} person={personOf(me)} nameOf={nameOf} joined={joinedText(mine.joined, me, nameOf)} onReacted={reload}>
@@ -77,14 +75,16 @@ export function WhosAround({ withMoods = false }: { withMoods?: boolean }) {
   );
 }
 
-/** Saying you're coming, or that you can't after all. */
-function JoinChoice({ status, me, onChanged }: { status: Status; me: string; onChanged: () => void }) {
+type FriendSlipProps = { status: Status; person: Person | undefined; me: string; nameOf: (userId: string) => string; onChanged: () => void };
+
+/** A friend's status. Saying you're in, or that you can't after all, shows before it's saved. */
+function FriendSlip({ status, person, me, nameOf, onChanged }: FriendSlipProps) {
   const { value: joining, choose, error } = useChoice(status.joined.includes(me), onChanged);
+  const others = status.joined.filter((userId) => userId !== me);
   return (
-    <>
-      <Choice role="checkbox" label="I'm in" selected={joining} onPress={() => choose(!joining, () => joinStatus(status.id, !joining))} />
-      <ErrorText>{error}</ErrorText>
-    </>
+    <StatusSlip status={status} person={person} nameOf={nameOf} joined={joinedText(joining ? [me, ...others] : others, me, nameOf)} error={error} onReacted={onChanged}>
+      {status.joinable ? <Choice role="checkbox" label="I'm in" selected={joining} onPress={() => choose(!joining, () => joinStatus(status.id, !joining))} /> : null}
+    </StatusSlip>
   );
 }
 
@@ -145,12 +145,13 @@ type StatusSlipProps = {
   person: Person | undefined;
   nameOf: (userId: string) => string;
   joined: string | null;
+  error?: string | null;
   onReacted: () => void;
   children?: ReactNode;
 };
 
 /** One person's status. Something you can join is a green slip. A mood is only worth a look, so it's a line on the desk. */
-function StatusSlip({ status, person, nameOf, joined, onReacted, children }: StatusSlipProps) {
+function StatusSlip({ status, person, nameOf, joined, error = null, onReacted, children }: StatusSlipProps) {
   const what = `${status.emoji}${status.words ? ` ${status.words}` : ''}`;
   const until = `${joined ? `${joined} · ` : ''}${untilText(status.endsAt, new Date())}`;
   if (!status.joinable) {
@@ -173,13 +174,14 @@ function StatusSlip({ status, person, nameOf, joined, onReacted, children }: Sta
   return (
     <Card paper="green">
       <View style={styles.row}>
-        <Avatar person={person} size={44} />
+        <Avatar person={person} size={36} />
         <View style={styles.grow}>
           <ThemedText type="strong">{nameOf(status.userId)}</ThemedText>
           <ThemedText>{what}</ThemedText>
         </View>
         {children}
       </View>
+      <ErrorText>{error}</ErrorText>
       <View style={styles.reactions}>
         <Reactions kind="status" id={status.id} reactions={status.reactions} nameOf={nameOf} onChanged={onReacted}>
           <ThemedText type="small" style={styles.grow}>

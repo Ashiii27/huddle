@@ -1,6 +1,6 @@
 # Status and next steps
 
-Where Huddle stands as of **28 December 2026**, measured against the original 16-week build
+Where Huddle stands as of **29 December 2026**, measured against the original 16-week build
 plan, and what comes next. Update this file whenever a slice lands.
 
 ## Summary
@@ -9,6 +9,9 @@ Everything a group needs to plan and pay is built. People can sign in with an em
 start a group, invite friends, plan hangouts, split expenses, settle up, comment, and nudge each other.
 Stage 1 of the [roadmap](ROADMAP.md) is live on the website. Stage 2, the group's own place, has started
 with the Hangout tab and who's around.
+
+A redesign of every phone screen is finished on the branch `redesign/chits` and isn't live yet. [REDESIGN.md](REDESIGN.md) says what's
+left to check.
 
 The database enforces group isolation and the rules around it, and CI proves it on every pull request.
 The Android APK on the owner's phone predates settling up, the planner and everything after them; new
@@ -36,7 +39,7 @@ builds are on hold until the owner asks for one.
 | Privacy page | Live at `/huddle/privacy` | `privacy.tsx` |
 | Comments and nudges | Working. Only show inside the app until notifications exist. | `comments.tsx`, `nudge-button.tsx`, `comments.ts`, `nudges.ts` |
 | Hangout tab, who's around and moods | Working. One status each, joinable or a mood, that expires by itself. | `(tabs)/hangout.tsx`, `whos-around.tsx`, `statuses.ts` |
-| Quick polls | Working. Vote from Home or Hangout, one vote each, closes after 1, 3 or 7 days. | `polls.tsx`, `new-poll.tsx`, `polls.ts` |
+| Quick polls | Working. Vote from Home or Hangout, one vote each, closes after 1, 3 or 7 days. Whoever asked can delete it any time. | `polls.tsx`, `new-poll.tsx`, `polls.ts` |
 | Spaces | Working. Up to 12 topic boards, with posts and comments. Text only for now. | `spaces-card.tsx`, `space.tsx`, `post.tsx`, `spaces.ts` |
 | Nicknames, titles, banner | Working. Any member can name any member; the owner sets the banner. | `members-card.tsx`, `group-banner.tsx`, `people.ts` |
 | Reactions | Working on posts, comments, statuses and photos. | `reactions.tsx`, `reactions.ts` |

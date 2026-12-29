@@ -192,7 +192,18 @@ export function ErrorText({ children }: { children?: string | null }) {
   );
 }
 
+/** A small action in bold words, for things that shouldn't compete with the main button. */
+export function TextAction({ title, onPress }: { title: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.textAction, pressed && styles.textPressed]}>
+      <ThemedText type="smallBold">{title}</ThemedText>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  textAction: { minHeight: MinTap, minWidth: MinTap, paddingRight: Spacing.two, alignSelf: 'flex-start', justifyContent: 'center' },
+  textPressed: { opacity: 0.6 },
   field: { gap: Spacing.one },
   fieldRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two + Spacing.half },
   shortInput: { width: 116, marginLeft: 'auto', textAlign: 'right' },

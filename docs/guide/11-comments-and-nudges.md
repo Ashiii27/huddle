@@ -82,7 +82,7 @@ create policy nudges_select on public.nudges for select to authenticated
 - **`nudgeAboutPlan`** and **`nudgeToPay`** send one.
 
 [`comments.tsx`](../../src/components/comments.tsx) has **`Comments`** (with **`send`**), **`CommentRow`** (with
-**`remove`**) and **`TextAction`** for the small Reply and Delete buttons.
+**`remove`**) and **`TextAction`**, from `form.tsx`, for the small Reply and Delete buttons.
 [`nudge-button.tsx`](../../src/components/nudge-button.tsx) has **`NudgeButton`**. It reloads even when the nudge is
 *refused*, because that usually means someone else got there first.
 

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, ErrorText } from '@/components/form';
+import { Button, ErrorText, TextAction } from '@/components/form';
 import { Icon } from '@/components/icon';
 import { Ledger } from '@/components/ledger';
 import { Card, Section, Tear } from '@/components/screen';
@@ -129,9 +129,15 @@ export function PollSlip({ poll: saved, people, onChanged, onVoted, asker = true
         ))}
       </View>
       <ErrorText>{vote.error ?? error}</ErrorText>
-      {/* Home's slips are for answering, so there's no deleting there. */}
+      {/* Home's slips are for answering, so there's no deleting there. While it's open, voting matters more. */}
       {asker && (role === 'owner' || poll.createdBy === me) ? (
-        <Button title={confirming ? 'Tap again to delete' : 'Delete poll'} variant="danger" compact onPress={remove} busy={busy} />
+        open ? (
+          <View style={styles.quiet}>
+            <TextAction title={confirming ? 'Tap again to delete' : 'Delete poll'} onPress={remove} />
+          </View>
+        ) : (
+          <Button title={confirming ? 'Tap again to delete' : 'Delete poll'} variant="danger" onPress={remove} busy={busy} />
+        )
       ) : null}
     </>
   );
@@ -143,6 +149,8 @@ function pollResult(won: string[]): string {
 }
 
 const styles = StyleSheet.create({
+  // Room to tap, without the slip looking empty at the bottom.
+  quiet: { marginVertical: -Spacing.two },
   slips: { gap: Spacing.three },
   closed: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: MinTap },
   shown: { paddingVertical: Spacing.two },

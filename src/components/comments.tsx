@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
-import { Button, ErrorText, TextField } from '@/components/form';
+import { Button, ErrorText, TextAction, TextField } from '@/components/form';
 import { Reactions } from '@/components/reactions';
 import { Section } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { MinTap, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useGroupData } from '@/hooks/use-group-data';
 import {
   addComment,
@@ -160,17 +160,6 @@ function CommentRow({ comment, author, nameOf, onReply, canDelete, onDeleted, on
   );
 }
 
-/** A quiet button that's only a word, for things you rarely do. */
-function TextAction({ title, onPress }: { title: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
-      <ThemedText type="smallBold">
-        {title}
-      </ThemedText>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   thread: { gap: Spacing.one },
   // Lined up with the words of the comment they answer.
@@ -180,6 +169,5 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   author: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.two },
   replying: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  textAction: { minHeight: MinTap, minWidth: MinTap, paddingRight: Spacing.two, justifyContent: 'center' },
   pressed: { opacity: 0.6 },
 });

@@ -19,8 +19,9 @@ export function formatDay(date: Date): string {
   return date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
+/** The space before am or pm doesn't break, so neither ends up alone on the next line. */
 export function formatTime(date: Date): string {
-  return date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+  return date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s(?=\S+$)/, '\u00a0');
 }
 
 export function formatWhen(date: Date): string {

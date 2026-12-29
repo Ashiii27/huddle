@@ -40,7 +40,8 @@ answer can slip in while the plan is being confirmed.
 [`plan-times.ts`](../../src/lib/plan-times.ts) is all pure functions:
 
 - **`nextDays`** and **`slotsOn`** build the days and times to choose from.
-- **`formatDay`**, **`formatTime`** and **`formatWhen`** write them for people.
+- **`formatDay`**, **`formatTime`** and **`formatWhen`** write them for people. `formatTime` uses a space that can't break, so "pm"
+  never sits alone on the next line.
 - **`bestOption`** finds the one with the most votes.
 
 `nextDays` and `slotsOn` take `now` as an argument instead of asking the clock. That's what makes them testable: a

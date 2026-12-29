@@ -60,7 +60,8 @@ joined it disappears too, without repeating the rule.
 - **`WhosAround`** is the section on Home and Hangout. Every button goes through the `run` helper described in
   [the next chapter](13-polls.md), so each one is a single line.
 - **`StatusSlip`** is one person. If you can join in, it's a green slip. A mood is only worth a look, so it's a line on the desk.
-- **`JoinChoice`** is "I'm in". It shows your tick at once, before the server has answered, so you can say yes to two friends in a row.
+- **`FriendSlip`** is a friend's status with "I'm in" on it. Your tick and your name show at once, before the server has answered, so
+  you can say yes to two friends in a row.
 - **`PresetButton`** tells everyone you're free in one tap.
 - **`FaceStrip`** and **`MoodPicker`** are only on Hangout, at the very top. The strip shows *everyone*, with a ring around whoever
   you can join. Before the redesign the first thing there was a form. A place for friends should open with friends.

@@ -44,7 +44,8 @@ Known leftovers to fix along the way:
 - The back arrow on inner pages is 30px in a browser. It has to be at least 44px.
 - The new app icon and splash screen only show up in the next APK.
 - Home and Money have been tried on one Android 16 phone with Expo Go. Everything since was only drawn at that phone's size, from the real
-  screens and fonts, because the phone wasn't connected. TalkBack hasn't been tried. Neither has
+  screens and fonts, because the phone wasn't connected. Every flow was then run through those same screens by four made-up people against
+  a local copy of the backend, from signing up to leaving the group. TalkBack hasn't been tried. Neither has
   the keyboard fix in an installed APK, where Android may treat the keyboard differently.
 
 ## Rules

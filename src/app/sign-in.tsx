@@ -18,16 +18,16 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 function SlipsOnADesk() {
   return (
     <View style={styles.desk} aria-hidden importantForAccessibility="no-hide-descendants">
-      <View style={[styles.slip, styles.bill]}>
-        <Card paper="pink">
-          <ThemedText type="small">You owe Dev</ThemedText>
-          <ThemedText type="headline">₹240</ThemedText>
-        </Card>
-      </View>
       <View style={[styles.slip, styles.poll]}>
         <Card paper="yellow">
           <ThemedText type="heading">Pizza or dosa?</ThemedText>
           <ThemedText type="small">Dosa is winning</ThemedText>
+        </Card>
+      </View>
+      <View style={[styles.slip, styles.bill]}>
+        <Card paper="pink">
+          <ThemedText type="small">You owe Dev</ThemedText>
+          <ThemedText type="headline">₹240</ThemedText>
         </Card>
       </View>
       <View style={[styles.slip, styles.chai]}>
@@ -224,9 +224,9 @@ function friendlyAuthError(message: string): string {
 }
 
 const styles = StyleSheet.create({
-  desk: { height: 190, marginVertical: Spacing.one },
+  desk: { height: 198, marginVertical: Spacing.one },
   slip: { position: 'absolute' },
-  bill: { left: 0, top: 10, width: 130, transform: [{ rotate: '-5deg' }] },
+  bill: { left: 0, top: 76, width: 130, transform: [{ rotate: '-4deg' }] },
   poll: { right: 0, top: 0, width: 196, transform: [{ rotate: '3deg' }] },
-  chai: { left: 44, top: 98, width: 172, transform: [{ rotate: '-1.5deg' }] },
+  chai: { right: 6, top: 112, width: 164, transform: [{ rotate: '-1.5deg' }] },
 });
