@@ -1,6 +1,6 @@
 # Redesign: where it stands
 
-Updated on 29 December 2026. **Now: Hangout.**
+Updated on 29 December 2026. **Now: sign-in, setup, welcome and join.**
 **Phone first:** wide screens and browser checks wait for one pass over the web at the end.
 
 The work is on the branch `redesign/chits`. It isn't merged, so the live site still has the old design. Merging to `main` deploys
@@ -29,14 +29,14 @@ Plans, debts, polls and photos are slips of paper on a desk. The reasons are in 
 3. Home: one pile of what needs you, then who's around, the next plan, today's photos and what happened lately.
 4. Money and settling up: bills on pink paper, everyone's balance as a table, and the "Settled" stamp.
 5. Plans: the ones waiting for you, tickets for what's on, who's holding up the rest, and the "It's on" stamp.
+6. Hangout: everyone's faces first, then who's around, today's photos, questions and spaces.
+7. Photos, the Memory Wall, spaces, posts and new polls. A photo's page opens with the photo.
 
 ## Left, in this order
 
-1. **Hangout:** people and faces lead, not forms.
-2. **Photos and the Memory Wall:** photos lead and the interface recedes.
-3. **Sign-in, setup, welcome and join:** a friend opening an invite feels welcomed by this group.
-4. **Everything else.**
-5. **The web:** Money in two columns on a computer, then every screen in a browser. After that, a new APK.
+1. **Sign-in, setup, welcome and join:** a friend opening an invite feels welcomed by this group.
+2. **Everything else:** the group's page, members, invites, UPI ID and privacy.
+3. **The web:** Money in two columns on a computer, then every screen in a browser. After that, a new APK.
 
 Known leftovers to fix along the way:
 

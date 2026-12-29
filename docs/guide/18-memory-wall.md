@@ -54,7 +54,8 @@ The app has one place that knows about it. JavaScript can't read `infinity` as a
 
 Two components came out of `PhotosCard`, because the plan screen needed them too:
 - [`add-photo.tsx`](../../src/components/add-photo.tsx): **`AddPhoto`** chooses, previews, captions and shares.
-- [`photo-grid.tsx`](../../src/components/photo-grid.tsx): **`PhotoGrid`** shows squares, three to a row.
+- [`photo-grid.tsx`](../../src/components/photo-grid.tsx): **`PhotoGrid`** shows squares, three to a row. **`gridRows`**, in `photos.ts`, puts any left over in the *first* row, where they're
+  drawn larger. Four photos become one big and three small, not three and a gap.
 
 [`plan-photos.tsx`](../../src/components/plan-photos.tsx) is **`PlanPhotos`**, for a plan that's over, and
 [`memories.tsx`](../../src/app/memories.tsx) is **`MemoriesScreen`**.

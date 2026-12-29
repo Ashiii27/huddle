@@ -11,7 +11,7 @@ import { Loading } from '@/components/loading';
 import { NudgeButton } from '@/components/nudge-button';
 import { PlanPhotos } from '@/components/plan-photos';
 import { PlanVotes } from '@/components/plan-slip';
-import { Card, Screen, Section, Tear } from '@/components/screen';
+import { Apart, Card, Screen, Section, Tear } from '@/components/screen';
 import { Stamp } from '@/components/stamp';
 import { ThemedText } from '@/components/themed-text';
 import { DateStub } from '@/components/ticket';
@@ -240,10 +240,10 @@ function CancelPlan({ plan }: { plan: Plan }) {
   }
 
   return (
-    <View style={styles.cancel}>
+    <Apart>
       <ErrorText>{error}</ErrorText>
       <Button title={confirming ? 'Tap again to cancel it' : 'Cancel plan'} variant="danger" onPress={cancel} busy={busy} />
-    </View>
+    </Apart>
   );
 }
 
@@ -282,6 +282,4 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   places: { paddingTop: Spacing.one },
   choice: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  // Well away from everything else.
-  cancel: { gap: Spacing.two, paddingTop: Spacing.four },
 });

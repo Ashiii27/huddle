@@ -1,10 +1,15 @@
-import { Link, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Avatar } from '@/components/avatar';
 import { Button, ErrorText, TextField } from '@/components/form';
-import { Card, Screen } from '@/components/screen';
+import { Ledger } from '@/components/ledger';
+import { Loading } from '@/components/loading';
+import { RowLink } from '@/components/row-link';
+import { Apart, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
 import { useGroupData } from '@/hooks/use-group-data';
 import { formatWhen } from '@/lib/plan-times';
@@ -31,7 +36,8 @@ export default function SpaceScreen() {
     return (
       <Screen title="Space">
         <ErrorText>{loadError}</ErrorText>
-        <ThemedText themeColor="textSecondary">{data ? 'This space was deleted.' : loadError ? '' : 'Loading…'}</ThemedText>
+        {loadError ? <Button title="Try again" icon="refresh" variant="secondary" onPress={reload} /> : null}
+        {data ? <ThemedText>This space was deleted.</ThemedText> : loadError ? null : <Loading slips={1} />}
       </Screen>
     );
   }
@@ -57,26 +63,45 @@ export default function SpaceScreen() {
 
   return (
     <Screen title={`${space.emoji} ${space.name}`}>
-      <Card title="Share something">
-        <TextField label="Your post" value={draft} onChangeText={setDraft} placeholder="A link, an idea, a question…" maxLength={MAX_POST_LENGTH} multiline />
-        {draft.trim() !== '' ? <Button title="Post" onPress={post} busy={busy} /> : null}
-        <ErrorText>{error ?? loadError}</ErrorText>
-      </Card>
-      {data.posts.map((item) => (
-        <Link key={item.id} href={{ pathname: '/post', params: { id: item.id } }} asChild>
-          <Pressable accessibilityRole="link" style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-            <Card title={nameOf(item.author)}>
-              <ThemedText>{item.body}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {[formatWhen(item.createdAt), reactionSummary(item.reactions)].filter(Boolean).join(' · ')} · {item.comments === 0 ? 'Comment' : item.comments === 1 ? '1 comment' : `${item.comments} comments`} ›
+      <ErrorText>{error ?? loadError}</ErrorText>
+      <TextField label="Share something" value={draft} onChangeText={setDraft} placeholder="A link, an idea, a question…" maxLength={MAX_POST_LENGTH} multiline />
+      {draft.trim() !== '' ? <Button title="Post" onPress={post} busy={busy} /> : null}
+      {data.posts.length === 0 ? <ThemedText themeColor="textSecondary">Nothing here yet. Whatever you share stays put, so nobody has to scroll back for it.</ThemedText> : null}
+      <Ledger items={data.posts} keyOf={(item) => item.id}>
+        {(item) => {
+          const name = nameOf(item.author);
+          const replies = item.comments === 0 ? null : item.comments === 1 ? '1 comment' : `${item.comments} comments`;
+          const below = [reactionSummary(item.reactions), replies].filter(Boolean).join(' · ');
+          return (
+            <RowLink arrow={false} href={{ pathname: '/post', params: { id: item.id } }} label={[name, item.body, below].filter(Boolean).join('. ')}>
+              <View style={styles.author}>
+                <Avatar person={data.people.find((person) => person.userId === item.author)} size={30} />
+                <View style={styles.words}>
+                  <ThemedText type="smallBold">{name}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {formatWhen(item.createdAt)}
+                  </ThemedText>
+                </View>
+              </View>
+              <ThemedText numberOfLines={8} style={styles.body}>
+                {item.body}
               </ThemedText>
-            </Card>
-          </Pressable>
-        </Link>
-      ))}
+              {below ? <ThemedText type="small">{below}</ThemedText> : null}
+            </RowLink>
+          );
+        }}
+      </Ledger>
       {canDelete ? (
-        <Button title={confirming ? 'Tap again to delete it and every post' : 'Delete space'} variant="danger" onPress={remove} busy={busy} />
+        <Apart>
+          <Button title={confirming ? 'Tap again to delete it and every post' : 'Delete space'} variant="danger" onPress={remove} busy={busy} />
+        </Apart>
       ) : null}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  author: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  words: { flex: 1 },
+  body: { paddingVertical: Spacing.one },
+});

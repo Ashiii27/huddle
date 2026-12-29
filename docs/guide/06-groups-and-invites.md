@@ -25,7 +25,7 @@ owns. In a trigger, both happen or neither does.
 checks "may you see this?" *before* the trigger has made you a member. So the read policy also allows
 `created_by = auth.uid()`.
 
-[`group-identity.tsx`](../../src/components/group-identity.tsx) has **`GroupBadge`**, **`EmojiPicker`** and
+[`group-identity.tsx`](../../src/components/group-identity.tsx) has **`GroupBadge`**, **`GroupButton`** (the way in from Home and Hangout), **`EmojiPicker`** and
 **`ColorPicker`**.
 
 ## What makes a link safe

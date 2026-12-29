@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -15,6 +16,20 @@ export function GroupBadge({ emoji, color, size = 48 }: { emoji: string; color: 
         {emoji}
       </ThemedText>
     </View>
+  );
+}
+
+/** The way into the group's own page, in the corner of Home and Hangout. */
+export function GroupButton({ group }: { group: { emoji: string; color: string } }) {
+  return (
+    <Link href="/group" asChild>
+      <Pressable accessibilityRole="link" accessibilityLabel="Members, invites and settings">
+        <View style={styles.button}>
+          <GroupBadge emoji={group.emoji} color={group.color} />
+          <ThemedText type="smallBold">Group</ThemedText>
+        </View>
+      </Pressable>
+    </Link>
   );
 }
 
@@ -58,6 +73,7 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (col
 
 const styles = StyleSheet.create({
   badge: { alignItems: 'center', justifyContent: 'center' },
+  button: { alignItems: 'center', minWidth: 48 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   choice: {
     width: 44,

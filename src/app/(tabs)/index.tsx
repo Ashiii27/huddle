@@ -1,15 +1,15 @@
-import { Image } from 'expo-image';
-import { Link, router, type Href } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { Button, ErrorText } from '@/components/form';
-import { GroupBadge } from '@/components/group-identity';
+import { GroupButton } from '@/components/group-identity';
 import { Loading } from '@/components/loading';
 import { Pile, type Slip } from '@/components/pile';
 import { planSlip } from '@/components/plan-slip';
 import { PollSlip } from '@/components/polls';
+import { Print } from '@/components/print';
 import { RowLink } from '@/components/row-link';
 import { Card, Columns, Screen, Section, Tear, useIsDesktop } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -20,14 +20,13 @@ import { useGroupData } from '@/hooks/use-group-data';
 import { useMoney } from '@/hooks/use-money';
 import { useNudges } from '@/hooks/use-nudges';
 import { usePlans } from '@/hooks/use-plans';
-import { useTheme } from '@/hooks/use-theme';
 import { recentActivity, type Activity } from '@/lib/activity';
 import { loadRecentComments } from '@/lib/comments';
 import { formatInr, simplifyDebts, type Payment } from '@/lib/money';
 import { needsMe, type Need } from '@/lib/needs-me';
 import { askingMeToPay } from '@/lib/nudges';
 import { listNames, type Person } from '@/lib/people';
-import { loadPhotos, loadRecentPhotos, timeLeft, type Photo } from '@/lib/photos';
+import { loadPhotos, loadRecentPhotos, type Photo } from '@/lib/photos';
 import { lastTime } from '@/lib/plans';
 import { loadGroupPolls } from '@/lib/polls';
 import { useSession } from '@/lib/session';
@@ -72,16 +71,6 @@ export default function HomeScreen() {
     reloadToday();
   }
 
-  const badge = (
-    <Link href="/group" asChild>
-      <Pressable accessibilityRole="link" accessibilityLabel="Members, invites and settings">
-        <View style={styles.badge}>
-          <GroupBadge emoji={group.emoji} color={group.color} />
-          <ThemedText type="smallBold">Group</ThemedText>
-        </View>
-      </Pressable>
-    </Link>
-  );
   const actions = (
     <View style={styles.actions}>
       <View style={styles.action}>
@@ -170,7 +159,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <Screen title={group.name} subtitle={group.motto ?? undefined} action={badge} maxWidth={desktop ? 1180 : MaxContentWidth}>
+    <Screen title={group.name} subtitle={group.motto ?? undefined} action={<GroupButton group={group} />} maxWidth={desktop ? 1180 : MaxContentWidth}>
       <ErrorText>{error}</ErrorText>
       {error ? <Button title="Try again" icon="refresh" variant="secondary" onPress={reload} /> : null}
       <Columns>
@@ -258,24 +247,13 @@ function AllClear({ alone }: { alone: boolean }) {
 
 /** The newest photos from the last 24 hours, as prints. */
 function TodaysPhotos({ photos, nameOf, now }: { photos: Photo[]; nameOf: (userId: string) => string; now: Date }) {
-  const theme = useTheme();
   return (
     <Section title="Today in photos">
       <View style={styles.prints}>
         {photos.map((photo, index) => (
-          <Link key={photo.id} href={{ pathname: '/photo', params: { id: photo.id } }} asChild>
-            <Pressable accessibilityRole="link" accessibilityLabel={`Photo from ${nameOf(photo.author)}${photo.caption ? `: ${photo.caption}` : ''}`} style={styles.printSpace}>
-              <View style={[styles.print, { boxShadow: theme.shadow, transform: [{ rotate: index % 2 === 0 ? '-1.5deg' : '1.3deg' }] }]}>
-                <Image source={photo.source} style={styles.picture} contentFit="cover" />
-                <ThemedText type="smallBold" style={styles.printText}>
-                  {nameOf(photo.author)}
-                </ThemedText>
-                <ThemedText type="small" numberOfLines={2} style={styles.printText}>
-                  {photo.caption ?? timeLeft(photo.expiresAt, now)}
-                </ThemedText>
-              </View>
-            </Pressable>
-          </Link>
+          <View key={photo.id} style={styles.print}>
+            <Print photo={photo} nameOf={nameOf} now={now} index={index} />
+          </View>
         ))}
       </View>
     </Section>
@@ -289,15 +267,10 @@ function activityHref({ target }: Activity): Href {
 
 const styles = StyleSheet.create({
   stack: { gap: Spacing.three },
-  badge: { alignItems: 'center', minWidth: 48 },
   actions: { flexDirection: 'row', gap: Spacing.two },
   action: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   prints: { flexDirection: 'row', gap: Spacing.three, paddingTop: Spacing.one },
   // Half the width each, so a single photo doesn't take over the page.
-  printSpace: { width: '48%' },
-  // A photo print is white in the dark too. That's how it stays a photo.
-  print: { backgroundColor: '#FFFFFF', padding: 7, paddingBottom: Spacing.two },
-  picture: { width: '100%', aspectRatio: 1, marginBottom: Spacing.one },
-  printText: { color: '#1B2024' },
+  print: { width: '47%' },
 });

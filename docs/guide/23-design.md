@@ -62,7 +62,8 @@ being passed down.
 ## The pieces
 
 [`screen.tsx`](../../src/components/screen.tsx):
-- **`Card`** is a piece of paper. **`Section`** is a heading on the desk.
+- **`Card`** is a piece of paper. **`Section`** is a heading on the desk. **`Apart`** keeps deleting and leaving at the end of a page,
+  away from your thumb.
 - **`Tear`** is the dashed line where a slip tears off. **`Rule`** is a ruled line.
 - **`Columns`** puts things side by side when **`useIsDesktop`** says there's room. On a phone they stack in the same order,
   so the first column should be the most important.
@@ -79,6 +80,10 @@ when a test asked a ticked box if it was ticked.
 
 [`row-link.tsx`](../../src/components/row-link.tsx) has **`RowLink`**, a row that opens a screen.
 [`loading.tsx`](../../src/components/loading.tsx) has **`Loading`**: blank slips where the real ones will be, so the page doesn't jump.
+
+[`print.tsx`](../../src/components/print.tsx) has **`Print`**, a photo from today lying on the desk, made of **`PrintPaper`** and
+**`PrintText`**. The paper stays white in dark mode, so the words on it are always dark. It's the one place that ignores the theme.
+On a photo's own page the print goes above the title, with `Screen`'s `lead`: the photo is why you came.
 
 [`ledger.tsx`](../../src/components/ledger.tsx) has **`Ledger`**: ruled rows like a page in an account book, with **`DayMark`** for
 the date in the margin. Expenses, payments and the money history all use it. A long list stops after a few rows with a button for

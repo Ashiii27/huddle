@@ -11,7 +11,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/app/(tabs)/index.tsx`](../../src/app/(tabs)/index.tsx) | Home. `HomeScreen` | [10](10-home.md) |
 | [`src/app/(tabs)/plans.tsx`](../../src/app/(tabs)/plans.tsx) | Every plan, the ones waiting for you first. `PlansScreen` | [9](09-plans.md) |
 | [`src/app/(tabs)/money.tsx`](../../src/app/(tabs)/money.tsx) | Balances, settling up, expenses and payments. `MoneyScreen` | [7](07-expenses.md) |
-| [`src/app/(tabs)/hangout.tsx`](../../src/app/(tabs)/hangout.tsx) | Who's around and moods, with a way into the group screen. `HangoutScreen` | [12](12-statuses.md) |
+| [`src/app/(tabs)/hangout.tsx`](../../src/app/(tabs)/hangout.tsx) | Everyone's faces, then photos, questions and spaces. `HangoutScreen` | [12](12-statuses.md) |
 | [`src/app/sign-in.tsx`](../../src/app/sign-in.tsx) | Email link, code and Google. `SignInScreen` | [4](04-sign-in.md) |
 | [`src/app/setup.tsx`](../../src/app/setup.tsx) | Pick your name. `SetupScreen` | [6](06-groups-and-invites.md) |
 | [`src/app/welcome.tsx`](../../src/app/welcome.tsx) | Start a group or paste an invite. `WelcomeScreen` | [6](06-groups-and-invites.md) |
@@ -58,7 +58,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/components/whole-picture.tsx`](../../src/components/whole-picture.tsx) | A picture at its own shape | [22](22-receipts.md) |
 | [`src/components/comments.tsx`](../../src/components/comments.tsx) | Comments on a plan or expense | [11](11-comments-and-nudges.md) |
 | [`src/components/nudge-button.tsx`](../../src/components/nudge-button.tsx) | The one-tap reminder | [11](11-comments-and-nudges.md) |
-| [`src/components/whos-around.tsx`](../../src/components/whos-around.tsx) | Statuses, joining, and the mood picker | [12](12-statuses.md) |
+| [`src/components/whos-around.tsx`](../../src/components/whos-around.tsx) | Everyone's faces, statuses, joining, and the mood picker | [12](12-statuses.md) |
 | [`src/components/polls.tsx`](../../src/components/polls.tsx) | Polls on Home and Hangout | [13](13-polls.md) |
 | [`src/components/spaces-card.tsx`](../../src/components/spaces-card.tsx) | The list of spaces, and opening one | [14](14-spaces.md) |
 | [`src/components/members-card.tsx`](../../src/components/members-card.tsx) | The member list, and naming people | [15](15-nicknames.md) |
@@ -67,6 +67,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/components/photos-card.tsx`](../../src/components/photos-card.tsx) | The last 24 hours in photos, and adding one | [17](17-photos.md) |
 | [`src/components/add-photo.tsx`](../../src/components/add-photo.tsx) | Choose, preview, caption and share a photo | [18](18-memory-wall.md) |
 | [`src/components/photo-grid.tsx`](../../src/components/photo-grid.tsx) | Square photos, three to a row | [18](18-memory-wall.md) |
+| [`src/components/print.tsx`](../../src/components/print.tsx) | `Print`: a photo from today, as a print | [23](23-design.md) |
 | [`src/components/plan-photos.tsx`](../../src/components/plan-photos.tsx) | Photos from a plan that has happened | [18](18-memory-wall.md) |
 | [`src/components/demo-bar.tsx`](../../src/components/demo-bar.tsx) | Says this is a demo, and leaves it | [19](19-demo.md) |
 | [`src/components/external-link.tsx`](../../src/components/external-link.tsx) | `ExternalLink`: opens a site in a new tab on the web, or an in-app browser on a phone | [5](05-app-shell.md) |

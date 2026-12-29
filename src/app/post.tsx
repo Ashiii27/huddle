@@ -3,8 +3,9 @@ import { useCallback, useState } from 'react';
 
 import { Comments } from '@/components/comments';
 import { Button, ErrorText } from '@/components/form';
+import { Loading } from '@/components/loading';
 import { Reactions } from '@/components/reactions';
-import { Card, Screen } from '@/components/screen';
+import { Apart, Card, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { useAction } from '@/hooks/use-action';
 import { useGroupData } from '@/hooks/use-group-data';
@@ -30,7 +31,8 @@ export default function PostScreen() {
     return (
       <Screen title="Post">
         <ErrorText>{loadError}</ErrorText>
-        <ThemedText themeColor="textSecondary">{data ? 'This post was deleted.' : loadError ? '' : 'Loading…'}</ThemedText>
+        {loadError ? <Button title="Try again" icon="refresh" variant="secondary" onPress={reload} /> : null}
+        {data ? <ThemedText>This post was deleted.</ThemedText> : loadError ? null : <Loading slips={1} />}
       </Screen>
     );
   }
@@ -53,7 +55,9 @@ export default function PostScreen() {
       <Comments kind="post" id={post.id} people={data?.people ?? []} nameOf={nameOf} />
       <ErrorText>{error}</ErrorText>
       {role === 'owner' || post.author === me ? (
-        <Button title={confirming ? 'Tap again to delete' : 'Delete post'} variant="danger" onPress={remove} busy={busy} />
+        <Apart>
+          <Button title={confirming ? 'Tap again to delete' : 'Delete post'} variant="danger" onPress={remove} busy={busy} />
+        </Apart>
       ) : null}
     </Screen>
   );

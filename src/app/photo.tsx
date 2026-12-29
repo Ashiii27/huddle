@@ -3,8 +3,10 @@ import { useCallback, useState } from 'react';
 
 import { Comments } from '@/components/comments';
 import { Button, ErrorText } from '@/components/form';
+import { Loading } from '@/components/loading';
+import { PrintPaper, PrintText } from '@/components/print';
 import { Reactions } from '@/components/reactions';
-import { Card, Screen } from '@/components/screen';
+import { Apart, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { WholePicture } from '@/components/whole-picture';
 import { useAction } from '@/hooks/use-action';
@@ -31,7 +33,8 @@ export default function PhotoScreen() {
     return (
       <Screen title="Photo">
         <ErrorText>{loadError}</ErrorText>
-        <ThemedText themeColor="textSecondary">{data ? 'This photo is gone. They last 24 hours unless someone keeps their own.' : loadError ? '' : 'Loading…'}</ThemedText>
+        {loadError ? <Button title="Try again" icon="refresh" variant="secondary" onPress={reload} /> : null}
+        {data ? <ThemedText>This photo is gone. They last 24 hours unless someone keeps their own.</ThemedText> : loadError ? null : <Loading slips={1} />}
       </Screen>
     );
   }
@@ -46,19 +49,25 @@ export default function PhotoScreen() {
   }
 
   return (
-    <Screen title={nameOf(photo.author)} subtitle={photo.expiresAt ? timeLeft(photo.expiresAt, new Date()) : formatDay(photo.createdAt)}>
-      <Card>
-        <WholePicture source={photo.source} label={photo.caption ?? `Photo from ${nameOf(photo.author)}`} />
-        {photo.caption ? <ThemedText>{photo.caption}</ThemedText> : null}
-        <Reactions kind="photo" id={photo.id} reactions={photo.reactions} nameOf={nameOf} onChanged={reload} />
-      </Card>
+    <Screen
+      title={nameOf(photo.author)}
+      subtitle={photo.expiresAt ? timeLeft(photo.expiresAt, new Date()) : formatDay(photo.createdAt)}
+      lead={
+        <PrintPaper>
+          <WholePicture source={photo.source} label={photo.caption ?? `Photo from ${nameOf(photo.author)}`} />
+          {photo.caption ? <PrintText roomy>{photo.caption}</PrintText> : null}
+        </PrintPaper>
+      }>
+      <Reactions kind="photo" id={photo.id} reactions={photo.reactions} nameOf={nameOf} onChanged={reload} />
       {photo.author === me && photo.expiresAt ? (
-        <Button title="Keep on the Memory Wall" variant="secondary" onPress={() => run(() => keepPhoto(id))} busy={busy} />
+        <Button title="Keep on the Memory Wall" icon="bookmark" onPress={() => run(() => keepPhoto(id))} busy={busy} />
       ) : null}
       <Comments kind="photo" id={photo.id} people={data?.people ?? []} nameOf={nameOf} />
       <ErrorText>{error}</ErrorText>
       {role === 'owner' || photo.author === me ? (
-        <Button title={confirming ? 'Tap again to delete' : 'Delete photo'} variant="danger" onPress={remove} busy={busy} />
+        <Apart>
+          <Button title={confirming ? 'Tap again to delete' : 'Delete photo'} variant="danger" onPress={remove} busy={busy} />
+        </Apart>
       ) : null}
     </Screen>
   );

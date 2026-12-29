@@ -47,7 +47,7 @@ export function Reactions({ kind, id, reactions, nameOf, onChanged, children }: 
           aria-expanded={picking}
           onPress={() => setPicking(!picking)}
           disabled={busy}
-          style={({ pressed }) => [styles.add, pressed && styles.pressed]}>
+          style={({ pressed }) => [styles.add, !children && used.length === 0 && styles.first, pressed && styles.pressed]}>
           <Icon name={picking ? 'close' : 'add_reaction'} size={22} />
         </Pressable>
       </View>
@@ -97,5 +97,7 @@ const styles = StyleSheet.create({
   tap: { minHeight: MinTap, minWidth: MinTap, justifyContent: 'center' },
   chip: { minHeight: 34, borderWidth: 1, borderRadius: Radius.control, paddingHorizontal: Spacing.two, alignItems: 'center', justifyContent: 'center' },
   add: { width: MinTap, height: MinTap, marginRight: -Spacing.two, alignItems: 'center', justifyContent: 'center' },
+  // On its own, the icon lines up with the words above it.
+  first: { marginLeft: -11 },
   pressed: { opacity: 0.6 },
 });

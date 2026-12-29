@@ -1,11 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorText } from '@/components/form';
-import { Card, Tear } from '@/components/screen';
+import { Icon } from '@/components/icon';
+import { Ledger } from '@/components/ledger';
+import { Card, Section, Tear } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { VoteRow } from '@/components/vote-row';
+import { MinTap, Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
 import { useGroupData } from '@/hooks/use-group-data';
 import type { Person } from '@/lib/people';
@@ -13,21 +16,53 @@ import { formatWhen } from '@/lib/plan-times';
 import { deletePoll, isPollOpen, loadGroupPolls, myChoice, votePoll, winners, type Poll } from '@/lib/polls';
 import { useSession } from '@/lib/session';
 
-/** Every poll, and a way to ask one. Home puts the ones waiting for you in its pile. */
+const CLOSED_SHOWN = 3;
+
+/** Every poll, and a way to ask one. Open ones are slips to vote on. Closed ones are a line each, until you tap them. */
 export function Polls() {
   const { group } = useSession();
   const { data, error, reload } = useGroupData(group?.id, loadGroupPolls);
+  const [showing, setShowing] = useState<string | null>(null);
+
+  const now = new Date();
+  const people = data?.people ?? [];
+  const open = (data?.polls ?? []).filter((poll) => isPollOpen(poll, now));
+  const closed = (data?.polls ?? []).filter((poll) => !isPollOpen(poll, now));
+  const slip = (poll: Poll) => (
+    <Card key={poll.id} paper="yellow">
+      <PollSlip poll={poll} people={people} onChanged={reload} />
+    </Card>
+  );
 
   return (
-    <>
-      <Button title="Ask the group something" icon="how_to_vote" variant="secondary" onPress={() => router.push('/new-poll')} />
+    <Section title="Questions">
       <ErrorText>{error}</ErrorText>
-      {(data?.polls ?? []).map((poll) => (
-        <Card key={poll.id} paper="yellow">
-          <PollSlip poll={poll} people={data?.people ?? []} onChanged={reload} />
-        </Card>
-      ))}
-    </>
+      {open.length > 0 ? <View style={styles.slips}>{open.map(slip)}</View> : null}
+      <Button title="Ask the group something" icon="how_to_vote" variant="secondary" onPress={() => router.push('/new-poll')} />
+      {closed.length > 0 ? (
+      <Ledger items={closed} keyOf={(poll) => poll.id} show={CLOSED_SHOWN} what="answers">
+        {(poll) => (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${poll.question} ${pollResult(winners(poll))}`}
+              aria-expanded={showing === poll.id}
+              onPress={() => setShowing(showing === poll.id ? null : poll.id)}
+              style={({ pressed }) => [styles.closed, pressed && styles.pressed]}>
+              <View style={styles.grow}>
+                <ThemedText type="strong">{poll.question}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {pollResult(winners(poll))}
+                </ThemedText>
+              </View>
+              <Icon name={showing === poll.id ? 'expand_less' : 'expand_more'} color="textSecondary" />
+            </Pressable>
+            {showing === poll.id ? <View style={styles.shown}>{slip(poll)}</View> : null}
+          </>
+        )}
+      </Ledger>
+      ) : null}
+    </Section>
   );
 }
 
@@ -100,6 +135,14 @@ export function PollSlip({ poll, people, onChanged, onVoted, asker = true }: Pol
 }
 
 function pollResult(won: string[]): string {
-  if (won.length === 0) return 'closed, nobody voted';
-  return won.length === 1 ? `${won[0]} won` : `a tie between ${won.join(' and ')}`;
+  if (won.length === 0) return 'Closed, nobody voted';
+  return won.length === 1 ? `${won[0]} won` : `A tie between ${won.join(' and ')}`;
 }
+
+const styles = StyleSheet.create({
+  slips: { gap: Spacing.three },
+  closed: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: MinTap },
+  shown: { paddingVertical: Spacing.two },
+  grow: { flex: 1 },
+  pressed: { opacity: 0.6 },
+});

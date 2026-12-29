@@ -59,7 +59,10 @@ joined it disappears too, without repeating the rule.
 [`whos-around.tsx`](../../src/components/whos-around.tsx):
 - **`WhosAround`** is the section on Home and Hangout. Every button goes through the `run` helper described in
   [the next chapter](13-polls.md), so each one is a single line.
-- **`StatusSlip`** is one person: green paper if you can join in, white if it's only a mood. **`MoodCard`** is the mood picker, shown only on Hangout.
+- **`StatusSlip`** is one person. If you can join in, it's a green slip. A mood is only worth a look, so it's a line on the desk.
+- **`PresetButton`** tells everyone you're free in one tap.
+- **`FaceStrip`** and **`MoodPicker`** are only on Hangout, at the very top. The strip shows *everyone*, with a ring around whoever
+  you can join. Before the redesign the first thing there was a form. A place for friends should open with friends.
 
 [`hangout.tsx`](../../src/app/(tabs)/hangout.tsx) puts them on the tab.
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { byMonth, timeLeft } from '../photos';
+import { byMonth, gridRows, timeLeft } from '../photos';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 
@@ -12,6 +12,17 @@ describe('byMonth', () => {
     const months = byMonth([photo('a', '2026-12-20T12:00:00'), photo('b', '2026-12-02T12:00:00'), photo('c', '2025-12-30T12:00:00')]);
     expect(months.map(({ month, photos }) => [month, photos.length])).toEqual([['December 2026', 2], ['December 2025', 1]]);
     expect(byMonth([])).toEqual([]);
+  });
+});
+
+describe('gridRows', () => {
+  it('puts what is left over first, so no row ends in a gap', () => {
+    const shape = (count: number) => gridRows(Array.from({ length: count }, (_, index) => index)).map((row) => row.length);
+    expect([0, 1, 2, 3, 4, 5, 6, 9].map(shape)).toEqual([[], [1], [2], [3], [1, 3], [2, 3], [3, 3], [3, 3, 3]]);
+  });
+
+  it('keeps every photo, in order', () => {
+    expect(gridRows([1, 2, 3, 4, 5]).flat()).toEqual([1, 2, 3, 4, 5]);
   });
 });
 

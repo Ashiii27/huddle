@@ -14,6 +14,8 @@ type ScreenProps = {
   subtitle?: string;
   /** A button in the top corner. */
   action?: ReactNode;
+  /** Something that matters more than the title, such as a photo. It goes above it. */
+  lead?: ReactNode;
   /** How wide the page may grow, for screens that lay themselves out in columns. */
   maxWidth?: number;
   children?: ReactNode;
@@ -23,7 +25,7 @@ type ScreenProps = {
 const LONG_TITLE = 22;
 
 /** Shared page shell: the desk, safe area, a sensible width, title and subtitle. */
-export function Screen({ title, subtitle, action, maxWidth = MaxContentWidth, children }: ScreenProps) {
+export function Screen({ title, subtitle, action, lead, maxWidth = MaxContentWidth, children }: ScreenProps) {
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
   const { ref, onLayout, overlap } = useKeyboardOverlap();
   return (
@@ -32,6 +34,7 @@ export function Screen({ title, subtitle, action, maxWidth = MaxContentWidth, ch
       <SafeAreaView style={styles.safeArea} edges={headerHeight > 0 ? ['left', 'right'] : ['top', 'left', 'right']}>
         <View ref={ref} onLayout={onLayout} collapsable={false} style={[styles.fill, { paddingBottom: overlap }]}>
           <ScrollView contentContainerStyle={[styles.content, { maxWidth }, headerHeight === 0 && styles.top]} keyboardShouldPersistTaps="handled">
+            {lead}
             <View style={styles.header}>
               <View style={styles.fill}>
                 <ThemedText type={title.length > LONG_TITLE ? 'headline' : 'title'} accessibilityRole="header">
@@ -83,6 +86,11 @@ export function Section({ title, children }: { title: string; children?: ReactNo
       {children}
     </View>
   );
+}
+
+/** For deleting and leaving: at the end of the page, well away from anything you'd tap often. */
+export function Apart({ children }: { children: ReactNode }) {
+  return <View style={styles.apart}>{children}</View>;
 }
 
 /** Whether there's room to lay things out in columns. */
@@ -146,6 +154,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
   card: { gap: Spacing.two, padding: PaperPadding, borderRadius: Radius.paper },
   section: { gap: Spacing.two, paddingTop: Spacing.two },
+  apart: { gap: Spacing.two, paddingTop: Spacing.five },
   stacked: { gap: Spacing.three },
   columns: { flexDirection: 'row', gap: Spacing.four, alignItems: 'flex-start' },
   mainColumn: { width: 464 },

@@ -36,6 +36,14 @@ type PhotoRow = {
   reactions: ReactionRow[];
 };
 
+/** Three to a row, with any left over first and larger, so the wall never ends in a gap. */
+export function gridRows<T>(items: T[]): T[][] {
+  const first = items.length % 3 || 3;
+  const rows = items.length > 0 ? [items.slice(0, first)] : [];
+  for (let at = first; at < items.length; at += 3) rows.push(items.slice(at, at + 3));
+  return rows;
+}
+
 function toSource(id: string, uri: string | null | undefined): Photo['source'] {
   return uri ? { uri, cacheKey: id } : null;
 }

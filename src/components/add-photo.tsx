@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorText, TextField } from '@/components/form';
-import { Spacing } from '@/constants/theme';
+import { Card } from '@/components/screen';
+import { Radius, Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
 import { pickPhoto, shrinkPhoto, takePhoto } from '@/lib/photo-files';
 import { MAX_CAPTION, sharePhoto } from '@/lib/photos';
@@ -40,18 +41,24 @@ export function AddPhoto({ planId, onShared }: { planId?: string; onShared: () =
   return (
     <View style={styles.stack}>
       {draft ? (
-        <>
+        <Card>
           <Image source={draft} style={styles.preview} contentFit="contain" accessibilityLabel="The photo you chose" />
           <TextField label="Caption (optional)" value={caption} onChangeText={setCaption} placeholder="Guess where" maxLength={MAX_CAPTION} />
           <Button title={planId ? 'Add to this plan' : 'Share for 24 hours'} onPress={() => share(draft)} busy={busy} />
           <Button title="Never mind" variant="secondary" onPress={close} disabled={busy} />
-        </>
+        </Card>
+      ) : Platform.OS === 'web' ? (
+        // A phone's browser offers the camera by itself.
+        <Button title="Add a photo" icon="photo_library" variant="secondary" onPress={() => choose(pickPhoto)} busy={busy} />
       ) : (
-        <>
-          <Button title="Add a photo" variant="secondary" onPress={() => choose(pickPhoto)} busy={busy} />
-          {/* A phone's browser offers the camera by itself. */}
-          {Platform.OS === 'web' ? null : <Button title="Take a photo" variant="secondary" onPress={() => choose(takePhoto)} disabled={busy} />}
-        </>
+        <View style={styles.ways}>
+          <View style={styles.way}>
+            <Button title="Take one" icon="photo_camera" variant="secondary" compact onPress={() => choose(takePhoto)} disabled={busy} />
+          </View>
+          <View style={styles.way}>
+            <Button title="Choose one" icon="photo_library" variant="secondary" compact onPress={() => choose(pickPhoto)} busy={busy} />
+          </View>
+        </View>
       )}
       <ErrorText>{error}</ErrorText>
     </View>
@@ -60,5 +67,7 @@ export function AddPhoto({ planId, onShared }: { planId?: string; onShared: () =
 
 const styles = StyleSheet.create({
   stack: { gap: Spacing.two },
-  preview: { width: '100%', height: 280, borderRadius: Spacing.two },
+  ways: { flexDirection: 'row', gap: Spacing.two },
+  way: { flex: 1 },
+  preview: { width: '100%', height: 280, borderRadius: Radius.paper },
 });
