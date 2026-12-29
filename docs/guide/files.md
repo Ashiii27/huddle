@@ -27,7 +27,7 @@ Look up a file, then open its chapter for how it works.
 | [`src/app/space.tsx`](../../src/app/space.tsx) | One space and its posts. `SpaceScreen` | [14](14-spaces.md) |
 | [`src/app/post.tsx`](../../src/app/post.tsx) | One post and its comments. `PostScreen` | [14](14-spaces.md) |
 | [`src/app/plan.tsx`](../../src/app/plan.tsx) | One plan: answer, confirm, share, comment. `PlanScreen` | [9](09-plans.md) |
-| [`src/app/privacy.tsx`](../../src/app/privacy.tsx) | The public privacy page Google asks for. `PrivacyScreen`, built from small `Section`s | [4](04-sign-in.md) |
+| [`src/app/privacy.tsx`](../../src/app/privacy.tsx) | The public privacy page Google asks for. `PrivacyScreen`, built from small `Paragraph`s | [4](04-sign-in.md) |
 
 ## Components
 
@@ -62,7 +62,8 @@ Look up a file, then open its chapter for how it works.
 | [`src/components/polls.tsx`](../../src/components/polls.tsx) | Polls on Home and Hangout | [13](13-polls.md) |
 | [`src/components/spaces-card.tsx`](../../src/components/spaces-card.tsx) | The list of spaces, and opening one | [14](14-spaces.md) |
 | [`src/components/members-card.tsx`](../../src/components/members-card.tsx) | The member list, and naming people | [15](15-nicknames.md) |
-| [`src/components/group-banner.tsx`](../../src/components/group-banner.tsx) | The group's banner and its editor | [15](15-nicknames.md) |
+| [`src/components/group-banner.tsx`](../../src/components/group-banner.tsx) | The owner's editor for the group's name, motto, emoji and colour | [15](15-nicknames.md) |
+| [`src/components/invitation.tsx`](../../src/components/invitation.tsx) | `Invitation`: the group's own card, on an invite and in the editor | [6](06-groups-and-invites.md) |
 | [`src/components/reactions.tsx`](../../src/components/reactions.tsx) | The emoji under things, and the picker | [16](16-reactions.md) |
 | [`src/components/photos-card.tsx`](../../src/components/photos-card.tsx) | The last 24 hours in photos, and adding one | [17](17-photos.md) |
 | [`src/components/add-photo.tsx`](../../src/components/add-photo.tsx) | Choose, preview, caption and share a photo | [18](18-memory-wall.md) |

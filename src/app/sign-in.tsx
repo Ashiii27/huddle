@@ -1,25 +1,52 @@
-import { Link, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorText, TextField } from '@/components/form';
-import { Card, Screen } from '@/components/screen';
+import { Icon } from '@/components/icon';
+import { RowLink } from '@/components/row-link';
+import { Card, Screen, Section, Tear } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
 import { tokensFromUrl } from '@/lib/auth-links';
 import { useSession } from '@/lib/session';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
+/** What's inside, before you've signed in: a few slips like the ones friends pass around. Only a picture, so screen readers skip it. */
+function SlipsOnADesk() {
+  return (
+    <View style={styles.desk} aria-hidden importantForAccessibility="no-hide-descendants">
+      <View style={[styles.slip, styles.bill]}>
+        <Card paper="pink">
+          <ThemedText type="small">You owe Dev</ThemedText>
+          <ThemedText type="headline">₹240</ThemedText>
+        </Card>
+      </View>
+      <View style={[styles.slip, styles.poll]}>
+        <Card paper="yellow">
+          <ThemedText type="heading">Pizza or dosa?</ThemedText>
+          <ThemedText type="small">Dosa is winning</ThemedText>
+        </Card>
+      </View>
+      <View style={[styles.slip, styles.chai]}>
+        <Card paper="green">
+          <ThemedText type="strong">☕ Up for chai</ThemedText>
+          <ThemedText type="small">Asha is around</ThemedText>
+        </Card>
+      </View>
+    </View>
+  );
+}
+
 function DemoButton() {
   const { startDemo } = useSession();
   return (
-    <Card title="Just looking?">
-      <ThemedText type="small" themeColor="textSecondary">
-        See Huddle with a made-up group. No account needed.
-      </ThemedText>
+    <Section title="Just looking?">
+      <ThemedText>See Huddle with a made-up group. No account needed.</ThemedText>
       <Button title="Try the demo" variant="secondary" onPress={startDemo} />
-    </Card>
+    </Section>
   );
 }
 
@@ -102,7 +129,7 @@ export default function SignInScreen() {
     return (
       <Screen title="Huddle" subtitle="Your friend group's home base.">
         <Card title="Backend not connected">
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small">
             Copy .env.example to .env and add your Supabase URL and anon key, then restart the app.
           </ThemedText>
         </Card>
@@ -113,6 +140,7 @@ export default function SignInScreen() {
 
   return (
     <Screen title="Huddle" subtitle="Your friend group's home base. Private and invite-only.">
+      {sentTo === null ? <SlipsOnADesk /> : null}
       {sentTo === null ? (
         <Card title="Sign in or sign up">
           <TextField
@@ -129,16 +157,18 @@ export default function SignInScreen() {
           />
           <ErrorText>{error}</ErrorText>
           <Button title="Email me a sign-in link" onPress={sendCode} busy={busy} disabled={!emailLooksValid} />
-          <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-            or
-          </ThemedText>
+          <Tear />
           <Button title="Continue with Google" variant="secondary" onPress={signInWithGoogle} busy={busy} />
         </Card>
       ) : (
-        <Card title="Check your email">
-          <ThemedText type="small" themeColor="textSecondary">
-            We sent an email to {sentTo}. Tap the sign-in link in it on this device, or type the code if it has one.
+        <Card>
+          <ThemedText type="headline" accessibilityRole="header">
+            Check your email
           </ThemedText>
+          <ThemedText>
+            We sent an email to <ThemedText type="strong">{sentTo}</ThemedText>. Tap the sign-in link in it on this device, or type the code if it has one.
+          </ThemedText>
+          <Tear />
           <TextField
             label="Code"
             value={code}
@@ -165,11 +195,9 @@ export default function SignInScreen() {
         </Card>
       )}
       <DemoButton />
-      <Link href="/privacy">
-        <ThemedText type="small" themeColor="textSecondary">
-          Privacy
-        </ThemedText>
-      </Link>
+      <RowLink href="/privacy" label="Privacy. What Huddle keeps, and who can see it" lead={<Icon name="lock" color="textSecondary" />}>
+        <ThemedText type="small">What Huddle keeps, and who can see it</ThemedText>
+      </RowLink>
     </Screen>
   );
 }
@@ -194,3 +222,11 @@ function friendlyAuthError(message: string): string {
   if (/expired|invalid/i.test(message)) return 'That code is wrong or has expired. Check the latest email.';
   return message;
 }
+
+const styles = StyleSheet.create({
+  desk: { height: 190, marginVertical: Spacing.one },
+  slip: { position: 'absolute' },
+  bill: { left: 0, top: 10, width: 130, transform: [{ rotate: '-5deg' }] },
+  poll: { right: 0, top: 0, width: 196, transform: [{ rotate: '3deg' }] },
+  chai: { left: 44, top: 98, width: 172, transform: [{ rotate: '-1.5deg' }] },
+});

@@ -3,7 +3,8 @@ import { useState } from 'react';
 
 import { Button, ErrorText, TextField } from '@/components/form';
 import { ColorPicker, EmojiPicker, GROUP_COLORS, GROUP_EMOJIS } from '@/components/group-identity';
-import { Card, Screen } from '@/components/screen';
+import { Invitation } from '@/components/invitation';
+import { Card, Screen, Tear } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { InkProvider } from '@/hooks/use-theme';
 import { successHaptic } from '@/lib/haptics';
@@ -49,7 +50,7 @@ export default function WelcomeScreen() {
   }
 
   return (
-    <Screen title={`Hi, ${profile?.name ?? 'there'}`} subtitle="Start a group for your friends, or join theirs.">
+    <Screen title={`Hi, ${profile?.name ?? 'there'}`} subtitle="Join your friends, or bring them together.">
       <Card title="Got an invite?">
         <TextField
           label="Invite link or code"
@@ -62,11 +63,14 @@ export default function WelcomeScreen() {
           onSubmitEditing={openInvite}
         />
         <ErrorText>{inviteError}</ErrorText>
-        <Button title="Open invite" variant="secondary" onPress={openInvite} disabled={invite.trim() === ''} />
+        <Button title="Open invite" variant={name.trim() === '' ? 'primary' : 'secondary'} onPress={openInvite} disabled={invite.trim() === ''} />
       </Card>
 
       <InkProvider color={color}>
-        <Card title="Start a group">
+        <Invitation emoji={emoji} color={color} name={name.trim() || 'Your group'} line="Private, and invite-only">
+          <ThemedText type="heading" accessibilityRole="header">
+            Start a group
+          </ThemedText>
           <TextField
             label="Group name"
             value={name}
@@ -74,17 +78,14 @@ export default function WelcomeScreen() {
             placeholder="The usual suspects"
             maxLength={60}
           />
-          <ThemedText type="small" themeColor="textSecondary">
-            Emoji
-          </ThemedText>
+          <ThemedText type="smallBold">Emoji</ThemedText>
           <EmojiPicker value={emoji} onChange={setEmoji} />
-          <ThemedText type="small" themeColor="textSecondary">
-            Colour
-          </ThemedText>
+          <ThemedText type="smallBold">Colour</ThemedText>
           <ColorPicker value={color} onChange={setColor} />
+          <Tear />
           <ErrorText>{createError}</ErrorText>
-          <Button title="Create group" onPress={createGroup} busy={creating} disabled={name.trim() === ''} />
-        </Card>
+          <Button title="Create group" variant={name.trim() === '' ? 'secondary' : 'primary'} onPress={createGroup} busy={creating} disabled={name.trim() === ''} />
+        </Invitation>
       </InkProvider>
 
       <Button title="Sign out" variant="secondary" onPress={signOut} />

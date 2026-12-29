@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorText } from '@/components/form';
-import { GroupBadge } from '@/components/group-identity';
-import { Card, Screen } from '@/components/screen';
+import { Invitation } from '@/components/invitation';
+import { Loading } from '@/components/loading';
+import { Card, Screen, Tear } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { HUDDLE_COLOR, Spacing } from '@/constants/theme';
+import { HUDDLE_COLOR } from '@/constants/theme';
 import { InkProvider } from '@/hooks/use-theme';
 import { successHaptic } from '@/lib/haptics';
 import { type InviteStatus, inviteStatusMessage, parseInviteCode } from '@/lib/invites';
@@ -51,6 +51,8 @@ export default function JoinScreen() {
     };
   }, [code]);
 
+  const canJoin = preview?.status === 'ok';
+
   function goHome() {
     router.replace('/');
   }
@@ -72,51 +74,35 @@ export default function JoinScreen() {
   }
 
   return (
-    <Screen title="Join a group" subtitle="Someone invited you to their Huddle.">
-      {!code ? (
-        <Card title="Invite not found">
-          <ThemedText type="small" themeColor="textSecondary">
-            {inviteStatusMessage('invalid')}
-          </ThemedText>
-        </Card>
-      ) : loading ? (
-        <ActivityIndicator />
-      ) : preview && preview.status === 'ok' ? (
+    <Screen title={canJoin ? "You're invited" : 'Your invite'} subtitle={canJoin ? 'A friend wants you in their group.' : undefined}>
+      {loading ? <Loading slips={1} /> : null}
+      {canJoin ? (
         <InkProvider color={preview.color}>
-          <Card title="You're invited">
-            <View style={styles.identity}>
-              <GroupBadge emoji={preview.emoji ?? '🫂'} color={preview.color ?? HUDDLE_COLOR} size={56} />
-              <View style={styles.identityText}>
-                <ThemedText type="smallBold" style={styles.groupName}>
-                  {preview.name}
-                </ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {preview.member_count === 1 ? '1 member' : `${preview.member_count} members`}
-                </ThemedText>
-              </View>
-            </View>
+          <Invitation
+            emoji={preview.emoji ?? '🫂'}
+            color={preview.color ?? HUDDLE_COLOR}
+            name={preview.name ?? 'Your friends'}
+            line={preview.member_count === 1 ? '1 friend is in' : `${preview.member_count} friends are in`}>
+            <ThemedText>Plans, bills and photos for just the people in it. Nobody else can find it or look inside.</ThemedText>
+            <Tear />
             <ErrorText>{error}</ErrorText>
             {preview.already_member ? (
               <Button title="You're already in. Open it" onPress={goHome} />
             ) : (
               <Button title={`Join ${preview.name}`} onPress={join} busy={joining} />
             )}
-          </Card>
+          </Invitation>
         </InkProvider>
-      ) : (
-        <Card title="Can't use this invite">
-          <ThemedText type="small" themeColor="textSecondary">
-            {preview ? inviteStatusMessage(preview.status) : error}
+      ) : null}
+      {!loading && !canJoin ? (
+        <Card>
+          <ThemedText type="headline" accessibilityRole="header">
+            {code && !preview ? "Couldn't open it" : "This link doesn't work"}
           </ThemedText>
+          {code && !preview ? <ErrorText>{error}</ErrorText> : <ThemedText>{inviteStatusMessage(preview?.status ?? 'invalid')}</ThemedText>}
         </Card>
-      )}
-      <Button title="Not now" variant="secondary" onPress={goHome} />
+      ) : null}
+      <Button title="Not now" variant="secondary" onPress={goHome} disabled={joining} />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  identity: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  identityText: { flex: 1 },
-  groupName: { fontSize: 18, lineHeight: 24 },
-});

@@ -4,9 +4,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { Button, ErrorText, TextField } from '@/components/form';
 import { ProfilePicture } from '@/components/profile-picture';
-import { Card } from '@/components/screen';
+import { Icon } from '@/components/icon';
+import { Ledger } from '@/components/ledger';
+import { Loading } from '@/components/loading';
+import { Card, Section } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { MinTap, Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
 import { useGroupData } from '@/hooks/use-group-data';
 import { loadPeople, MAX_NICKNAME, MAX_TITLE, nameMember, type Person } from '@/lib/people';
@@ -22,48 +25,59 @@ export function MembersCard() {
   const members = (data ?? []).filter((person) => person.active);
 
   return (
-    <Card title={members.length === 1 ? '1 member' : `${members.length} members`}>
-      <ThemedText type="small" themeColor="textSecondary">
-        Tap someone to give them a nickname or a title, or yourself to add a picture.
-      </ThemedText>
+    <Section title={data ? (members.length === 1 ? 'Just you' : `The ${members.length} of you`) : 'Friends'}>
       <ErrorText>{error}</ErrorText>
-      {members.map((person) => (
-        <View key={person.userId}>
-          <Pressable
-            accessibilityRole="button"
-            aria-expanded={editing === person.userId}
-            onPress={() => setEditing(editing === person.userId ? null : person.userId)}
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-            <Avatar person={person} />
-            <View style={styles.grow}>
-              <ThemedText>
-                {person.name}
-                {person.userId === session?.user.id ? ' (you)' : ''}
-              </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {[person.title, person.name === person.realName ? null : person.realName].filter(Boolean).join(' · ') || 'No title yet'}
-              </ThemedText>
-            </View>
-            {person.role === 'owner' ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                Owner
-              </ThemedText>
-            ) : null}
-          </Pressable>
-          {editing === person.userId && person.userId === session?.user.id ? <ProfilePicture person={person} onChanged={reload} /> : null}
-          {editing === person.userId ? (
-            <NameEditor
-              groupId={group.id}
-              person={person}
-              onSaved={() => {
-                setEditing(null);
-                reload();
-              }}
-            />
-          ) : null}
-        </View>
-      ))}
-    </Card>
+      {!data && !error ? <Loading slips={1} /> : null}
+      {data ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          Tap someone to give them a nickname or a title, or yourself to add a picture.
+        </ThemedText>
+      ) : null}
+      <Ledger items={members} keyOf={(person) => person.userId}>
+        {(person) => {
+          const mine = person.userId === session?.user.id;
+          const open = editing === person.userId;
+          const below = [person.title, person.name === person.realName ? null : person.realName].filter(Boolean).join(' · ');
+          return (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                aria-expanded={open}
+                onPress={() => setEditing(open ? null : person.userId)}
+                style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+                <Avatar person={person} size={48} />
+                <View style={styles.grow}>
+                  <ThemedText type="strong">
+                    {person.name}
+                    {mine ? ' (you)' : ''}
+                  </ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {below || 'No title yet'}
+                  </ThemedText>
+                </View>
+                {person.role === 'owner' ? <ThemedText type="smallBold">Owner</ThemedText> : null}
+                <Icon name={open ? 'expand_less' : 'edit'} size={20} color="textSecondary" />
+              </Pressable>
+              {open ? (
+                <View style={styles.editor}>
+                  <Card title={mine ? 'You' : person.name}>
+                    {mine ? <ProfilePicture person={person} onChanged={reload} /> : null}
+                    <NameEditor
+                      groupId={group.id}
+                      person={person}
+                      onSaved={() => {
+                        setEditing(null);
+                        reload();
+                      }}
+                    />
+                  </Card>
+                </View>
+              ) : null}
+            </>
+          );
+        }}
+      </Ledger>
+    </Section>
   );
 }
 
@@ -81,18 +95,19 @@ function NameEditor({ groupId, person, onSaved }: { groupId: string; person: Per
   }
 
   return (
-    <View style={styles.editor}>
+    <View style={styles.names}>
       <TextField label="Nickname" value={nickname} onChangeText={setNickname} placeholder={person.realName} maxLength={MAX_NICKNAME} />
       <TextField label="Title" value={title} onChangeText={setTitle} placeholder="Always late" maxLength={MAX_TITLE} />
       <ErrorText>{error}</ErrorText>
-      <Button title="Save" variant="secondary" onPress={save} busy={busy} />
+      <Button title="Save" onPress={save} busy={busy} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 48 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: MinTap },
   grow: { flex: 1 },
-  editor: { gap: Spacing.two, paddingVertical: Spacing.two },
-  pressed: { opacity: 0.7 },
+  editor: { paddingVertical: Spacing.two },
+  names: { gap: Spacing.two },
+  pressed: { opacity: 0.6 },
 });

@@ -65,8 +65,8 @@ asks for the changed row back with `.select('id').single()`. No row means an err
 
 - [`members-card.tsx`](../../src/components/members-card.tsx): **`MembersCard`** lists everyone, and **`NameEditor`** opens
   under the person you tap.
-- [`group-banner.tsx`](../../src/components/group-banner.tsx): **`GroupBanner`** draws it, and **`GroupLookCard`** is the
-  owner's editor. The editor shows the same `GroupBanner` with your draft in it, so the preview can't be wrong.
+- [`group-banner.tsx`](../../src/components/group-banner.tsx): **`GroupLookCard`** is the owner's editor. At the top it shows the
+  same [`Invitation`](../../src/components/invitation.tsx) a friend sees on an invite, with your draft in it, so the preview can't be wrong.
 
 ## Exercise
 

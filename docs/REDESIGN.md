@@ -1,6 +1,6 @@
 # Redesign: where it stands
 
-Updated on 29 December 2026. **Now: sign-in, setup, welcome and join.**
+Updated on 29 December 2026. **Now: every phone screen is redesigned.** Next is a check on a real phone, then the web.
 **Phone first:** wide screens and browser checks wait for one pass over the web at the end.
 
 The work is on the branch `redesign/chits`. It isn't merged, so the live site still has the old design. Merging to `main` deploys
@@ -31,18 +31,18 @@ Plans, debts, polls and photos are slips of paper on a desk. The reasons are in 
 5. Plans: the ones waiting for you, tickets for what's on, who's holding up the rest, and the "It's on" stamp.
 6. Hangout: everyone's faces first, then who's around, today's photos, questions and spaces.
 7. Photos, the Memory Wall, spaces, posts and new polls. A photo's page opens with the photo.
+8. Sign-in, setup, welcome and join. An invite is the group's own card, in its own colour.
+9. The group's page, members, invites, UPI ID and privacy.
 
 ## Left, in this order
 
-1. **Sign-in, setup, welcome and join:** a friend opening an invite feels welcomed by this group.
-2. **Everything else:** the group's page, members, invites, UPI ID and privacy.
-3. **The web:** Money in two columns on a computer, then every screen in a browser. After that, a new APK.
+1. **A check on a real phone:** everything after Money, in light and dark, with TalkBack and large text.
+2. **The web:** Money in two columns on a computer, then every screen in a browser. After that, a new APK.
 
 Known leftovers to fix along the way:
 
-- Unfinished screens still show "›", "⌃" and "Loading…". Use `RowLink`, `Icon` and `Loading`.
 - The back arrow on inner pages is 30px in a browser. It has to be at least 44px.
-- The app icon and splash screen are still the template's blue.
+- The new app icon and splash screen only show up in the next APK.
 - Home and Money have been tried on one Android 16 phone with Expo Go. Everything since was only drawn at that phone's size, from the real
   screens and fonts, because the phone wasn't connected. TalkBack hasn't been tried. Neither has
   the keyboard fix in an installed APK, where Android may treat the keyboard differently.

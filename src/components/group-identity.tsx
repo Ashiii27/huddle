@@ -36,7 +36,7 @@ export function GroupButton({ group }: { group: { emoji: string; color: string }
 export function EmojiPicker({ value, onChange }: { value: string; onChange: (emoji: string) => void }) {
   const theme = useTheme();
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, styles.emojis]}>
       {GROUP_EMOJIS.map((emoji) => (
         <Pressable
           key={emoji}
@@ -55,7 +55,7 @@ export function EmojiPicker({ value, onChange }: { value: string; onChange: (emo
 export function ColorPicker({ value, onChange }: { value: string; onChange: (color: string) => void }) {
   const theme = useTheme();
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, styles.colors]}>
       {GROUP_COLORS.map((color) => (
         <Pressable
           key={color}
@@ -74,7 +74,11 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (col
 const styles = StyleSheet.create({
   badge: { alignItems: 'center', justifyContent: 'center' },
   button: { alignItems: 'center', minWidth: 48 },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  row: { flexDirection: 'row', flexWrap: 'wrap' },
+  // Four and four, however wide the phone is.
+  emojis: { columnGap: Spacing.four, rowGap: Spacing.one, maxWidth: 4 * 44 + 3 * Spacing.four },
+  // All six on one line of the smallest phone. The circles are smaller than what you tap, so they still line up.
+  colors: { marginHorizontal: -6 },
   choice: {
     width: 44,
     height: 44,

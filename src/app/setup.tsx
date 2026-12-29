@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { Button, ErrorText, TextField } from '@/components/form';
-import { Card, Screen } from '@/components/screen';
+import { Card, Screen, Tear } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
@@ -34,10 +34,10 @@ export default function SetupScreen() {
   }
 
   return (
-    <Screen title="Welcome" subtitle="What should your friends call you?">
-      <Card title="Your name">
+    <Screen title="Hello!" subtitle="What do your friends call you?">
+      <Card>
         <TextField
-          label="Name"
+          label="Your name"
           value={name}
           onChangeText={setName}
           placeholder="Ash"
@@ -46,9 +46,8 @@ export default function SetupScreen() {
           returnKeyType="done"
           onSubmitEditing={() => trimmed && save()}
         />
-        <ThemedText type="small" themeColor="textSecondary">
-          Only people in your groups can see it.
-        </ThemedText>
+        <ThemedText type="small">Only people in your groups can see it.</ThemedText>
+        <Tear />
         <ErrorText>{error}</ErrorText>
         <Button title="Continue" onPress={save} busy={busy} disabled={trimmed.length === 0} />
       </Card>

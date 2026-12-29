@@ -48,9 +48,7 @@ export function UpiIdCard() {
         autoCorrect={false}
         inputMode="email"
       />
-      <ThemedText type="small" themeColor="textSecondary">
-        Friends use it to pay you. Only people in your groups can see it.
-      </ThemedText>
+      <ThemedText type="small">Friends use it to pay you. Only people in your groups can see it.</ThemedText>
       <ErrorText>{valid ? error : 'A UPI ID looks like name@okhdfc.'}</ErrorText>
       {trimmed !== saved ? <Button title="Save UPI ID" variant="secondary" onPress={save} busy={busy} disabled={!valid} /> : null}
     </Card>

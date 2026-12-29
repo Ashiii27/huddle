@@ -3,8 +3,9 @@ import { Platform, Share, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorText } from '@/components/form';
 import { GroupLookCard } from '@/components/group-banner';
+import { GroupBadge } from '@/components/group-identity';
 import { MembersCard } from '@/components/members-card';
-import { Card, Screen } from '@/components/screen';
+import { Apart, Card, Rule, Screen, Section, Tear } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { UpiIdCard } from '@/components/upi-id-card';
 import { Spacing } from '@/constants/theme';
@@ -94,67 +95,77 @@ export default function GroupScreen() {
   if (!group) return null;
 
   return (
-    <Screen title={`${group.emoji} ${group.name}`}>
-      {isOwner ? <GroupLookCard /> : null}
+    <Screen title={group.name} subtitle={group.motto ?? undefined} action={<GroupBadge emoji={group.emoji} color={group.color} size={56} />}>
+      <ErrorText>{error}</ErrorText>
       <MembersCard />
 
       {isOwner ? (
-        <Card title="Invite friends">
-          <ThemedText type="small" themeColor="textSecondary">
-            Each link works for 7 days and up to 10 people. For your safety a link is only shown once, so
-            share it right away. You can cancel it any time.
+        <Card>
+          <ThemedText type="headline" accessibilityRole="header">
+            Invite friends
           </ThemedText>
           {newLink ? (
             <>
+              <ThemedText>Here&apos;s your link. It&apos;s only shown this once, so share it now.</ThemedText>
               <ThemedText type="code" selectable>
                 {newLink}
               </ThemedText>
-              <Button title="Share link again" variant="secondary" onPress={() => shareLink(newLink)} />
+              <Tear />
+              <Button title="Share link again" icon="share" onPress={() => shareLink(newLink)} />
             </>
-          ) : null}
-          {shareNote ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              {shareNote}
-            </ThemedText>
-          ) : null}
-          <Button title="Create invite link" onPress={createInvite} busy={busy} />
-          {invites.map((invite) => (
-            <View key={invite.id} style={styles.inviteRow}>
-              <ThemedText type="small" themeColor="textSecondary" style={styles.inviteText}>
-                Link used {invite.uses} of {invite.max_uses} · expires{' '}
-                {new Date(invite.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
-              </ThemedText>
-              <Button title="Cancel" variant="danger" onPress={() => revoke(invite.id)} />
-            </View>
-          ))}
+          ) : (
+            <ThemedText>A link works for 7 days and up to 10 people. You can cancel it any time.</ThemedText>
+          )}
+          {shareNote ? <ThemedText type="small">{shareNote}</ThemedText> : null}
+          {newLink ? null : <Tear />}
+          <Button title={newLink ? 'Make another link' : 'Create invite link'} icon="person_add" variant={newLink ? 'secondary' : 'primary'} onPress={createInvite} busy={busy} />
+          {invites.map((invite) => {
+            const until = new Date(invite.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+            return (
+              <View key={invite.id}>
+                <Rule />
+                <View style={styles.inviteRow}>
+                  <View style={styles.inviteText}>
+                    <ThemedText type="strong">
+                      Used {invite.uses} of {invite.max_uses} times
+                    </ThemedText>
+                    <ThemedText type="small">Works until {until}</ThemedText>
+                  </View>
+                  <Button title="Cancel" compact variant="danger" onPress={() => revoke(invite.id)} />
+                </View>
+              </View>
+            );
+          })}
         </Card>
       ) : (
-        <Card title="Invite friends">
-          <ThemedText type="small" themeColor="textSecondary">
-            Ask the group owner for an invite link.
-          </ThemedText>
-        </Card>
+        <Section title="Invite friends">
+          <ThemedText>Ask the group owner for an invite link.</ThemedText>
+        </Section>
       )}
 
-      <ErrorText>{error}</ErrorText>
-
       <UpiIdCard />
+      {isOwner ? <GroupLookCard /> : null}
 
-      <Card title="You">
-        <ThemedText type="small" themeColor="textSecondary">
-          Signed in as {profile?.name} ({session?.user.email})
-        </ThemedText>
-        <Button title="Sign out" variant="secondary" onPress={signOut} />
-        {!isOwner ? (
+      <Section title="Your account">
+        <View>
+          <ThemedText type="strong">{profile?.name}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {session?.user.email}
+          </ThemedText>
+        </View>
+        <Button title="Sign out" icon="logout" variant="secondary" onPress={signOut} />
+      </Section>
+      {!isOwner ? (
+        <Apart>
           <Button title={confirmLeave ? 'Tap again to leave the group' : 'Leave group'} variant="danger" onPress={leave} />
-        ) : null}
-      </Card>
+        </Apart>
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  inviteRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  inviteRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingTop: Spacing.two },
   inviteText: { flex: 1 },
 });
 

@@ -80,7 +80,13 @@ the same instant, one waits, sees it's full, and is told so.
   returns the clean code or `null`. *Be generous in what you accept.*
 - **`inviteStatusMessage`** turns each status into a helpful sentence.
 
-[`join.tsx`](../../src/app/join.tsx) previews the group, then **`join`** redeems the code.
+[`join.tsx`](../../src/app/join.tsx) previews the group, then **`join`** redeems the code. It's the first thing a new friend sees, so
+it's **`Invitation`**, in [`invitation.tsx`](../../src/components/invitation.tsx): the group's own card, solid in *their* colour, with their
+emoji and name. A sign-up form says "register". This says "they want you here". [`welcome.tsx`](../../src/app/welcome.tsx) shows the
+same card while you make a group, so you see what your friends will get.
+
+If the connection drops, `join.tsx` says it couldn't open the invite, and not that the invite is bad. **Don't blame the link for
+the network.**
 
 [`group.tsx`](../../src/app/group.tsx) lists members and holds the owner's tools: **`createInvite`**,
 **`shareLink`**, **`revoke`** and **`leave`**. `leave` asks you to tap twice. That's our pattern for anything hard to

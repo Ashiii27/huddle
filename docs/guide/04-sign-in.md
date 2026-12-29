@@ -14,6 +14,10 @@ The reasoning is in [ADR 0003](../adr/0003-sign-in-methods.md). The screen is
 
 ## Function by function
 
+**`SlipsOnADesk`** is the picture at the top: a bill, a question and a friend who's up for chai. It's built from the app's own
+`Card`s, so it says what Huddle is before you've read a word, and it changes with the design. It carries no information, so screen
+readers skip it.
+
 **`sendCode`** asks Supabase to email a link. It follows a pattern you'll see in every form: set `busy`, clear
 the old error, do the thing, clear `busy`, show any error.
 
@@ -105,6 +109,9 @@ Then it *still* failed, because the browser was running a cached copy of the old
 
 **Lessons:** always say exactly where to return. And after a deploy, hard-refresh before deciding a fix didn't
 work.
+
+The privacy page, [`privacy.tsx`](../../src/app/privacy.tsx), is a handful of **`Paragraph`**s on the desk. There's nothing to do on it, so
+there's no paper.
 
 ## Exercise
 
