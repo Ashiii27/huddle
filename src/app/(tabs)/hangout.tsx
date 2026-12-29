@@ -1,7 +1,9 @@
+import { Fragment } from 'react';
+
 import { GroupButton } from '@/components/group-identity';
 import { PhotosCard } from '@/components/photos-card';
 import { Polls } from '@/components/polls';
-import { Screen } from '@/components/screen';
+import { Columns, Screen } from '@/components/screen';
 import { SpacesCard } from '@/components/spaces-card';
 import { WhosAround } from '@/components/whos-around';
 import { useSession } from '@/lib/session';
@@ -12,11 +14,17 @@ export default function HangoutScreen() {
   if (!group) return null;
 
   return (
-    <Screen title="Hangout" subtitle={group.name} action={<GroupButton group={group} />}>
-      <WhosAround withMoods />
-      <PhotosCard />
-      <Polls />
-      <SpacesCard />
+    <Screen title="Hangout" subtitle={group.name} action={<GroupButton group={group} />} wide>
+      <Columns>
+        {[
+          <WhosAround key="people" withMoods />,
+          <Fragment key="things">
+            <PhotosCard />
+            <Polls />
+            <SpacesCard />
+          </Fragment>,
+        ]}
+      </Columns>
     </Screen>
   );
 }

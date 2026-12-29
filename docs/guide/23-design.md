@@ -66,7 +66,13 @@ being passed down.
   away from your thumb.
 - **`Tear`** is the dashed line where a slip tears off. **`Rule`** is a ruled line.
 - **`Columns`** puts things side by side when **`useIsDesktop`** says there's room. On a phone they stack in the same order,
-  so the first column should be the most important.
+  so the first column should be the most important. Home, Plans, Money, Hangout and the group's page use it, with `wide` on their
+  `Screen`. They all grow to the same width, so the title stays put when you switch tabs. Forms and single things, like one plan or one
+  expense, stay in one column: long lines are hard to read. A heading starts a little lower than paper does, so `headings` says which
+  columns begin with one, and their tops line up.
+
+[`back-arrow.tsx`](../../src/components/back-arrow.tsx) is **`BackArrow`**, for browsers only. The router's own arrow is 30 pixels, and a thumb
+needs 44. Phones draw their own, so `_layout.tsx` only sets it on the web.
 
 [`pile.tsx`](../../src/components/pile.tsx):
 - **`Pile`** shows the first slip whole and the rest as strips. Tap a strip to bring it up.

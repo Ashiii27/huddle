@@ -10,7 +10,7 @@ start a group, invite friends, plan hangouts, split expenses, settle up, comment
 Stage 1 of the [roadmap](ROADMAP.md) is live on the website. Stage 2, the group's own place, has started
 with the Hangout tab and who's around.
 
-A redesign of every phone screen is finished on the branch `redesign/chits` and isn't live yet. [REDESIGN.md](REDESIGN.md) says what's
+A redesign of every screen is finished on the branch `redesign/chits` and isn't live yet. [REDESIGN.md](REDESIGN.md) says what's
 left to check.
 
 The database enforces group isolation and the rules around it, and CI proves it on every pull request.

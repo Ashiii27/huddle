@@ -224,7 +224,8 @@ function friendlyAuthError(message: string): string {
 }
 
 const styles = StyleSheet.create({
-  desk: { height: 198, marginVertical: Spacing.one },
+  // Never wider than a phone, so the slips stay in one heap.
+  desk: { height: 198, width: '100%', maxWidth: 330, alignSelf: 'center', marginVertical: Spacing.one },
   slip: { position: 'absolute' },
   bill: { left: 0, top: 76, width: 130, transform: [{ rotate: '-4deg' }] },
   poll: { right: 0, top: 0, width: 196, transform: [{ rotate: '3deg' }] },

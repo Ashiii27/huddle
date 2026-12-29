@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Faces } from '@/components/avatar';
@@ -9,7 +9,7 @@ import { Loading } from '@/components/loading';
 import { Pile } from '@/components/pile';
 import { planSlip } from '@/components/plan-slip';
 import { RowLink } from '@/components/row-link';
-import { Card, Screen, Section, Tear } from '@/components/screen';
+import { Card, Columns, Screen, Section, Tear } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { PlanTicket } from '@/components/ticket';
 import { Spacing } from '@/constants/theme';
@@ -62,7 +62,7 @@ export default function PlansScreen() {
   const subtitle = slips.length > 0 ? `${slips.length} waiting for your answer.` : group?.name;
 
   return (
-    <Screen title="Plans" subtitle={plans ? subtitle : undefined}>
+    <Screen title="Plans" subtitle={plans ? subtitle : undefined} wide={(plans ?? []).length > 0}>
       <ErrorText>{error}</ErrorText>
       {error ? (
         <Button
@@ -77,56 +77,62 @@ export default function PlansScreen() {
       ) : null}
       {!plans && !error ? <Loading /> : null}
       {plans ? (
-        <>
-          {slips.length > 0 ? <Pile slips={slips} done={answered} onOpen={router.push} /> : null}
-          {ahead.length === 0 ? (
-            <Card>
-              <ThemedText type="headline" accessibilityRole="header">
-                Nothing planned yet
-              </ThemedText>
-              <ThemedText>Offer a few times, let everyone tick what works, then confirm the best one. No more “when are you free?”</ThemedText>
-              <Tear />
-              {makeOne}
-            </Card>
-          ) : (
-            makeOne
-          )}
-          {confirmed.length > 0 ? (
-            <Section title="It's on">
-              <View style={styles.tickets}>
-                {confirmed.map((plan) => (
-                  <PlanTicket key={plan.id} plan={plan} />
-                ))}
-              </View>
-            </Section>
-          ) : null}
-          {deciding.length > 0 ? (
-            <Section title="Still deciding">
-              <Ledger items={deciding} keyOf={(plan) => plan.id}>
-                {(plan) => <DecidingRow plan={plan} waiting={stillToAnswer(plan, everyone)} me={me} now={now} />}
-              </Ledger>
-            </Section>
-          ) : null}
-          {past.length > 0 ? (
-            <Section title="Been and gone">
-              <Ledger items={past} keyOf={(plan) => plan.id} show={PAST_SHOWN} what="plans">
-                {(plan) => (
-                  <RowLink
-                    href={{ pathname: '/plan', params: { id: plan.id } }}
-                    label={`${plan.title}, ${lastTime(plan).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}`}
-                    lead={<DayMark at={lastTime(plan)} />}>
-                    <ThemedText>{plan.title}</ThemedText>
-                    {plan.confirmedPlace ? (
-                      <ThemedText type="small" themeColor="textSecondary">
-                        {plan.confirmedPlace.place}
-                      </ThemedText>
-                    ) : null}
-                  </RowLink>
-                )}
-              </Ledger>
-            </Section>
-          ) : null}
-        </>
+        <Columns>
+          {[
+            <Fragment key="yours">
+              {slips.length > 0 ? <Pile slips={slips} done={answered} onOpen={router.push} /> : null}
+              {ahead.length === 0 ? (
+                <Card>
+                  <ThemedText type="headline" accessibilityRole="header">
+                    Nothing planned yet
+                  </ThemedText>
+                  <ThemedText>Offer a few times, let everyone tick what works, then confirm the best one. No more “when are you free?”</ThemedText>
+                  <Tear />
+                  {makeOne}
+                </Card>
+              ) : (
+                makeOne
+              )}
+            </Fragment>,
+            <Fragment key="rest">
+              {confirmed.length > 0 ? (
+                <Section title="It's on">
+                  <View style={styles.tickets}>
+                    {confirmed.map((plan) => (
+                      <PlanTicket key={plan.id} plan={plan} />
+                    ))}
+                  </View>
+                </Section>
+              ) : null}
+              {deciding.length > 0 ? (
+                <Section title="Still deciding">
+                  <Ledger items={deciding} keyOf={(plan) => plan.id}>
+                    {(plan) => <DecidingRow plan={plan} waiting={stillToAnswer(plan, everyone)} me={me} now={now} />}
+                  </Ledger>
+                </Section>
+              ) : null}
+              {past.length > 0 ? (
+                <Section title="Been and gone">
+                  <Ledger items={past} keyOf={(plan) => plan.id} show={PAST_SHOWN} what="plans">
+                    {(plan) => (
+                      <RowLink
+                        href={{ pathname: '/plan', params: { id: plan.id } }}
+                        label={`${plan.title}, ${lastTime(plan).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}`}
+                        lead={<DayMark at={lastTime(plan)} />}>
+                        <ThemedText>{plan.title}</ThemedText>
+                        {plan.confirmedPlace ? (
+                          <ThemedText type="small" themeColor="textSecondary">
+                            {plan.confirmedPlace.place}
+                          </ThemedText>
+                        ) : null}
+                      </RowLink>
+                    )}
+                  </Ledger>
+                </Section>
+              ) : null}
+            </Fragment>,
+          ]}
+        </Columns>
       ) : null}
     </Screen>
   );

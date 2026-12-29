@@ -1,5 +1,5 @@
 import { Link, router, useIsFocused } from 'expo-router';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BalanceTable } from '@/components/balance-table';
@@ -8,7 +8,7 @@ import { Icon } from '@/components/icon';
 import { DayMark, Ledger } from '@/components/ledger';
 import { Loading } from '@/components/loading';
 import { RowLink } from '@/components/row-link';
-import { Card, Screen, Section, Tear } from '@/components/screen';
+import { Card, Columns, Screen, Section, Tear } from '@/components/screen';
 import { MyBills, OtherPayments, PastPayments } from '@/components/settle-up';
 import { ThemedText } from '@/components/themed-text';
 import { useMoney } from '@/hooks/use-money';
@@ -60,7 +60,7 @@ export default function MoneyScreen() {
   );
 
   return (
-    <Screen title="Money" subtitle={subtitle} action={history}>
+    <Screen title="Money" subtitle={subtitle} action={history} wide={!isNew}>
       <ErrorText>{error}</ErrorText>
       {error ? <Button title="Try again" icon="refresh" variant="secondary" onPress={reload} /> : null}
       {!money && !error ? <Loading /> : null}
@@ -75,31 +75,37 @@ export default function MoneyScreen() {
         </Card>
       ) : null}
       {money && bills && !isNew ? (
-        <>
-          <MyBills
-            bills={bills}
-            money={money}
-            nudges={nudges ?? []}
-            me={me}
-            nameOf={nameOf}
-            onChanged={reload}
-            onNudged={reloadNudges}
-            onPaid={setJustPaid}
-          />
-          {addExpense}
-          <OtherPayments payments={bills.others} people={money.people} nameOf={nameOf} />
-          <BalanceTable balances={money.balances} me={me} nameOf={nameOf} />
-          <Section title={money.expenses.length === RECENT_EXPENSES ? `Last ${RECENT_EXPENSES} expenses` : 'Expenses'}>
-            {money.expenses.length === 0 ? (
-              <ThemedText themeColor="textSecondary">No expenses yet. Add the first one.</ThemedText>
-            ) : (
-              <Ledger items={money.expenses} keyOf={(expense) => expense.id} show={EXPENSES_SHOWN} what="expenses">
-                {(expense) => <ExpenseRow expense={expense} nameOf={nameOf} />}
-              </Ledger>
-            )}
-          </Section>
-          <PastPayments settlements={money.settlements} me={me} nameOf={nameOf} onChanged={reload} />
-        </>
+        <Columns>
+          {[
+            <Fragment key="yours">
+              <MyBills
+                bills={bills}
+                money={money}
+                nudges={nudges ?? []}
+                me={me}
+                nameOf={nameOf}
+                onChanged={reload}
+                onNudged={reloadNudges}
+                onPaid={setJustPaid}
+              />
+              {addExpense}
+              <OtherPayments payments={bills.others} people={money.people} nameOf={nameOf} />
+            </Fragment>,
+            <Fragment key="everyone">
+              <BalanceTable balances={money.balances} me={me} nameOf={nameOf} />
+              <Section title={money.expenses.length === RECENT_EXPENSES ? `Last ${RECENT_EXPENSES} expenses` : 'Expenses'}>
+                {money.expenses.length === 0 ? (
+                  <ThemedText themeColor="textSecondary">No expenses yet. Add the first one.</ThemedText>
+                ) : (
+                  <Ledger items={money.expenses} keyOf={(expense) => expense.id} show={EXPENSES_SHOWN} what="expenses">
+                    {(expense) => <ExpenseRow expense={expense} nameOf={nameOf} />}
+                  </Ledger>
+                )}
+              </Section>
+              <PastPayments settlements={money.settlements} me={me} nameOf={nameOf} onChanged={reload} />
+            </Fragment>,
+          ]}
+        </Columns>
       ) : null}
     </Screen>
   );

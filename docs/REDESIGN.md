@@ -1,7 +1,6 @@
 # Redesign: where it stands
 
-Updated on 29 December 2026. **Now: every phone screen is redesigned.** Next is a check on a real phone, then the web.
-**Phone first:** wide screens and browser checks wait for one pass over the web at the end.
+Updated on 29 December 2026. **Now: every screen is redesigned, for phones and for browsers.** Next is a check on a real phone.
 
 The work is on the branch `redesign/chits`. It isn't merged, so the live site still has the old design. Merging to `main` deploys
 it.
@@ -33,15 +32,16 @@ Plans, debts, polls and photos are slips of paper on a desk. The reasons are in 
 7. Photos, the Memory Wall, spaces, posts and new polls. A photo's page opens with the photo.
 8. Sign-in, setup, welcome and join. An invite is the group's own card, in its own colour.
 9. The group's page, members, invites, UPI ID and privacy.
+10. The web: Plans, Money, Hangout and the group's page in two columns on a computer, like Home. Every page was looked at in a browser at 375, 768
+    and 1280px, in light and dark, and two made-up friends used it from sign-in to sign-out against a local backend.
 
 ## Left, in this order
 
 1. **A check on a real phone:** everything after Money, in light and dark, with TalkBack and large text.
-2. **The web:** Money in two columns on a computer, then every screen in a browser. After that, a new APK.
+2. **Going live:** merging to `main` puts it on the website.
 
 Known leftovers to fix along the way:
 
-- The back arrow on inner pages is 30px in a browser. It has to be at least 44px.
 - The new app icon and splash screen only show up in the next APK.
 - Home and Money have been tried on one Android 16 phone with Expo Go. Everything since was only drawn at that phone's size, from the real
   screens and fonts, because the phone wasn't connected. Every flow was then run through those same screens by four made-up people against

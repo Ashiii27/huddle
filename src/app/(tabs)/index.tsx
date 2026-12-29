@@ -11,11 +11,11 @@ import { planSlip } from '@/components/plan-slip';
 import { PollSlip } from '@/components/polls';
 import { Print } from '@/components/print';
 import { RowLink } from '@/components/row-link';
-import { Card, Columns, Screen, Section, Tear, useIsDesktop } from '@/components/screen';
+import { Card, Columns, Screen, Section, Tear } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { PlanTicket } from '@/components/ticket';
 import { WhosAround } from '@/components/whos-around';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useGroupData } from '@/hooks/use-group-data';
 import { useMoney } from '@/hooks/use-money';
 import { useNudges } from '@/hooks/use-nudges';
@@ -48,7 +48,6 @@ export default function HomeScreen() {
   const { data: posts, error: postsError, reload: reloadPosts } = useGroupData(group?.id, loadRecentPosts);
   const [votedHere, setVotedHere] = useState<string[]>([]);
   const [answered, setAnswered] = useState<string | null>(null);
-  const desktop = useIsDesktop();
 
   if (!group) return null;
 
@@ -159,7 +158,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <Screen title={group.name} subtitle={group.motto ?? undefined} action={<GroupButton group={group} />} maxWidth={desktop ? 1180 : MaxContentWidth}>
+    <Screen title={group.name} subtitle={group.motto ?? undefined} action={<GroupButton group={group} />} wide>
       <ErrorText>{error}</ErrorText>
       {error ? <Button title="Try again" icon="refresh" variant="secondary" onPress={reload} /> : null}
       <Columns>

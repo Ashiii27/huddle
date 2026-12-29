@@ -135,7 +135,8 @@ function Ticket({ plan, people, nameOf, upcoming, justConfirmed }: TicketProps) 
         <DateStub at={when} />
         <View style={[styles.grow, styles.ticketWords, upcoming && styles.stampRoom]}>
           {upcoming ? null : <ThemedText type="smallBold">{status}</ThemedText>}
-          <ThemedText type="headline">{formatTime(when)}</ThemedText>
+          {/* The title font draws a non-breaking space three times too wide. */}
+          <ThemedText type="headline">{formatTime(when).replace('\u00a0', ' ')}</ThemedText>
           {plan.confirmedPlace ? <ThemedText type="strong">{plan.confirmedPlace.place}</ThemedText> : null}
           <View style={styles.voters}>
             <Faces people={voters.slice(0, FACES_SHOWN)} size={30} />

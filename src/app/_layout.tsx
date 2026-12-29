@@ -6,6 +6,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-rout
 import { useEffect, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
+import { BackArrow } from '@/components/back-arrow';
 import { DemoBar } from '@/components/demo-bar';
 import { FontFiles, Fonts } from '@/constants/theme';
 import { InkProvider, useTheme } from '@/hooks/use-theme';
@@ -70,6 +71,7 @@ function RootNavigator() {
         headerStyle: { backgroundColor: theme.desk },
         headerBackTitleStyle: { fontFamily: Fonts.semiBold },
         headerShadowVisible: false,
+        ...(Platform.OS === 'web' ? { headerLeft: BackArrow } : null),
       }}>
       <Stack.Protected redirectTo={home} guard={!session}>
         <Stack.Screen name="sign-in" />

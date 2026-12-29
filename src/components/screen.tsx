@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, Breakpoints, MaxContentWidth, PaperPadding, Radius, Spacing, type Paper } from '@/constants/theme';
+import { BottomTabInset, Breakpoints, MaxContentWidth, MaxDeskWidth, PaperPadding, Radius, Spacing, type Paper } from '@/constants/theme';
 import { useKeyboardOverlap } from '@/hooks/use-keyboard-overlap';
 import { SurfaceProvider, useSurface, useTheme } from '@/hooks/use-theme';
 
@@ -16,8 +16,8 @@ type ScreenProps = {
   action?: ReactNode;
   /** Something that matters more than the title, such as a photo. It goes above it. */
   lead?: ReactNode;
-  /** How wide the page may grow, for screens that lay themselves out in columns. */
-  maxWidth?: number;
+  /** May spread over the whole desk on a big screen. For pages laid out in `Columns`. */
+  wide?: boolean;
   children?: ReactNode;
 };
 
@@ -25,7 +25,8 @@ type ScreenProps = {
 const LONG_TITLE = 22;
 
 /** Shared page shell: the desk, safe area, a sensible width, title and subtitle. */
-export function Screen({ title, subtitle, action, lead, maxWidth = MaxContentWidth, children }: ScreenProps) {
+export function Screen({ title, subtitle, action, lead, wide = false, children }: ScreenProps) {
+  const maxWidth = useIsDesktop() && wide ? MaxDeskWidth : MaxContentWidth;
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
   const { ref, onLayout, overlap } = useKeyboardOverlap();
   return (
@@ -98,13 +99,16 @@ export function useIsDesktop(): boolean {
   return useWindowDimensions().width >= Breakpoints.desktop;
 }
 
-/** Side by side on a big screen, one after the other on anything smaller. The first column is the important one. */
-export function Columns({ children }: { children: ReactNode[] }) {
+/**
+ * Side by side on a big screen, one after the other on anything smaller. The first column is the important one.
+ * `headings` are the columns that start with a `Section`. The rest start with paper, and this lines their tops up.
+ */
+export function Columns({ children, headings = [1, 2] }: { children: ReactNode[]; headings?: number[] }) {
   const desktop = useIsDesktop();
   return (
     <View style={desktop ? styles.columns : styles.stacked}>
       {children.map((child, index) => (
-        <View key={index} style={[styles.stacked, desktop && (index === 0 ? styles.mainColumn : styles.column)]}>
+        <View key={index} style={[styles.stacked, desktop && (index === 0 ? styles.mainColumn : styles.column), desktop && headings.includes(index) && styles.raised]}>
           {child}
         </View>
       ))}
@@ -158,8 +162,9 @@ const styles = StyleSheet.create({
   stacked: { gap: Spacing.three },
   columns: { flexDirection: 'row', gap: Spacing.four, alignItems: 'flex-start' },
   mainColumn: { width: 464 },
+  column: { flex: 1 },
   // A section pads its top to stand off from what's above. At the top of a column there's nothing above.
-  column: { flex: 1, marginTop: -Spacing.two },
+  raised: { marginTop: -Spacing.two },
   tear: { height: HOLE, justifyContent: 'center', marginHorizontal: -PaperPadding },
   dashes: { height: 2, overflow: 'hidden', marginHorizontal: HOLE / 2 + Spacing.one },
   dashedBox: { height: 8, borderWidth: 2, borderStyle: 'dashed' },

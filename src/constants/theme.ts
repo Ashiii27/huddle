@@ -114,3 +114,5 @@ export const Breakpoints = { tablet: 700, desktop: 1100 } as const;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 620;
+/** For pages laid out in columns. The same on every tab, so the title doesn't move when you switch. */
+export const MaxDeskWidth = 1180;

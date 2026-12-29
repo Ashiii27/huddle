@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorText } from '@/components/form';
 import { GroupLookCard } from '@/components/group-banner';
 import { GroupBadge } from '@/components/group-identity';
 import { MembersCard } from '@/components/members-card';
-import { Apart, Card, Rule, Screen, Section, Tear } from '@/components/screen';
+import { Apart, Card, Columns, Rule, Screen, Section, Tear } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { UpiIdCard } from '@/components/upi-id-card';
 import { Spacing } from '@/constants/theme';
@@ -95,71 +95,76 @@ export default function GroupScreen() {
   if (!group) return null;
 
   return (
-    <Screen title={group.name} subtitle={group.motto ?? undefined} action={<GroupBadge emoji={group.emoji} color={group.color} size={56} />}>
+    <Screen title={group.name} subtitle={group.motto ?? undefined} action={<GroupBadge emoji={group.emoji} color={group.color} size={56} />} wide>
       <ErrorText>{error}</ErrorText>
-      <MembersCard />
-
-      {isOwner ? (
-        <Card>
-          <ThemedText type="headline" accessibilityRole="header">
-            Invite friends
-          </ThemedText>
-          {newLink ? (
-            <>
-              <ThemedText>Here&apos;s your link. It&apos;s only shown this once, so share it now.</ThemedText>
-              <ThemedText type="code" selectable>
-                {newLink}
-              </ThemedText>
-              <Tear />
-              <Button title="Share link again" icon="share" onPress={() => shareLink(newLink)} />
-            </>
-          ) : (
-            <ThemedText>A link works for 7 days and up to 10 people. You can cancel it any time.</ThemedText>
-          )}
-          {shareNote ? <ThemedText type="small">{shareNote}</ThemedText> : null}
-          {newLink ? null : <Tear />}
-          <Button title={newLink ? 'Make another link' : 'Create invite link'} icon="person_add" variant={newLink ? 'secondary' : 'primary'} onPress={createInvite} busy={busy} />
-          {invites.map((invite) => {
-            const until = new Date(invite.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-            return (
-              <View key={invite.id}>
-                <Rule />
-                <View style={styles.inviteRow}>
-                  <View style={styles.inviteText}>
-                    <ThemedText type="strong">
-                      Used {invite.uses} of {invite.max_uses} times
+      <Columns headings={isOwner ? [0] : [0, 1]}>
+        {[
+          <MembersCard key="members" />,
+          <Fragment key="rest">
+            {isOwner ? (
+              <Card>
+                <ThemedText type="headline" accessibilityRole="header">
+                  Invite friends
+                </ThemedText>
+                {newLink ? (
+                  <>
+                    <ThemedText>Here&apos;s your link. It&apos;s only shown this once, so share it now.</ThemedText>
+                    <ThemedText type="code" selectable>
+                      {newLink}
                     </ThemedText>
-                    <ThemedText type="small">Works until {until}</ThemedText>
-                  </View>
-                  <Button title="Cancel" compact variant="danger" onPress={() => revoke(invite.id)} />
-                </View>
+                    <Tear />
+                    <Button title="Share link again" icon="share" onPress={() => shareLink(newLink)} />
+                  </>
+                ) : (
+                  <ThemedText>A link works for 7 days and up to 10 people. You can cancel it any time.</ThemedText>
+                )}
+                {shareNote ? <ThemedText type="small">{shareNote}</ThemedText> : null}
+                {newLink ? null : <Tear />}
+                <Button title={newLink ? 'Make another link' : 'Create invite link'} icon="person_add" variant={newLink ? 'secondary' : 'primary'} onPress={createInvite} busy={busy} />
+                {invites.map((invite) => {
+                  const until = new Date(invite.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                  return (
+                    <View key={invite.id}>
+                      <Rule />
+                      <View style={styles.inviteRow}>
+                        <View style={styles.inviteText}>
+                          <ThemedText type="strong">
+                            Used {invite.uses} of {invite.max_uses} times
+                          </ThemedText>
+                          <ThemedText type="small">Works until {until}</ThemedText>
+                        </View>
+                        <Button title="Cancel" compact variant="danger" onPress={() => revoke(invite.id)} />
+                      </View>
+                    </View>
+                  );
+                })}
+              </Card>
+            ) : (
+              <Section title="Invite friends">
+                <ThemedText>Ask the group owner for an invite link.</ThemedText>
+              </Section>
+            )}
+
+            <UpiIdCard />
+            {isOwner ? <GroupLookCard /> : null}
+
+            <Section title="Your account">
+              <View>
+                <ThemedText type="strong">{profile?.name}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {session?.user.email}
+                </ThemedText>
               </View>
-            );
-          })}
-        </Card>
-      ) : (
-        <Section title="Invite friends">
-          <ThemedText>Ask the group owner for an invite link.</ThemedText>
-        </Section>
-      )}
-
-      <UpiIdCard />
-      {isOwner ? <GroupLookCard /> : null}
-
-      <Section title="Your account">
-        <View>
-          <ThemedText type="strong">{profile?.name}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {session?.user.email}
-          </ThemedText>
-        </View>
-        <Button title="Sign out" icon="logout" variant="secondary" onPress={signOut} />
-      </Section>
-      {!isOwner ? (
-        <Apart>
-          <Button title={confirmLeave ? 'Tap again to leave the group' : 'Leave group'} variant="danger" onPress={leave} />
-        </Apart>
-      ) : null}
+              <Button title="Sign out" icon="logout" variant="secondary" onPress={signOut} />
+            </Section>
+            {!isOwner ? (
+              <Apart>
+                <Button title={confirmLeave ? 'Tap again to leave the group' : 'Leave group'} variant="danger" onPress={leave} />
+              </Apart>
+            ) : null}
+          </Fragment>,
+        ]}
+      </Columns>
     </Screen>
   );
 }
